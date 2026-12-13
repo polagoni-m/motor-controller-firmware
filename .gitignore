@@ -1,0 +1,8 @@
+build/
+build-*/
+twister-out*/
+__pycache__/
+*.pyc
+.venv/
+/.west/
+results/raw/*.log
