@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: motor-controller-firmware
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Official Zephyr setup action: west init -l on this repo's west.yml,
+      # west update, Python requirements and the Zephyr SDK (ARM toolchain).
+      - name: Set up Zephyr workspace
+        uses: zephyrproject-rtos/action-zephyr-setup@cc223fe61661d8573c1cd3f95f72f90cce729ae9 # v1.0.16
+        with:
+          app-path: motor-controller-firmware
+          toolchains: arm-zephyr-eabi
+          enable-ccache: false
+
+      - name: Host packages (32-bit native_sim, plotting)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-multilib g++-multilib
+          pip install matplotlib numpy
+
+      - name: Build firmware for NUCLEO-G474RE
+        working-directory: motor-controller-firmware
+        run: |
+          west build -p -b nucleo_g474re app -d build/nucleo_g474re
+          ls -l build/nucleo_g474re/zephyr/zephyr.elf build/nucleo_g474re/zephyr/zephyr.bin
+
+      - name: Unit tests, SIL tests and app console test (twister)
+        working-directory: motor-controller-firmware
+        run: |
+          west twister -T app -T tests -p native_sim -p nucleo_g474re \
+            -O build/twister-out --inline-logs -v
+
+      - name: Run SIL scenarios and regenerate results
+        working-directory: motor-controller-firmware
+        run: |
+          cp results/metrics.json "$RUNNER_TEMP/committed_metrics.json"
+          tools/run_sil.sh --no-gif
+
+      - name: Check results match the committed numbers
+        working-directory: motor-controller-firmware
+        run: python3 tools/compare_metrics.py "$RUNNER_TEMP/committed_metrics.json" results/metrics.json
+
+      - name: Upload results and firmware
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motor-controller-firmware-results
+          if-no-files-found: warn
+          path: |
+            motor-controller-firmware/results/
+            motor-controller-firmware/build/nucleo_g474re/zephyr/zephyr.elf
+            motor-controller-firmware/build/nucleo_g474re/zephyr/zephyr.bin
+            motor-controller-firmware/build/twister-out/twister.json
+            motor-controller-firmware/build/twister-out/twister_report.xml

@@ -175,7 +175,10 @@ def compute_metrics(cfg, fr):
 def fmt(x, unit="", nd=1, scale=1.0):
     if x is None or (isinstance(x, float) and math.isnan(x)):
         return "n/a"
-    return f"{x * scale:.{nd}f}{unit}"
+    v = x * scale
+    if abs(v) < 0.5 * 10.0 ** (-nd):
+        v = 0.0  # avoid "-0.00"
+    return f"{v:.{nd}f}{unit}"
 
 
 def write_markdown(cfg, dsum, m, cmetrics, tests, path):
@@ -205,7 +208,7 @@ def write_markdown(cfg, dsum, m, cmetrics, tests, path):
     s = m["speed_step"]
     L.append("")
     L.append(f"Default controller during the step: current-observer error RMS "
-             f"{fmt(s['observer_error_rms_a'], ' mA', 0, 1e3)}, encoder speed-estimate error RMS "
+             f"{fmt(s['observer_error_rms_a'], ' mA', 0, 1e3)}, encoder speed-estimate error RMS (incl. estimator lag) "
              f"{fmt(s['speed_est_error_rms_rpm'], ' rpm', 2)}.\n")
 
     L.append("## Design vs simulation\n")
