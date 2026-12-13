@@ -10,9 +10,9 @@ SIL test cases: 12/12 passed.
 |---|---|---|---|---|---|---|
 | PI, no anti-windup (baseline) | 47 ms | 47.3 % | 220 ms | 0.01 % | 1.52 A | 110 mA |
 | PI, back-calculation anti-windup | 47 ms | 14.9 % | 168 ms | -0.01 % | 1.53 A | 43 mA |
-| 2-DOF PI (b = 0.5) + back-calculation (default) | 57 ms | 0.3 % | 124 ms | -0.00 % | 1.51 A | 30 mA |
+| 2-DOF PI (b = 0.5) + back-calculation (default) | 57 ms | 0.3 % | 124 ms | 0.00 % | 1.51 A | 30 mA |
 
-Default controller during the step: current-observer error RMS 12 mA, encoder speed-estimate error RMS 3.17 rpm.
+Default controller during the step: current-observer error RMS 12 mA, encoder speed-estimate error RMS (incl. estimator lag) 3.17 rpm.
 
 ## Design vs simulation
 
