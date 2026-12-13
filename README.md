@@ -112,7 +112,7 @@ motor can                 CAN statistics
 Last local run (Ubuntu 24.04 in WSL2, Zephyr v4.5.0-7787-g1b0463223f6, SDK 1.0.1):
 twister reported **69 of 69 test cases passed** (56 unit, 12 SIL, 1 app
 console test on native_sim) and the `nucleo_g474re` configuration built
-(102.9 KB flash, 25.1 KB RAM).
+(102,932 B flash, 25,088 B RAM).
 
 ## Results (SIL, native_sim)
 

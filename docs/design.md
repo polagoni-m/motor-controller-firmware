@@ -130,9 +130,10 @@ response to load disturbances.
 The speed loop saturates at the 1.5 A current reference limit for most of a
 large step, so windup matters there. The integrator is not clamped to the
 output range: with b < 1 (or with feed-forward) its steady-state value can
-legitimately lie outside it. An earlier version clamped it and that caused a
-22 % steady-state error in SIL with b = 0.5; the unit test
-`pi.test_steady_state_with_weighting_and_saturation_limits` now covers it.
+legitimately lie outside it. Clamping it would leave a steady-state error
+whenever b < 1 and the required integrator value exceeds the output limit;
+the unit test `pi.test_steady_state_with_weighting_and_saturation_limits`
+covers that case (the integrator settles at 2.7 with an output limit of 1.0).
 
 Design vs. SIL (from `results/metrics.md`):
 
@@ -188,8 +189,14 @@ shorting the winding at full speed would draw Ke w / R ~ 4.3 A, above the
 DRV8871 I_TRIP, and braking during an over-voltage event would push more
 energy into VM. Faults stay latched until `motor fault clear` (or the CAN
 clear flag), and supply faults only clear once VM is back inside the window
-by 0.5 V. The software over-current limit sits below the 2.13 A hardware
-I_TRIP, so the DRV8871 regulation is the backstop, not the first line.
+by 0.5 V. The software over-current limit (1.8 A) sits below the 2.13 A
+hardware I_TRIP, so for slow over-loads the firmware trips first and the
+DRV8871 regulation is the backstop. For a fast rise it is the other way
+round: in the locked-rotor over-current scenario (duty 0.6) the current
+crosses 1.8 A and reaches I_TRIP within about 0.2 ms, before the
+5-sample persistence check completes, so the DRV8871 regulation holds the
+current at 2.13 A for about 0.2 ms until the firmware trip
+(`results/sil/overcurrent.csv`).
 
 The command watchdog only arms for remote (CAN) commands. A CAN frame whose
 rolling counter equals the previous one is ignored, so a host that is stuck
