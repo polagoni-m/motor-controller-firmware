@@ -101,13 +101,18 @@ int hal_read_adc(struct hal_sample *s)
 
 uint32_t hal_read_encoder(void)
 {
+	/* On a read error repeat the last count (zero speed for one sample)
+	 * instead of returning 0, which the wrap logic would turn into a
+	 * jump of up to half the counter range.
+	 */
+	static uint32_t last;
 	struct sensor_value v;
 
-	if (sensor_sample_fetch_chan(qdec, SENSOR_CHAN_ENCODER_COUNT) != 0 ||
-	    sensor_channel_get(qdec, SENSOR_CHAN_ENCODER_COUNT, &v) != 0) {
-		return 0U;
+	if (sensor_sample_fetch_chan(qdec, SENSOR_CHAN_ENCODER_COUNT) == 0 &&
+	    sensor_channel_get(qdec, SENSOR_CHAN_ENCODER_COUNT, &v) == 0) {
+		last = (uint32_t)v.val1;
 	}
-	return (uint32_t)v.val1;
+	return last;
 }
 
 static uint32_t pulse_ns(const struct pwm_dt_spec *spec, float duty)
