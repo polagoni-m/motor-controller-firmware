@@ -1,0 +1,22 @@
+# West manifest for a T2 ("application as manifest repository") workspace:
+#   west init -l motor-controller-firmware && west update
+# Zephyr is pinned to the exact revision the project was developed and
+# tested against; only the modules the two targets need are fetched.
+manifest:
+  self:
+    path: motor-controller-firmware
+
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: 1b0463223f6dba7e7ad7ceffb3bc8070219b794e  # v4.5.0-7787-g1b0463223f6 (main)
+      import:
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_stm32
+          - picolibc

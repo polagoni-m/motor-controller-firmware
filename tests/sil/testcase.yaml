@@ -1,5 +1,7 @@
 common:
-  tags: motorctl sil
+  tags:
+    - motorctl
+    - sil
   platform_allow:
     - native_sim
   integration_platforms:

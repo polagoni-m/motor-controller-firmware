@@ -1,0 +1,248 @@
+{
+  "config": {
+    "r": 2.67,
+    "l": 0.0015,
+    "ke": 0.0112,
+    "kt": 0.0112,
+    "j": 1.5e-06,
+    "b": 1.2e-06,
+    "gear": 47.0,
+    "ts": 0.0001,
+    "speed_div": 10.0,
+    "current_bw_hz": 400.0,
+    "speed_bw_hz": 10.0,
+    "speed_zero_ratio": 0.25,
+    "speed_sp_weight": 0.5,
+    "kp_i": 3.76991,
+    "ki_i": 6710.44,
+    "kp_w": 0.00841498,
+    "ki_w": 0.132182,
+    "i_max": 1.5,
+    "enc_window": 10.0,
+    "enc_cpr": 48.0,
+    "tau_f": 0.0001
+  },
+  "design": {
+    "kp_i_V_per_A": 3.76991,
+    "ki_i_V_per_As": 6710.44,
+    "kp_w_A_per_rad_s": 0.00841498,
+    "ki_w_A_per_rad": 0.132182,
+    "current_crossover_hz_ideal": 399.99736723188187,
+    "current_pm_deg_ideal": 89.99999919457046,
+    "current_crossover_hz_with_delays": 388.58145485824963,
+    "current_pm_deg_with_delays": 62.29056042335594,
+    "speed_crossover_hz_ideal": 10.289853333504395,
+    "speed_pm_deg_ideal": 77.05308201835086,
+    "speed_crossover_hz_with_delays": 10.123580700651333,
+    "speed_pm_deg_with_delays": 55.35455681707913,
+    "bandwidth_ratio": 40.0
+  },
+  "metrics": {
+    "speed_step": {
+      "rise_s": 0.05700000000000001,
+      "overshoot_pct": 0.2886666666666689,
+      "settle_s": 0.124,
+      "sse_pct": -0.0003121890547263623,
+      "peak_current_a": 1.51194,
+      "current_tracking_rms_a": 0.030066521379387118,
+      "observer_error_rms_a": 0.011833373863780357,
+      "speed_est_error_rms_rpm": 3.173063904212187
+    },
+    "speed_step_pi_no_aw": {
+      "rise_s": 0.047,
+      "overshoot_pct": 47.29558333333335,
+      "settle_s": 0.22,
+      "sse_pct": 0.009141791044776172,
+      "peak_current_a": 1.52416,
+      "current_tracking_rms_a": 0.10986460924506776,
+      "observer_error_rms_a": 0.07091673941018037,
+      "speed_est_error_rms_rpm": 4.031192959638978
+    },
+    "speed_step_pi_aw": {
+      "rise_s": 0.047,
+      "overshoot_pct": 14.884666666666673,
+      "settle_s": 0.168,
+      "sse_pct": -0.005726368159204303,
+      "peak_current_a": 1.53226,
+      "current_tracking_rms_a": 0.04268577602835466,
+      "observer_error_rms_a": 0.024391894250813263,
+      "speed_est_error_rms_rpm": 3.55359410759023
+    },
+    "speed_step_2dof_aw": {
+      "rise_s": 0.05700000000000001,
+      "overshoot_pct": 0.2927499999999957,
+      "settle_s": 0.124,
+      "sse_pct": -0.0003635986732997456,
+      "peak_current_a": 1.51129,
+      "current_tracking_rms_a": 0.03616784212529136,
+      "observer_error_rms_a": 0.01168034757922163,
+      "speed_est_error_rms_rpm": 3.121505552003026
+    },
+    "speed_step_small": {
+      "sim": {
+        "rise_s": 0.05700000000000001,
+        "overshoot_pct": 1.6549999999999443,
+        "settle_s": 0.094,
+        "sse_pct": 0.0023324287652648867
+      },
+      "design": {
+        "rise_s": 0.072,
+        "overshoot_pct": 0.0,
+        "settle_s": 0.098,
+        "sse_pct": 0.0003721305342111969
+      }
+    },
+    "load_step": {
+      "load_mnm": 4.0,
+      "dip_pct": 6.385416666666662,
+      "t_dip_s": 0.026999999999999996,
+      "recovery_s": 0.087,
+      "current_before_a": 0.1543641,
+      "current_after_a": 0.5076924752475248,
+      "sse_after_pct": 0.025845709570957158
+    },
+    "current_step": {
+      "sim": {
+        "rise_s": 0.0006999999999999992,
+        "overshoot_pct": 1.8162499999999915,
+        "settle_s": 0.0008999999999999998,
+        "sse_pct": 0.007062500000005536
+      },
+      "design": {
+        "rise_s": 0.0008999999999999998,
+        "overshoot_pct": 0.0,
+        "settle_s": 0.0011000000000000003,
+        "sse_pct": 0.0
+      },
+      "tracking_rms_a_steady": 0.0008320903908858976,
+      "observer_error_rms_a": 0.005598397615420784
+    },
+    "overcurrent": {
+      "command_at_s": 0.005,
+      "trip_latency_s": 0.0011000000000000003,
+      "peak_current_a": 2.13315,
+      "current_zero_after_trip_s": 0.0002999999999999999
+    },
+    "stall": {
+      "trip_after_cmd_s": 0.502
+    },
+    "undervoltage": {
+      "trip_after_drop_s": 0.008
+    },
+    "can_timeout": {
+      "trip_time_s": 0.781,
+      "rpm_at_trip": 79.9916,
+      "rpm_end": 0.0
+    }
+  },
+  "c_side_metrics": {
+    "can_timeout": {
+      "telem_frames": 60.0,
+      "telem_speed_rpm": 82.400002,
+      "timeout_detect_s": 0.201
+    },
+    "current_step": {
+      "rise_s": 0.0007,
+      "overshoot_pct": 1.816846,
+      "settle_s": 0.0009,
+      "sse_pct": 0.007081,
+      "tracking_rms_a": 0.000833
+    },
+    "load_step": {
+      "dip_pct": 6.385402,
+      "t_dip_s": 0.027,
+      "recovery_s": 0.087
+    },
+    "overcurrent": {
+      "trip_after_cmd_s": 0.0011,
+      "peak_current_a": 2.133151
+    },
+    "speed_step_pi_no_aw": {
+      "rise_s": 0.047,
+      "overshoot_pct": 47.295597,
+      "settle_s": 0.22,
+      "sse_pct": 0.010199
+    },
+    "speed_step_pi_aw": {
+      "rise_s": 0.047,
+      "overshoot_pct": 14.884707,
+      "settle_s": 0.168,
+      "sse_pct": -0.006349
+    },
+    "speed_step_2dof_aw": {
+      "rise_s": 0.057,
+      "overshoot_pct": 0.292753,
+      "settle_s": 0.124,
+      "sse_pct": 0.000632
+    },
+    "speed_step": {
+      "rise_s": 0.057,
+      "overshoot_pct": 0.288652,
+      "settle_s": 0.124,
+      "sse_pct": 0.000695,
+      "peak_current_a": 1.511935
+    },
+    "speed_step_small": {
+      "rise_s": 0.057,
+      "overshoot_pct": 1.654816,
+      "settle_s": 0.06,
+      "sse_pct": 0.002333
+    },
+    "stall": {
+      "trip_after_cmd_s": 0.502
+    },
+    "undervoltage": {
+      "trip_after_drop_s": 0.008
+    }
+  },
+  "tests": [
+    [
+      "sil.test_can_command_and_timeout",
+      "PASS"
+    ],
+    [
+      "sil.test_can_rejects_out_of_range",
+      "PASS"
+    ],
+    [
+      "sil.test_can_stuck_sender_does_not_feed_watchdog",
+      "PASS"
+    ],
+    [
+      "sil.test_current_step_locked_rotor",
+      "PASS"
+    ],
+    [
+      "sil.test_load_step_rejection",
+      "PASS"
+    ],
+    [
+      "sil.test_no_control_overruns",
+      "PASS"
+    ],
+    [
+      "sil.test_overcurrent_trips_to_safe_state",
+      "PASS"
+    ],
+    [
+      "sil.test_speed_step_baselines",
+      "PASS"
+    ],
+    [
+      "sil.test_speed_step_large",
+      "PASS"
+    ],
+    [
+      "sil.test_speed_step_small",
+      "PASS"
+    ],
+    [
+      "sil.test_stall_detection",
+      "PASS"
+    ],
+    [
+      "sil.test_undervoltage_trips",
+      "PASS"
+    ]
+  ]
+}

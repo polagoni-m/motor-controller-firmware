@@ -45,6 +45,27 @@ static void *suite_setup(void)
 	};
 
 	zassert_true(can_add_rx_filter_msgq(can_dev, &telem_msgq, &f) >= 0);
+
+	/* configuration used by the analysis scripts (tools/analyze_sil.py) */
+	struct mc_ctrl_cfg cfg;
+	struct mc_gains g;
+
+	motor_get_cfg(&cfg);
+	mc_ctrl_design(&cfg, &g);
+	printk("@cfg,r,%.6g\n@cfg,l,%.6g\n@cfg,ke,%.6g\n@cfg,kt,%.6g\n@cfg,j,%.6g\n"
+	       "@cfg,b,%.6g\n@cfg,gear,%.6g\n",
+	       (double)cfg.motor.r, (double)cfg.motor.l, (double)cfg.motor.ke,
+	       (double)cfg.motor.kt, (double)cfg.motor.j, (double)cfg.motor.b,
+	       (double)cfg.motor.gear_ratio);
+	printk("@cfg,ts,%.6g\n@cfg,speed_div,%u\n@cfg,current_bw_hz,%.6g\n"
+	       "@cfg,speed_bw_hz,%.6g\n@cfg,speed_zero_ratio,%.6g\n@cfg,speed_sp_weight,%.6g\n",
+	       (double)cfg.ts, cfg.speed_div, (double)cfg.current_bw_hz,
+	       (double)cfg.speed_bw_hz, (double)cfg.speed_zero_ratio,
+	       (double)cfg.speed_sp_weight);
+	printk("@cfg,kp_i,%.6g\n@cfg,ki_i,%.6g\n@cfg,kp_w,%.6g\n@cfg,ki_w,%.6g\n"
+	       "@cfg,i_max,%.6g\n@cfg,enc_window,%u\n@cfg,enc_cpr,%d\n@cfg,tau_f,%.6g\n",
+	       (double)g.kp_i, (double)g.ki_i, (double)g.kp_w, (double)g.ki_w,
+	       (double)cfg.i_max, cfg.enc.window, cfg.enc.cpr, (double)cfg.iobs.tau_f);
 	return NULL;
 }
 
