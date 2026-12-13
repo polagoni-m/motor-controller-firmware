@@ -45,6 +45,7 @@ struct mc_ctrl_cfg {
 	float current_bw_hz;  /**< current-loop design crossover */
 	float speed_bw_hz;    /**< speed-loop design crossover */
 	float speed_zero_ratio; /**< speed PI zero = ratio * crossover */
+	float speed_sp_weight; /**< speed PI setpoint weight b (2-DOF) */
 	float i_max;          /**< current reference limit [A] */
 	float duty_max;       /**< |duty| limit */
 	enum mc_decay decay;

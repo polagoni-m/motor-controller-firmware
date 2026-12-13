@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+rsource "../../app/Kconfig.motor"
+
+config SIL_CSV
+	bool "Print scenario logs as CSV lines on stdout (tools/run_sil.py)"
+	default n
+
+source "Kconfig.zephyr"

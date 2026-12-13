@@ -16,6 +16,9 @@ void mc_pi_init(struct mc_pi *pi, const struct mc_pi_cfg *cfg)
 		/* Tracking time constant Tt = Ti = kp/ki is the usual PI choice. */
 		pi->cfg.k_aw = pi->cfg.ki / pi->cfg.kp;
 	}
+	if (pi->cfg.b_sp <= 0.0f) {
+		pi->cfg.b_sp = 1.0f;
+	}
 	mc_pi_reset(pi, 0.0f);
 }
 
@@ -36,7 +39,7 @@ float mc_pi_step(struct mc_pi *pi, float ref, float meas, float ff)
 {
 	const struct mc_pi_cfg *c = &pi->cfg;
 	const float e = ref - meas;
-	const float v = c->kp * e + pi->integ + ff;
+	const float v = c->kp * (c->b_sp * ref - meas) + pi->integ + ff;
 	const float u = clampf(v, c->out_min, c->out_max);
 
 	pi->saturated = (u != v);
@@ -58,11 +61,10 @@ float mc_pi_step(struct mc_pi *pi, float ref, float meas, float ff)
 		break;
 	}
 
-	if (c->aw != MC_AW_NONE) {
-		/* The integrator alone never needs to exceed the output range. */
-		pi->integ = clampf(pi->integ, c->out_min, c->out_max);
-	}
-
+	/* No hard clamp on the integrator: with setpoint weighting or a
+	 * feed-forward term its steady-state value legitimately lies outside
+	 * the output range. Back-calculation / conditional integration bound it.
+	 */
 	pi->out = u;
 	return u;
 }

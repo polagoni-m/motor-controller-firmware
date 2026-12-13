@@ -25,6 +25,16 @@ config MOTOR_CAN
 	default y
 	depends on CAN
 
+config MOTOR_CAN_LOOPBACK
+	bool "Put the CAN controller in loopback mode"
+	default y if BOARD_NATIVE_SIM
+	depends on MOTOR_CAN
+	help
+	  On native_sim the zephyr,canbus device is the software loopback
+	  controller, which only delivers frames to receive filters in
+	  loopback mode. The test harness acts as the host on the same
+	  controller. Must be off on real hardware.
+
 config MOTOR_TELEM_PERIOD_MS
 	int "CAN telemetry period [ms]"
 	default 10

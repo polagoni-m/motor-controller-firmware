@@ -156,4 +156,50 @@ ZTEST(pi, test_reset)
 	zassert_within(pi.integ, 1.0f, 1e-6f, "reset value clamped");
 }
 
+ZTEST(pi, test_setpoint_weighting)
+{
+	struct mc_pi pi;
+	struct mc_pi_cfg cfg = base_cfg(MC_AW_BACKCALC);
+
+	cfg.out_max = 100.0f;
+	cfg.out_min = -100.0f;
+	cfg.b_sp = 0.5f;
+	mc_pi_init(&pi, &cfg);
+	/* proportional path sees b*ref - meas, integrator sees ref - meas */
+	float u = mc_pi_step(&pi, 1.0f, 0.0f, 0.0f);
+
+	zassert_within(u, 1.0f, 1e-6f);
+	zassert_within(pi.integ, 0.1f, 1e-6f);
+	/* at ref == meas the P path contributes kp*(b-1)*ref */
+	u = mc_pi_step(&pi, 1.0f, 1.0f, 0.0f);
+	zassert_within(u, -1.0f + 0.1f, 1e-6f);
+
+	cfg.b_sp = 0.0f; /* unset -> 1 */
+	mc_pi_init(&pi, &cfg);
+	u = mc_pi_step(&pi, 1.0f, 0.0f, 0.0f);
+	zassert_within(u, 2.0f, 1e-6f);
+}
+
+ZTEST(pi, test_steady_state_with_weighting_and_saturation_limits)
+{
+	/* Integrator must be allowed past the output limit when b < 1:
+	 * first-order plant, ref = 0.9, output limit 1.0; at steady state
+	 * I = u - kp*(b*ref - y) = 0.9 + 4*0.45 = 2.7.
+	 */
+	struct mc_pi pi;
+	struct mc_pi_cfg cfg = base_cfg(MC_AW_BACKCALC);
+	float y = 0.0f;
+
+	cfg.kp = 4.0f;
+	cfg.b_sp = 0.5f;
+	mc_pi_init(&pi, &cfg);
+	for (int k = 0; k < 5000; k++) {
+		const float u = mc_pi_step(&pi, 0.9f, y, 0.0f);
+
+		y += 0.05f * (u - y);
+	}
+	zassert_within(y, 0.9f, 1e-3f, "y %f", (double)y);
+	zassert_within(pi.integ, 2.7f, 1e-2f);
+}
+
 ZTEST_SUITE(pi, NULL, NULL, NULL, NULL, NULL);

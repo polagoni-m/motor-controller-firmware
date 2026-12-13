@@ -33,6 +33,10 @@ struct mc_pi_cfg {
 	float out_max; /**< upper output limit */
 	float k_aw;    /**< back-calculation gain [1/s]; 0 selects ki/kp */
 	enum mc_aw_mode aw;
+	/** Setpoint weight b of the proportional path, u = kp*(b*r - y) + I.
+	 *  b < 1 reduces overshoot to reference steps without changing the
+	 *  disturbance response; 0 (unset) is treated as 1. */
+	float b_sp;
 };
 
 struct mc_pi {
@@ -54,8 +58,8 @@ void mc_pi_set_limits(struct mc_pi *pi, float out_min, float out_max);
 /**
  * Run one controller step.
  *
- * u = sat(kp*e + I + ff), with I updated after the output is computed
- * (forward-Euler integration, so the step is causal).
+ * u = sat(kp*(b*ref - meas) + I + ff), with I integrating ki*(ref - meas)
+ * after the output is computed (forward-Euler, so the step is causal).
  *
  * @param ref  reference
  * @param meas measurement

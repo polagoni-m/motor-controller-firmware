@@ -28,6 +28,7 @@ void mc_ctrl_default_cfg(struct mc_ctrl_cfg *cfg)
 	cfg->current_bw_hz = 400.0f;
 	cfg->speed_bw_hz = 10.0f;
 	cfg->speed_zero_ratio = 0.25f;
+	cfg->speed_sp_weight = 0.5f;
 	cfg->i_max = 1.5f;
 	cfg->duty_max = 0.95f;
 	cfg->decay = MC_DECAY_SLOW;
@@ -115,6 +116,7 @@ static void configure_loops(struct mc_ctrl *c)
 		.out_max = cfg->duty_max * 12.0f,
 		.k_aw = 0.0f,
 		.aw = cfg->aw,
+		.b_sp = 1.0f,
 	};
 	const struct mc_pi_cfg pi_w = {
 		.kp = c->gains.kp_w,
@@ -124,6 +126,7 @@ static void configure_loops(struct mc_ctrl *c)
 		.out_max = cfg->i_max,
 		.k_aw = 0.0f,
 		.aw = cfg->aw,
+		.b_sp = cfg->speed_sp_weight,
 	};
 
 	mc_pi_init(&c->pi_i, &pi_i);

@@ -169,6 +169,12 @@ int can_if_init(uint8_t node_id)
 		LOG_ERR("CAN device not ready");
 		return -ENODEV;
 	}
+	ret = can_set_mode(can_dev, IS_ENABLED(CONFIG_MOTOR_CAN_LOOPBACK) ? CAN_MODE_LOOPBACK
+									  : CAN_MODE_NORMAL);
+	if (ret != 0) {
+		LOG_ERR("can_set_mode: %d", ret);
+		return ret;
+	}
 	ret = can_set_bitrate(can_dev, MC_CAN_BITRATE);
 	if (ret != 0 && ret != -ENOTSUP) {
 		LOG_ERR("can_set_bitrate: %d", ret);
