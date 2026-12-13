@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20.0)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(motor_controller_firmware LANGUAGES C)
+
+include(${CMAKE_CURRENT_LIST_DIR}/../cmake/motorctl.cmake)
+motorctl_add_lib()
+
+target_sources(app PRIVATE
+  src/main.c
+  src/motor.c
+)
+target_sources_ifdef(CONFIG_MOTOR_CAN app PRIVATE src/can_if.c)
+target_sources_ifdef(CONFIG_SHELL app PRIVATE src/shell_cmds.c)
+target_sources_ifdef(CONFIG_MOTOR_HAL_STM32 app PRIVATE src/hal_stm32.c)
+
+if(CONFIG_MOTOR_HAL_SIM)
+  target_sources(app PRIVATE src/hal_sim.c)
+  motorctl_add_plant()
+endif()

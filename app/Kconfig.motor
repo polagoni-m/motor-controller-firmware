@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: MIT
+
+menu "Motor controller"
+
+config MOTOR_NODE_ID
+	int "CAN node id"
+	range 0 127
+	default 1
+
+config MOTOR_CTRL_PERIOD_US
+	int "Current-loop period [us]"
+	default 100
+	help
+	  The speed loop runs every 10th period (see mc_ctrl_cfg.speed_div).
+	  Must match mc_ctrl_cfg.ts.
+
+config MOTOR_CTRL_THREAD_PRIO
+	int "Cooperative priority of the current-loop thread"
+	default 1
+	help
+	  Used as K_PRIO_COOP(n). The speed-loop thread runs one level below.
+
+config MOTOR_CAN
+	bool "CAN command/telemetry interface"
+	default y
+	depends on CAN
+
+config MOTOR_TELEM_PERIOD_MS
+	int "CAN telemetry period [ms]"
+	default 10
+
+config MOTOR_HEARTBEAT_PERIOD_MS
+	int "CAN heartbeat period [ms]"
+	default 100
+
+config MOTOR_LOOP_STATS
+	bool "Measure control-loop period jitter and execution time"
+	default y if TIMING_FUNCTIONS
+	depends on TIMING_FUNCTIONS
+
+choice MOTOR_HAL
+	prompt "Hardware backend"
+	default MOTOR_HAL_SIM if BOARD_NATIVE_SIM
+	default MOTOR_HAL_STM32
+
+config MOTOR_HAL_SIM
+	bool "Simulated plant (native_sim)"
+	depends on BOARD_NATIVE_SIM
+
+config MOTOR_HAL_STM32
+	bool "STM32 peripherals from devicetree (PWM, ADC, QDEC, counter)"
+	depends on SOC_FAMILY_STM32
+	select PWM
+	select ADC
+	select SENSOR
+	select COUNTER
+
+endchoice
+
+endmenu

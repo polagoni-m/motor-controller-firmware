@@ -1,0 +1,26 @@
+sample:
+  name: motor-controller-firmware
+  description: Cascaded speed/current control of a brushed DC motor
+common:
+  tags: motorctl
+tests:
+  motorctl.app.native_sim:
+    platform_allow:
+      - native_sim
+    integration_platforms:
+      - native_sim
+    harness: console
+    harness_config:
+      type: multi_line
+      ordered: true
+      regex:
+        - "motor-controller-firmware .* on native_sim"
+        - "current-sense offset calibrated, state ready, VM 1[12]\\.[0-9]+ V"
+        - "CAN node 1: cmd 0x201, telem 0x181, heartbeat 0x701"
+        - "ready: type 'motor' for commands"
+  motorctl.app.nucleo_g474re:
+    platform_allow:
+      - nucleo_g474re
+    integration_platforms:
+      - nucleo_g474re
+    build_only: true

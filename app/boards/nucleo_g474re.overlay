@@ -1,0 +1,101 @@
+/*
+ * NUCLEO-G474RE pin mapping for the dc-motor-driver board (DRV8871 +
+ * INA180A1) and a quadrature-encoder gearmotor.
+ *
+ *   signal   MCU pin  Arduino  peripheral
+ *   IN1      PA8      D7       TIM1_CH1 (PWM, 20 kHz)
+ *   IN2      PA9      D8       TIM1_CH2 (PWM, 20 kHz)
+ *   ISENSE   PA0      A0       ADC1_IN1
+ *   VM_SENSE PA1      A1       ADC1_IN2 (100k/22k divider, not on the board rev A)
+ *   ENC_A    PB4      D5       TIM3_CH1 (encoder mode)
+ *   ENC_B    PB5      D4       TIM3_CH2 (encoder mode)
+ *   CAN_RX   PA11     -        FDCAN1 (to an SN65HVD230 transceiver)
+ *   CAN_TX   PA12     -        FDCAN1
+ *   shell    PA2/PA3  -        LPUART1 (ST-LINK virtual COM port)
+ *
+ * Copyright (c) 2026 polagoni-m
+ * SPDX-License-Identifier: MIT
+ */
+
+/ {
+	aliases {
+		qdec0 = &qdec3;
+		ctrl-timer = &ctrl_counter;
+	};
+
+	zephyr,user {
+		pwms = <&pwm1 1 PWM_USEC(50) PWM_POLARITY_NORMAL>,
+		       <&pwm1 2 PWM_USEC(50) PWM_POLARITY_NORMAL>;
+		pwm-names = "in1", "in2";
+		io-channels = <&adc1 1>, <&adc1 2>;
+		io-channel-names = "isense", "vm";
+	};
+};
+
+&timers1 {
+	status = "okay";
+	st,prescaler = <0>;
+
+	pwm1: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim1_ch1_pa8 &tim1_ch2_pa9>;
+		pinctrl-names = "default";
+	};
+};
+
+/* The board enables TIM3 as a PWM on PB4 with a large prescaler; use it as
+ * the encoder counter instead.
+ */
+&pwm3 {
+	status = "disabled";
+};
+
+&timers3 {
+	status = "okay";
+	st,prescaler = <0>;
+
+	qdec3: qdec {
+		status = "okay";
+		pinctrl-0 = <&tim3_ch1_pb4 &tim3_ch2_pb5>;
+		pinctrl-names = "default";
+		st,encoder-mode = <0x3>; /* count both edges of both channels (x4) */
+		st,input-filter-level = <FDIV4_N8>;
+		st,counts-per-revolution = <48>;
+	};
+};
+
+&timers6 {
+	status = "okay";
+	st,prescaler = <0>;
+
+	ctrl_counter: counter {
+		status = "okay";
+	};
+};
+
+&adc1 {
+	pinctrl-0 = <&adc1_in1_pa0 &adc1_in2_pa1>;
+	pinctrl-names = "default";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@1 {
+		reg = <1>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@2 {
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};
+
+&fdcan1 {
+	bitrate = <500000>;
+};
