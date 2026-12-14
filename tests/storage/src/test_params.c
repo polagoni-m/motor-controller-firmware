@@ -11,6 +11,8 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/settings/settings.h>
+#include <zephyr/sys/byteorder.h>
+#include <zephyr/sys/crc.h>
 #include <zephyr/ztest.h>
 
 #include "common.h"
@@ -64,6 +66,7 @@ ZTEST(params, test_a_garbage_settings_partition_is_recovered)
 	storage_get_info(&i);
 	zassert_false(i.params_from_flash);
 	zassert_equal(i.settings_err, 0);
+	zassert_equal(i.params_src, STORAGE_PARAMS_NONE);
 	zassert_true(i.log_ok);
 
 	zassert_equal(storage_log_walk(collect, &l), 2);
@@ -99,6 +102,7 @@ ZTEST(params, test_b_save_survives_reboot)
 	assert_params_equal(&p, &q);
 	storage_get_info(&i);
 	zassert_true(i.params_from_flash);
+	zassert_equal(i.params_src, STORAGE_PARAMS_LOADED);
 
 	struct mc_ctrl_cfg cfg;
 
@@ -136,29 +140,109 @@ ZTEST(params, test_c_out_of_range_is_rejected)
 	assert_params_equal(&p, &q);
 }
 
-ZTEST(params, test_d_unknown_layout_falls_back_to_defaults)
+/* The on-flash layout of struct params_blob in app/src/storage.c. */
+static void make_blob(uint8_t *b, uint16_t version, uint8_t node, float imax, float bw, float w)
+{
+	memset(b, 0, STORAGE_PARAMS_BLOB_SIZE);
+	sys_put_le16(version, &b[0]);
+	sys_put_le16(STORAGE_PARAMS_BLOB_SIZE, &b[2]);
+	b[4] = node;
+	memcpy(&b[8], &imax, 4);
+	memcpy(&b[12], &bw, 4);
+	memcpy(&b[16], &w, 4);
+	sys_put_le32(crc32_ieee(b, 20), &b[20]);
+}
+
+static void assert_defaults_after_reboot(enum storage_params_src why)
 {
 	struct motor_params p, d;
 	struct storage_info i;
-	/* a blob from a hypothetical newer firmware: version 2 */
-	uint8_t blob[24];
+	struct evt_list l = {0};
 
-	memset(blob, 0, sizeof(blob));
-	blob[0] = 2;
-	blob[2] = 24;
-	zassert_ok(settings_save_one("motor/params", blob, sizeof(blob)));
 	zassert_ok(storage_init());
 	storage_params_get(&p);
 	storage_params_default(&d);
 	assert_params_equal(&p, &d);
 	storage_get_info(&i);
 	zassert_false(i.params_from_flash);
+	zassert_equal(i.params_src, why, "src %d", i.params_src);
+	zassert_true(storage_log_walk(collect, &l) >= 2);
+	zassert_equal(l.type[l.n - 2], STORAGE_EVT_BOOT);
+	zassert_equal(l.type[l.n - 1], STORAGE_EVT_PARAMS_DEFAULT);
+}
 
-	/* a truncated blob too */
+ZTEST(params, test_d1_stored_bit_error_is_caught_by_crc)
+{
+	const struct flash_area *fa;
+	struct motor_params p = {
+		.node_id = 99, .i_max = 0.777f, .speed_bw_hz = 7.5f, .speed_sp_weight = 0.3f,
+	};
+	uint8_t blob[STORAGE_PARAMS_BLOB_SIZE];
+	uint8_t *hit = NULL;
+
+	zassert_ok(storage_params_save(&p));
+
+	/* find the stored blob in the simulated flash */
+	make_blob(blob, MOTOR_PARAMS_VERSION, 99, 0.777f, 7.5f, 0.3f);
+	zassert_ok(flash_area_open(DT_PARTITION_ID(DT_CHOSEN(zephyr_settings_partition)), &fa));
+	uint8_t *const base = ff_mem() + fa->fa_off;
+
+	for (size_t k = 0; k + sizeof(blob) <= fa->fa_size; k++) {
+		if (memcmp(&base[k], blob, sizeof(blob)) == 0) {
+			zassert_is_null(hit, "blob stored twice");
+			hit = &base[k];
+		}
+	}
+	zassert_not_null(hit);
+
+	/* one bit of i_max: still a valid, in-range float (0.777 +- 1 ulp),
+	 * which the range check alone would accept
+	 */
+	hit[8] ^= 0x01U;
+	float v;
+
+	memcpy(&v, &hit[8], sizeof(v));
+	zassert_true(v != 0.777f && v > 0.7f && v < 0.8f);
+	assert_defaults_after_reboot(STORAGE_PARAMS_BAD_CRC);
+}
+
+ZTEST(params, test_d2_stored_out_of_range_values_are_rejected)
+{
+	uint8_t blob[STORAGE_PARAMS_BLOB_SIZE];
+
+	/* intact blob (CRC fine) but i_max 5 A is outside 0.1..1.5 A */
+	make_blob(blob, MOTOR_PARAMS_VERSION, 3, 5.0f, 7.5f, 0.3f);
+	zassert_ok(settings_save_one("motor/params", blob, sizeof(blob)));
+	assert_defaults_after_reboot(STORAGE_PARAMS_OUT_OF_RANGE);
+}
+
+ZTEST(params, test_d3_unknown_layout_falls_back_to_defaults)
+{
+	uint8_t blob[STORAGE_PARAMS_BLOB_SIZE];
+
+	/* a blob from a hypothetical newer firmware: version 2, same size,
+	 * valid CRC, so only the version check rejects it
+	 */
+	make_blob(blob, MOTOR_PARAMS_VERSION + 1U, 3, 1.0f, 7.5f, 0.3f);
+	zassert_ok(settings_save_one("motor/params", blob, sizeof(blob)));
+	assert_defaults_after_reboot(STORAGE_PARAMS_BAD_VERSION);
+
+	/* a truncated blob */
+	make_blob(blob, MOTOR_PARAMS_VERSION, 3, 1.0f, 7.5f, 0.3f);
 	zassert_ok(settings_save_one("motor/params", blob, 7));
+	assert_defaults_after_reboot(STORAGE_PARAMS_BAD_SIZE);
+
+	/* and a valid one is accepted again */
+	zassert_ok(settings_save_one("motor/params", blob, sizeof(blob)));
 	zassert_ok(storage_init());
+	struct storage_info i;
+	struct motor_params p;
+
 	storage_get_info(&i);
-	zassert_false(i.params_from_flash);
+	zassert_equal(i.params_src, STORAGE_PARAMS_LOADED);
+	storage_params_get(&p);
+	zassert_equal(p.node_id, 3);
+	zassert_equal(p.i_max, 1.0f);
 }
 
 ZTEST(params, test_e_monitor_logs_fault_edges)

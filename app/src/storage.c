@@ -4,6 +4,7 @@
  */
 #include <errno.h>
 #include <math.h>
+#include <stddef.h>
 #include <string.h>
 
 #include <zephyr/kernel.h>
@@ -11,6 +12,7 @@
 #include <zephyr/settings/settings.h>
 #include <zephyr/storage/flash_map.h>
 #include <zephyr/sys/byteorder.h>
+#include <zephyr/sys/crc.h>
 
 #include "evlog_fa.h"
 #include "motor.h"
@@ -33,12 +35,16 @@ static bool log_ok;
 
 static struct motor_params params;
 static bool params_from_flash;
+static enum storage_params_src params_src;
 static int settings_err;
 
 /* ---- parameters ---- */
 
 /* On-flash blob: version and size first, so a layout change is detected
- * and the defaults are used instead of misreading old data.
+ * and the defaults are used instead of misreading old data. NVS checks
+ * its own entry headers but not the data (CONFIG_NVS_DATA_CRC is off), so
+ * the blob carries a CRC-32 (IEEE) over all bytes before it: a bit error
+ * that leaves a value inside its range is still caught.
  */
 struct params_blob {
 	uint16_t version;
@@ -48,7 +54,15 @@ struct params_blob {
 	float i_max;
 	float speed_bw_hz;
 	float speed_sp_weight;
+	uint32_t crc;
 } __packed;
+
+BUILD_ASSERT(sizeof(struct params_blob) == STORAGE_PARAMS_BLOB_SIZE);
+
+static uint32_t blob_crc(const struct params_blob *b)
+{
+	return crc32_ieee((const uint8_t *)b, offsetof(struct params_blob, crc));
+}
 
 void storage_params_default(struct motor_params *p)
 {
@@ -77,34 +91,52 @@ void storage_params_apply(const struct motor_params *p, struct mc_ctrl_cfg *cfg)
 	cfg->speed_sp_weight = p->speed_sp_weight;
 }
 
-static int params_set(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg)
+static enum storage_params_src params_decode(size_t len, settings_read_cb read_cb,
+					    void *cb_arg, struct motor_params *p)
 {
 	struct params_blob b;
-	struct motor_params p;
 
-	if (strcmp(key, "params") != 0) {
-		return -ENOENT;
-	}
 	if (len != sizeof(b) || read_cb(cb_arg, &b, sizeof(b)) != (ssize_t)sizeof(b)) {
 		LOG_WRN("stored params: wrong size %zu", len);
-		return 0;
+		return STORAGE_PARAMS_BAD_SIZE;
 	}
 	if (b.version != MOTOR_PARAMS_VERSION || b.size != sizeof(b)) {
 		LOG_WRN("stored params: version %u not supported", b.version);
-		return 0;
+		return STORAGE_PARAMS_BAD_VERSION;
 	}
-	p = (struct motor_params){
+	if (b.crc != blob_crc(&b)) {
+		LOG_WRN("stored params: CRC mismatch");
+		return STORAGE_PARAMS_BAD_CRC;
+	}
+	*p = (struct motor_params){
 		.node_id = b.node_id,
 		.i_max = b.i_max,
 		.speed_bw_hz = b.speed_bw_hz,
 		.speed_sp_weight = b.speed_sp_weight,
 	};
-	if (!storage_params_valid(&p)) {
+	if (!storage_params_valid(p)) {
 		LOG_WRN("stored params out of range, using defaults");
-		return 0;
+		return STORAGE_PARAMS_OUT_OF_RANGE;
 	}
-	params = p;
-	params_from_flash = true;
+	return STORAGE_PARAMS_LOADED;
+}
+
+static int params_set(const char *key, size_t len, settings_read_cb read_cb, void *cb_arg)
+{
+	struct motor_params p;
+
+	if (strcmp(key, "params") != 0) {
+		return -ENOENT;
+	}
+	const enum storage_params_src src = params_decode(len, read_cb, cb_arg, &p);
+
+	k_mutex_lock(&lock, K_FOREVER);
+	params_src = src;
+	if (src == STORAGE_PARAMS_LOADED) {
+		params = p;
+		params_from_flash = true;
+	}
+	k_mutex_unlock(&lock);
 	return 0;
 }
 
@@ -124,7 +156,7 @@ int storage_params_save(const struct motor_params *p)
 	if (!storage_params_valid(p)) {
 		return -EINVAL;
 	}
-	const struct params_blob b = {
+	struct params_blob b = {
 		.version = MOTOR_PARAMS_VERSION,
 		.size = sizeof(struct params_blob),
 		.node_id = p->node_id,
@@ -133,14 +165,22 @@ int storage_params_save(const struct motor_params *p)
 		.speed_sp_weight = p->speed_sp_weight,
 	};
 
+	b.crc = blob_crc(&b);
+
+	/* Held across the flash write so that two concurrent savers cannot
+	 * leave the RAM copy different from what was stored last.
+	 */
+	k_mutex_lock(&lock, K_FOREVER);
 	ret = settings_save_one("motor/params", &b, sizeof(b));
+	if (ret == 0) {
+		params = *p;
+		params_from_flash = true;
+		params_src = STORAGE_PARAMS_LOADED;
+	}
+	k_mutex_unlock(&lock);
 	if (ret != 0) {
 		return ret;
 	}
-	k_mutex_lock(&lock, K_FOREVER);
-	params = *p;
-	params_from_flash = true;
-	k_mutex_unlock(&lock);
 	(void)storage_log_event(STORAGE_EVT_PARAMS_SAVED, NULL);
 	return 0;
 }
@@ -196,6 +236,20 @@ const char *storage_evt_name(uint8_t type)
 	}
 }
 
+const char *storage_params_src_name(enum storage_params_src src)
+{
+	static const char *const names[] = {
+		[STORAGE_PARAMS_NONE] = "nothing stored",
+		[STORAGE_PARAMS_LOADED] = "loaded",
+		[STORAGE_PARAMS_BAD_SIZE] = "stored blob has the wrong size",
+		[STORAGE_PARAMS_BAD_VERSION] = "stored blob has an unknown version",
+		[STORAGE_PARAMS_BAD_CRC] = "stored blob failed its CRC",
+		[STORAGE_PARAMS_OUT_OF_RANGE] = "stored values out of range",
+	};
+
+	return (unsigned int)src < ARRAY_SIZE(names) ? names[src] : "?";
+}
+
 int storage_log_event(enum storage_evt_type type, const struct mc_ctrl_status *s)
 {
 	struct storage_evt e = {.uptime_ms = k_uptime_get_32()};
@@ -247,6 +301,7 @@ void storage_get_info(struct storage_info *info)
 	memset(info, 0, sizeof(*info));
 	k_mutex_lock(&lock, K_FOREVER);
 	info->params_from_flash = params_from_flash;
+	info->params_src = params_src;
 	info->settings_err = settings_err;
 	info->log_ok = log_ok;
 	if (log_ok) {
@@ -296,8 +351,11 @@ int storage_init(void)
 {
 	int ret;
 
+	k_mutex_lock(&lock, K_FOREVER);
 	storage_params_default(&params);
 	params_from_flash = false;
+	params_src = STORAGE_PARAMS_NONE;
+	k_mutex_unlock(&lock);
 
 	/* A partition that holds no valid NVS (e.g. data left by another
 	 * application) is erased by NVS itself (CONFIG_NVS_INIT_BAD_MEMORY_REGION).

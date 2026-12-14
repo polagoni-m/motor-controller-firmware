@@ -235,7 +235,8 @@ static int cmd_storage(const struct shell *sh, size_t argc, char **argv)
 	struct storage_info i;
 
 	storage_get_info(&i);
-	shell_print(sh, "params   : %s", i.params_from_flash ? "from flash" : "defaults");
+	shell_print(sh, "params   : %s (%s)", i.params_from_flash ? "from flash" : "defaults",
+		    storage_params_src_name(i.params_src));
 	if (i.settings_err != 0) {
 		shell_print(sh, "params store unavailable (settings error %d)", i.settings_err);
 	}

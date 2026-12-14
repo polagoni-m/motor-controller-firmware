@@ -20,6 +20,18 @@
 #include "motorctl/ctrl.h"
 
 #define MOTOR_PARAMS_VERSION 1U
+/** On-flash size of the parameter blob (version, size, values, CRC-32). */
+#define STORAGE_PARAMS_BLOB_SIZE 24U
+
+/** What the boot-time load found in the settings store. */
+enum storage_params_src {
+	STORAGE_PARAMS_NONE = 0,     /**< nothing stored: defaults */
+	STORAGE_PARAMS_LOADED,       /**< valid blob loaded */
+	STORAGE_PARAMS_BAD_SIZE,     /**< rejected, defaults used */
+	STORAGE_PARAMS_BAD_VERSION,  /**< rejected, defaults used */
+	STORAGE_PARAMS_BAD_CRC,      /**< rejected, defaults used */
+	STORAGE_PARAMS_OUT_OF_RANGE, /**< rejected, defaults used */
+};
 
 /** Persisted parameters (applied at boot). */
 struct motor_params {
@@ -52,6 +64,7 @@ struct storage_evt {
 
 struct storage_info {
 	bool params_from_flash;
+	enum storage_params_src params_src;
 	bool log_ok;            /**< event log mounted */
 	int settings_err;       /**< settings init/load result at boot (0 = ok) */
 	uint16_t sectors;
@@ -98,5 +111,7 @@ void storage_get_info(struct storage_info *info);
 void storage_evt_decode(const uint8_t *buf, struct storage_evt *e);
 
 const char *storage_evt_name(uint8_t type);
+
+const char *storage_params_src_name(enum storage_params_src src);
 
 #endif /* APP_STORAGE_H_ */
