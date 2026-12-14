@@ -18,7 +18,8 @@
  *   0x00000            application image, linked at 0x08000000 (no
  *                      bootloader, CONFIG_USE_DT_CODE_PARTITION=n, so the
  *                      board's boot/slot0 partitions are not used)
- *   slot1_partition    0x45000 166 KiB  (shrunk, unused)
+ *   slot1_partition    0x45000 166 KiB  UDS download target ("slot 2"),
+ *                      shrunk from the board's 230 KiB
  *   evlog_partition    0x6E800  64 KiB  event log ring, 32 pages, bank 2
  *   storage_partition  0x7E800   6 KiB  settings / NVS, 3 pages, bank 2
  * Keeping the storage in bank 2 while code runs from bank 1 lets the CPU

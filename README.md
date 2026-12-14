@@ -305,15 +305,20 @@ mismatch. Slot 2 is the `slot1_partition` flash area: on native_sim the flash
 simulator at 0x00075000, 420 KiB, with a modelled erase time of 20 ms per
 4 KiB (the simulated flash has the STM32G4's 2 KiB pages, see below, so
 that is 10 ms per page); on the NUCLEO 0x00045000, 166 KiB (the board
-default of 228 KiB is shrunk to make room for the event log). There is no bootloader in this repository: nothing swaps to or boots
+default of 230 KiB is shrunk to make room for the event log; 228 KiB is the
+board's slot0). There is no bootloader in this repository: nothing swaps to or boots
 the downloaded image (see Limitations).
 
 ### Results (native_sim, vcan)
 
 From [results/uds/](results/uds/) (copied from the station repository's
 run, see [SOURCE.md](results/uds/SOURCE.md)). They were measured on the
-UDS firmware before the storage code was merged in and have not been re-run
-on this branch:
+UDS firmware before the storage code was merged in. After the merge only a
+spot check was run (sequence 14 of 14 steps and 108 of 108 values passed;
+download timing within host-load noise of the pre-merge firmware run in
+the same session), see
+[post_merge_check.md](results/uds/post_merge_check.md). The figures below
+are the pre-merge ones:
 
 - **UDS sequence: PASS, 14 of 14 steps, 108 of 108 judged values**, 45.3 s
   ([sequence_summary.json](results/uds/sequence_summary.json),
@@ -412,7 +417,8 @@ reconfigured from flash.
 parameter events. A low-priority thread polls the latched fault bits every
 10 ms and writes the fault events; the other flash work (boot events,
 parameter saves, `motor log clear`) runs in `main()` at boot or in the shell
-thread. The control threads never touch flash. The log
+thread, and the UDS thread erases and writes slot 2 during a download. The
+control threads never touch flash. The log
 is a ring of 2 KiB sectors written strictly in address order, each record
 programmed once (8 B header, payload, CRC-32, padded to the 8-byte program
 unit), so it never re-programs a double-word, which the STM32G4's flash ECC

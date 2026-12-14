@@ -30,5 +30,7 @@ vcan has no bit timing: throughput on vcan is a software-path figure, not a
 These files were produced before the persistent-parameter and event-log
 code was merged (branch `uds-can-nvs`). That merge gives the native_sim
 flash simulator the STM32G4's 2 KiB pages (it had 4 KiB) and scales the
-modelled erase delay so that it stays 20 ms per 4 KiB; the UDS sequence and
-the download timing were not re-run after it.
+modelled erase delay so that it stays 20 ms per 4 KiB; the files above were
+not regenerated after it. A spot check on the merged firmware (UDS sequence,
+three download configurations) is in
+[post_merge_check.md](post_merge_check.md).

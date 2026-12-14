@@ -44,10 +44,10 @@
         "params",
         "power_loss"
       ],
-      "pass": 30,
+      "pass": 31,
       "fail": 0,
       "skip": 0,
-      "total": 30
+      "total": 31
     }
   },
   "components": {
