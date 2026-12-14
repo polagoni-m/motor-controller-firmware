@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+rsource "../../app/Kconfig.motor"
+
+source "Kconfig.zephyr"

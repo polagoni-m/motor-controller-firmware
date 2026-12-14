@@ -1,0 +1,203 @@
+/*
+ * Parameter store (settings + NVS on the params partition) and the event
+ * monitor in app/src/storage.c.
+ *
+ * Copyright (c) 2026 polagoni-m
+ * SPDX-License-Identifier: MIT
+ */
+#include <errno.h>
+#include <math.h>
+#include <string.h>
+
+#include <zephyr/kernel.h>
+#include <zephyr/settings/settings.h>
+#include <zephyr/ztest.h>
+
+#include "common.h"
+#include "storage.h"
+
+extern struct mc_ctrl_status ff_fake_status;
+
+static void assert_params_equal(const struct motor_params *a, const struct motor_params *b)
+{
+	zassert_equal(a->node_id, b->node_id);
+	zassert_equal(a->i_max, b->i_max);
+	zassert_equal(a->speed_bw_hz, b->speed_bw_hz);
+	zassert_equal(a->speed_sp_weight, b->speed_sp_weight);
+}
+
+struct evt_list {
+	uint32_t n;
+	uint8_t type[64];
+	struct storage_evt e[64];
+};
+
+static int collect(const struct evlog_record *rec, void *arg)
+{
+	struct evt_list *l = arg;
+
+	if (l->n < ARRAY_SIZE(l->type) && rec->len == STORAGE_EVT_SIZE) {
+		l->type[l->n] = rec->type;
+		storage_evt_decode(rec->data, &l->e[l->n]);
+		l->n++;
+	}
+	return 0;
+}
+
+/* Runs first (ztest orders tests by name): nothing stored yet. */
+ZTEST(params, test_a_defaults_on_blank_flash)
+{
+	struct motor_params p, d;
+	struct storage_info i;
+	struct evt_list l = {0};
+
+	zassert_ok(storage_init());
+	storage_params_get(&p);
+	storage_params_default(&d);
+	assert_params_equal(&p, &d);
+	zassert_equal(d.node_id, CONFIG_MOTOR_NODE_ID);
+	storage_get_info(&i);
+	zassert_false(i.params_from_flash);
+
+	zassert_equal(storage_log_walk(collect, &l), 2);
+	zassert_equal(l.type[0], STORAGE_EVT_BOOT);
+	zassert_equal(l.type[1], STORAGE_EVT_PARAMS_DEFAULT);
+}
+
+ZTEST(params, test_b_save_survives_reboot)
+{
+	struct motor_params p;
+	struct storage_info i;
+	struct evt_list l = {0};
+
+	storage_params_get(&p);
+	p.node_id = 42;
+	p.i_max = 1.2f;
+	p.speed_bw_hz = 8.0f;
+	p.speed_sp_weight = 0.25f;
+	zassert_ok(storage_params_save(&p));
+
+	/* reboot: RAM copy back to defaults, then reload from flash */
+	zassert_ok(storage_init());
+	struct motor_params q;
+
+	storage_params_get(&q);
+	assert_params_equal(&p, &q);
+	storage_get_info(&i);
+	zassert_true(i.params_from_flash);
+
+	struct mc_ctrl_cfg cfg;
+
+	mc_ctrl_default_cfg(&cfg);
+	storage_params_apply(&q, &cfg);
+	zassert_equal(cfg.i_max, 1.2f);
+	zassert_equal(cfg.speed_bw_hz, 8.0f);
+	zassert_equal(cfg.speed_sp_weight, 0.25f);
+
+	/* boot, default, boot, saved, boot (event log survived the reboots) */
+	zassert_true(storage_log_walk(collect, &l) >= 4);
+	zassert_equal(l.type[l.n - 2], STORAGE_EVT_PARAMS_SAVED);
+	zassert_equal(l.type[l.n - 1], STORAGE_EVT_BOOT);
+}
+
+ZTEST(params, test_c_out_of_range_is_rejected)
+{
+	struct motor_params p, q;
+
+	storage_params_get(&p);
+	q = p;
+	q.i_max = 2.0f;
+	zassert_equal(storage_params_save(&q), -EINVAL);
+	q = p;
+	q.node_id = 0;
+	zassert_equal(storage_params_save(&q), -EINVAL);
+	q = p;
+	q.speed_sp_weight = NAN;
+	zassert_equal(storage_params_save(&q), -EINVAL);
+	q = p;
+	q.speed_bw_hz = 30.0f;
+	zassert_equal(storage_params_save(&q), -EINVAL);
+
+	storage_params_get(&q);
+	assert_params_equal(&p, &q);
+}
+
+ZTEST(params, test_d_unknown_layout_falls_back_to_defaults)
+{
+	struct motor_params p, d;
+	struct storage_info i;
+	/* a blob from a hypothetical newer firmware: version 2 */
+	uint8_t blob[24];
+
+	memset(blob, 0, sizeof(blob));
+	blob[0] = 2;
+	blob[2] = 24;
+	zassert_ok(settings_save_one("motor/params", blob, sizeof(blob)));
+	zassert_ok(storage_init());
+	storage_params_get(&p);
+	storage_params_default(&d);
+	assert_params_equal(&p, &d);
+	storage_get_info(&i);
+	zassert_false(i.params_from_flash);
+
+	/* a truncated blob too */
+	zassert_ok(settings_save_one("motor/params", blob, 7));
+	zassert_ok(storage_init());
+	storage_get_info(&i);
+	zassert_false(i.params_from_flash);
+}
+
+ZTEST(params, test_e_monitor_logs_fault_edges)
+{
+	struct evt_list l = {0};
+
+	memset(&ff_fake_status, 0, sizeof(ff_fake_status));
+	storage_monitor_start();
+	k_sleep(K_MSEC(50));
+
+	ff_fake_status.faults = MC_FAULT_OVERCURRENT;
+	ff_fake_status.speed_rpm = 87.5f;
+	ff_fake_status.i_hat = 2.125f;
+	ff_fake_status.vm = 12.0f;
+	ff_fake_status.mode = MC_MODE_VOLTAGE;
+	ff_fake_status.state = MC_STATE_FAULT;
+	k_sleep(K_MSEC(50));
+	/* a second bit while the first is latched: another event */
+	ff_fake_status.faults |= MC_FAULT_STALL;
+	k_sleep(K_MSEC(50));
+	memset(&ff_fake_status, 0, sizeof(ff_fake_status));
+	k_sleep(K_MSEC(50));
+
+	zassert_true(storage_log_walk(collect, &l) >= 3);
+	const uint32_t n = l.n;
+
+	zassert_equal(l.type[n - 3], STORAGE_EVT_FAULT);
+	zassert_equal(l.e[n - 3].faults, MC_FAULT_OVERCURRENT);
+	zassert_equal(l.e[n - 3].speed_drpm, 875);
+	zassert_equal(l.e[n - 3].current_ma, 2125);
+	zassert_equal(l.e[n - 3].vm_mv, 12000);
+	zassert_equal(l.e[n - 3].mode, MC_MODE_VOLTAGE);
+	zassert_equal(l.e[n - 3].state, MC_STATE_FAULT);
+	zassert_equal(l.type[n - 2], STORAGE_EVT_FAULT);
+	zassert_equal(l.e[n - 2].faults, MC_FAULT_OVERCURRENT | MC_FAULT_STALL);
+	zassert_equal(l.type[n - 1], STORAGE_EVT_FAULT_CLEAR);
+	zassert_true(l.e[n - 1].uptime_ms > l.e[n - 3].uptime_ms);
+}
+
+static void *suite_setup(void)
+{
+	const struct flash_area *fa;
+
+	ff_init();
+	ff_power_on();
+	/* start from blank partitions (other suites use the event log, and
+	 * the simulated flash may be a file kept from an earlier run)
+	 */
+	zassert_ok(flash_area_open(EVLOG_ID, &fa));
+	zassert_ok(flash_area_erase(fa, 0, EVLOG_SIZE));
+	zassert_ok(flash_area_open(DT_PARTITION_ID(DT_CHOSEN(zephyr_settings_partition)), &fa));
+	zassert_ok(flash_area_erase(fa, 0, fa->fa_size));
+	return NULL;
+}
+
+ZTEST_SUITE(params, NULL, suite_setup, NULL, NULL, NULL);

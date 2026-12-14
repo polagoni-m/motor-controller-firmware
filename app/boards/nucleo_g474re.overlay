@@ -13,6 +13,15 @@
  *   CAN_TX   PA12     -        FDCAN1
  *   shell    PA2/PA3  -        LPUART1 (ST-LINK virtual COM port)
  *
+ * Flash (512 KiB, dual-bank mode: bank 1 0x0000-0x3FFFF, bank 2
+ * 0x40000-0x7FFFF, 2 KiB pages, 64-bit program unit):
+ *   slot0_partition    0x0C000 228 KiB  application (no bootloader used)
+ *   slot1_partition    0x45000 166 KiB  (shrunk, unused)
+ *   evlog_partition    0x6E800  64 KiB  event log ring, 32 pages, bank 2
+ *   storage_partition  0x7E800   6 KiB  settings / NVS, 3 pages, bank 2
+ * Keeping the storage in bank 2 while code runs from bank 1 lets the CPU
+ * keep fetching instructions during a page erase (read-while-write).
+ *
  * Copyright (c) 2026 polagoni-m
  * SPDX-License-Identifier: MIT
  */
@@ -21,6 +30,10 @@
 	aliases {
 		qdec0 = &qdec3;
 		ctrl-timer = &ctrl_counter;
+	};
+
+	chosen {
+		zephyr,settings-partition = &storage_partition;
 	};
 
 	zephyr,user {
@@ -98,4 +111,18 @@
 
 &fdcan1 {
 	bitrate = <500000>;
+};
+
+&slot1_partition {
+	reg = <0x00045000 DT_SIZE_K(166)>;
+};
+
+&flash0 {
+	partitions {
+		evlog_partition: partition@6e800 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x0006e800 DT_SIZE_K(64)>;
+			label = "evlog";
+		};
+	};
 };

@@ -35,6 +35,16 @@ config MOTOR_CAN_LOOPBACK
 	  loopback mode. The test harness acts as the host on the same
 	  controller. Must be off on real hardware.
 
+config MOTOR_STORAGE
+	bool "Persistent parameters and fault/event log in flash"
+	default y
+	depends on SETTINGS && SETTINGS_NVS && FLASH_MAP
+	depends on $(dt_nodelabel_enabled,evlog_partition)
+	help
+	  Parameters are stored with the settings subsystem (NVS backend) on
+	  the zephyr,settings-partition; fault and boot events go to a
+	  log-structured ring (lib/evlog) on the evlog_partition.
+
 config MOTOR_TELEM_PERIOD_MS
 	int "CAN telemetry period [ms]"
 	default 10
