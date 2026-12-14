@@ -440,7 +440,7 @@ partitions are in flash bank 2 (`app/boards/nucleo_g474re.overlay`).
 | Erase count spread over the 16 sectors after 10 passes | 10..10 |
 | 200 parameter saves: bytes programmed, page erases (settings partition) | 6,480 B, 3 |
 | NUCLEO build footprint, storage alone (`nvs-evlog` vs main) | +16,752 B flash, +3,840 B RAM |
-| NUCLEO build footprint, this branch vs UDS only (`uds-can`, 120,996 B / 42,256 B) | +14,384 B flash, +3,840 B RAM |
+| NUCLEO build footprint, this branch vs UDS only (`uds-can`, 120,996 B / 42,256 B) | +14,384 B flash, +3,840 B RAM ([footprint.md](results/tests/footprint.md)) |
 
 **UDS and storage.** The UDS calibration write (0x2E, DID 0x0200) changes
 the running current limit in RAM only; it is not stored with the
