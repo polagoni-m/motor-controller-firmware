@@ -33,6 +33,7 @@ static bool log_ok;
 
 static struct motor_params params;
 static bool params_from_flash;
+static int settings_err;
 
 /* ---- parameters ---- */
 
@@ -246,6 +247,8 @@ void storage_get_info(struct storage_info *info)
 	memset(info, 0, sizeof(*info));
 	k_mutex_lock(&lock, K_FOREVER);
 	info->params_from_flash = params_from_flash;
+	info->settings_err = settings_err;
+	info->log_ok = log_ok;
 	if (log_ok) {
 		info->sectors = ev_log.fl->sector_count;
 		info->sector_size = ev_log.fl->sector_size;
@@ -296,6 +299,11 @@ int storage_init(void)
 	storage_params_default(&params);
 	params_from_flash = false;
 
+	/* A partition that holds no valid NVS (e.g. data left by another
+	 * application) is erased by NVS itself (CONFIG_NVS_INIT_BAD_MEMORY_REGION).
+	 * Any other failure leaves the defaults in use; the error is kept for
+	 * "motor storage" and saving reports it.
+	 */
 	ret = settings_subsys_init();
 	if (ret != 0) {
 		LOG_ERR("settings init: %d", ret);
@@ -305,6 +313,7 @@ int storage_init(void)
 			LOG_ERR("settings load: %d", ret);
 		}
 	}
+	settings_err = ret;
 
 	int lret = evlog_fa_init(&fa_ctx, EVLOG_AREA);
 

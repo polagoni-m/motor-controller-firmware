@@ -236,6 +236,13 @@ static int cmd_storage(const struct shell *sh, size_t argc, char **argv)
 
 	storage_get_info(&i);
 	shell_print(sh, "params   : %s", i.params_from_flash ? "from flash" : "defaults");
+	if (i.settings_err != 0) {
+		shell_print(sh, "params store unavailable (settings error %d)", i.settings_err);
+	}
+	if (!i.log_ok) {
+		shell_print(sh, "event log: not mounted");
+		return 0;
+	}
 	shell_print(sh, "event log: %u records, %u sectors x %u B, erase count %u..%u",
 		    i.records, i.sectors, i.sector_size, i.erase_min, i.erase_max);
 	shell_print(sh, "since boot: %u appended (%u B payload, %u B programmed), %u erases",

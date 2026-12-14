@@ -52,6 +52,8 @@ struct storage_evt {
 
 struct storage_info {
 	bool params_from_flash;
+	bool log_ok;            /**< event log mounted */
+	int settings_err;       /**< settings init/load result at boot (0 = ok) */
 	uint16_t sectors;
 	uint32_t sector_size;
 	uint32_t records;       /**< valid records in the log */

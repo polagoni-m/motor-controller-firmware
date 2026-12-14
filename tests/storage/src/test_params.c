@@ -44,8 +44,13 @@ static int collect(const struct evlog_record *rec, void *arg)
 	return 0;
 }
 
-/* Runs first (ztest orders tests by name): nothing stored yet. */
-ZTEST(params, test_a_defaults_on_blank_flash)
+/*
+ * Runs first (ztest orders tests by name). The suite setup filled the
+ * settings partition with random bytes, as left by another application:
+ * without recovery NVS refuses to mount (-EDEADLK) and no parameter could
+ * ever be saved.
+ */
+ZTEST(params, test_a_garbage_settings_partition_is_recovered)
 {
 	struct motor_params p, d;
 	struct storage_info i;
@@ -58,10 +63,19 @@ ZTEST(params, test_a_defaults_on_blank_flash)
 	zassert_equal(d.node_id, CONFIG_MOTOR_NODE_ID);
 	storage_get_info(&i);
 	zassert_false(i.params_from_flash);
+	zassert_equal(i.settings_err, 0);
+	zassert_true(i.log_ok);
 
 	zassert_equal(storage_log_walk(collect, &l), 2);
 	zassert_equal(l.type[0], STORAGE_EVT_BOOT);
 	zassert_equal(l.type[1], STORAGE_EVT_PARAMS_DEFAULT);
+
+	/* the recovered (empty) store accepts a save and reloads it */
+	p.node_id = 7;
+	zassert_ok(storage_params_save(&p));
+	zassert_ok(storage_init());
+	storage_params_get(&p);
+	zassert_equal(p.node_id, 7);
 }
 
 ZTEST(params, test_b_save_survives_reboot)
@@ -197,6 +211,10 @@ static void *suite_setup(void)
 	zassert_ok(flash_area_erase(fa, 0, EVLOG_SIZE));
 	zassert_ok(flash_area_open(DT_PARTITION_ID(DT_CHOSEN(zephyr_settings_partition)), &fa));
 	zassert_ok(flash_area_erase(fa, 0, fa->fa_size));
+	ff_srand(0x5E771265U);
+	for (size_t k = 0; k < fa->fa_size; k++) {
+		ff_mem()[fa->fa_off + k] = (uint8_t)ff_rand();
+	}
 	return NULL;
 }
 
