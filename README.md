@@ -153,7 +153,7 @@ builds the firmware exactly this way (`firmware/build_dut.sh`) and runs the
 UDS sequence and the download timing below against it.
 
 Last local run (Ubuntu 24.04 in WSL2, Zephyr v4.5.0-7787-g1b0463223f6, SDK 1.0.1):
-twister reported **160 of 160 test cases passed** (56 unit, 12 SIL, 1 app
+on merge commit `2bd7dc6`, twister reported **160 of 160 test cases passed** (56 unit, 12 SIL, 1 app
 console test, 49 UDS server, 12 UDS over ISO-TP, 30 storage; all on
 native_sim) and the `nucleo_g474re` configuration built (135,380 B flash,
 46,096 B RAM): [results/tests/twister_summary.md](results/tests/twister_summary.md).

@@ -1,5 +1,8 @@
 # Twister run
 
+Firmware: merge commit `2bd7dc6` (branch `uds-can-nvs`); re-run on the
+committed tree with the same counts and footprint.
+
 Zephyr v4.5.0-7787-g1b0463223f6d, toolchain zephyr/gnu, run 2026-12-14T08:01:08+00:00 on Linux.
 
 | Test suite | Platform | Status | Test cases passed | Footprint |
