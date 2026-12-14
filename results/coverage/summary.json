@@ -1,0 +1,252 @@
+{
+  "tool": "gcov + lcov (native_sim, Ztest)",
+  "mcdc_measured": false,
+  "suites": {
+    "tests/unit": {
+      "suites": [
+        "canproto",
+        "ctrl",
+        "drv8871",
+        "encoder",
+        "fault",
+        "iobserver",
+        "isense",
+        "pi",
+        "plant"
+      ],
+      "pass": 56,
+      "fail": 0,
+      "skip": 0,
+      "total": 56
+    },
+    "tests/uds": {
+      "suites": [
+        "uds"
+      ],
+      "pass": 47,
+      "fail": 0,
+      "skip": 0,
+      "total": 47
+    },
+    "tests/uds_isotp": {
+      "suites": [
+        "uds_isotp"
+      ],
+      "pass": 10,
+      "fail": 0,
+      "skip": 0,
+      "total": 10
+    }
+  },
+  "components": {
+    "lib/motorctl": {
+      "description": "control, estimation, protection, CAN packing",
+      "files": [
+        "lib/motorctl/include/motorctl/ctrl.h",
+        "lib/motorctl/include/motorctl/encoder.h",
+        "lib/motorctl/include/motorctl/fault.h",
+        "lib/motorctl/src/canproto.c",
+        "lib/motorctl/src/ctrl.c",
+        "lib/motorctl/src/drv8871.c",
+        "lib/motorctl/src/encoder.c",
+        "lib/motorctl/src/fault.c",
+        "lib/motorctl/src/iobserver.c",
+        "lib/motorctl/src/isense.c",
+        "lib/motorctl/src/pi.c"
+      ],
+      "LF": 648,
+      "LH": 600,
+      "BRF": 266,
+      "BRH": 224,
+      "FNF": 64,
+      "FNH": 60,
+      "line_pct": 92.6,
+      "branch_pct": 84.2,
+      "function_pct": 93.8
+    },
+    "lib/uds": {
+      "description": "UDS server state machine",
+      "files": [
+        "lib/uds/src/uds_server.c"
+      ],
+      "LF": 547,
+      "LH": 540,
+      "BRF": 343,
+      "BRH": 322,
+      "FNF": 34,
+      "FNH": 34,
+      "line_pct": 98.7,
+      "branch_pct": 93.9,
+      "function_pct": 100.0
+    },
+    "app/src/uds_": {
+      "description": "UDS transport (ISO-TP) and flash backend",
+      "files": [
+        "app/src/uds_flash.c",
+        "app/src/uds_if.c"
+      ],
+      "LF": 176,
+      "LH": 158,
+      "BRF": 94,
+      "BRH": 55,
+      "FNF": 11,
+      "FNH": 11,
+      "line_pct": 89.8,
+      "branch_pct": 58.5,
+      "function_pct": 100.0
+    }
+  },
+  "total": {
+    "LF": 1371,
+    "LH": 1298,
+    "BRF": 703,
+    "BRH": 601,
+    "FNF": 109,
+    "FNH": 105,
+    "line_pct": 94.7,
+    "branch_pct": 85.5,
+    "function_pct": 96.3
+  },
+  "files": {
+    "app/src/uds_flash.c": {
+      "LF": 65,
+      "LH": 54,
+      "BRF": 44,
+      "BRH": 25,
+      "FNF": 5,
+      "FNH": 5,
+      "line_pct": 83.1,
+      "branch_pct": 56.8
+    },
+    "app/src/uds_if.c": {
+      "LF": 111,
+      "LH": 104,
+      "BRF": 50,
+      "BRH": 30,
+      "FNF": 6,
+      "FNH": 6,
+      "line_pct": 93.7,
+      "branch_pct": 60.0
+    },
+    "lib/motorctl/include/motorctl/ctrl.h": {
+      "LF": 2,
+      "LH": 2,
+      "BRF": 0,
+      "BRH": 0,
+      "FNF": 1,
+      "FNH": 1,
+      "line_pct": 100.0,
+      "branch_pct": null
+    },
+    "lib/motorctl/include/motorctl/encoder.h": {
+      "LF": 2,
+      "LH": 2,
+      "BRF": 0,
+      "BRH": 0,
+      "FNF": 1,
+      "FNH": 1,
+      "line_pct": 100.0,
+      "branch_pct": null
+    },
+    "lib/motorctl/include/motorctl/fault.h": {
+      "LF": 2,
+      "LH": 2,
+      "BRF": 0,
+      "BRH": 0,
+      "FNF": 1,
+      "FNH": 1,
+      "line_pct": 100.0,
+      "branch_pct": null
+    },
+    "lib/motorctl/src/canproto.c": {
+      "LF": 130,
+      "LH": 127,
+      "BRF": 52,
+      "BRH": 47,
+      "FNF": 14,
+      "FNH": 14,
+      "line_pct": 97.7,
+      "branch_pct": 90.4
+    },
+    "lib/motorctl/src/ctrl.c": {
+      "LF": 236,
+      "LH": 200,
+      "BRF": 78,
+      "BRH": 59,
+      "FNF": 15,
+      "FNH": 11,
+      "line_pct": 84.7,
+      "branch_pct": 75.6
+    },
+    "lib/motorctl/src/drv8871.c": {
+      "LF": 31,
+      "LH": 31,
+      "BRF": 15,
+      "BRH": 15,
+      "FNF": 2,
+      "FNH": 2,
+      "line_pct": 100.0,
+      "branch_pct": 100.0
+    },
+    "lib/motorctl/src/encoder.c": {
+      "LF": 51,
+      "LH": 49,
+      "BRF": 16,
+      "BRH": 14,
+      "FNF": 8,
+      "FNH": 8,
+      "line_pct": 96.1,
+      "branch_pct": 87.5
+    },
+    "lib/motorctl/src/fault.c": {
+      "LF": 85,
+      "LH": 79,
+      "BRF": 52,
+      "BRH": 45,
+      "FNF": 8,
+      "FNH": 8,
+      "line_pct": 92.9,
+      "branch_pct": 86.5
+    },
+    "lib/motorctl/src/iobserver.c": {
+      "LF": 36,
+      "LH": 35,
+      "BRF": 20,
+      "BRH": 18,
+      "FNF": 3,
+      "FNH": 3,
+      "line_pct": 97.2,
+      "branch_pct": 90.0
+    },
+    "lib/motorctl/src/isense.c": {
+      "LF": 34,
+      "LH": 34,
+      "BRF": 8,
+      "BRH": 7,
+      "FNF": 6,
+      "FNH": 6,
+      "line_pct": 100.0,
+      "branch_pct": 87.5
+    },
+    "lib/motorctl/src/pi.c": {
+      "LF": 39,
+      "LH": 39,
+      "BRF": 25,
+      "BRH": 19,
+      "FNF": 5,
+      "FNH": 5,
+      "line_pct": 100.0,
+      "branch_pct": 76.0
+    },
+    "lib/uds/src/uds_server.c": {
+      "LF": 547,
+      "LH": 540,
+      "BRF": 343,
+      "BRH": 322,
+      "FNF": 34,
+      "FNH": 34,
+      "line_pct": 98.7,
+      "branch_pct": 93.9
+    }
+  }
+}
