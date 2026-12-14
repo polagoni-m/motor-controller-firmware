@@ -60,7 +60,7 @@ flowchart LR
 | `app/` | Zephyr application: threads, CAN interface, shell, `hal_sim.c`, `hal_stm32.c`, `boards/nucleo_g474re.overlay` |
 | `lib/evlog/` | Log-structured event log for NOR flash (portable C11, CRC-32 per record, round-robin sectors) |
 | `tests/unit/` | Ztest suites for the library and the plant (56 test cases) |
-| `tests/storage/` | Event log, power-cut injection, parameter store on the native_sim flash simulator (30 test cases) |
+| `tests/storage/` | Event log, power-cut injection, parameter store on the native_sim flash simulator (31 test cases) |
 | `tests/sil/` | Closed-loop SIL scenarios on native_sim (12 test cases) |
 | `tools/` | `run_sil.sh`, `analyze_sil.py` (metrics, plots), `design.py` (gains, margins), `compare_metrics.py` |
 | `results/` | Logs (`sil/*.csv`, `raw/sil_stdout.txt`), `metrics.md`, `metrics.json`, plots |
@@ -118,7 +118,7 @@ motor log clear
 ```
 
 Last local run (Ubuntu 24.04 in WSL2, Zephyr v4.5.0-7787-g1b0463223f6, SDK 1.0.1):
-twister reported **99 of 99 test cases passed** (56 unit, 12 SIL, 30 storage,
+twister reported **100 of 100 test cases passed** (56 unit, 12 SIL, 31 storage,
 1 app console test on native_sim) and the `nucleo_g474re` configuration built
 (119,696 B flash, 28,928 B RAM). Details:
 [`results/storage/summary.md`](results/storage/summary.md).
@@ -218,7 +218,9 @@ reconfigured from flash.
 **Event log** (`lib/evlog`, partition `evlog_partition`): boot, fault trip
 (with a snapshot of speed, current, VM, mode and state), fault clear and
 parameter events. A low-priority thread polls the latched fault bits every
-10 ms and does all flash work; the control threads never touch flash. The log
+10 ms and writes the fault events; the other flash work (boot events,
+parameter saves, `motor log clear`) runs in `main()` at boot or in the shell
+thread. The control threads never touch flash. The log
 is a ring of 2 KiB sectors written strictly in address order, each record
 programmed once (8 B header, payload, CRC-32, padded to the 8-byte program
 unit), so it never re-programs a double-word, which the STM32G4's flash ECC
@@ -233,7 +235,7 @@ partitions are in flash bank 2 (`app/boards/nucleo_g474re.overlay`).
 
 | native_sim measurement ([`results/storage/summary.md`](results/storage/summary.md)) | Value |
 |---|---|
-| Storage test cases (event log, power-cut injection, parameters) | 30 / 30 passed |
+| Storage test cases (event log, power-cut injection, parameters) | 31 / 31 passed |
 | Injected power cuts, each followed by a remount and a check that every acknowledged record is readable | 33 cut points in a record program (each with and without a half-programmed byte), 25 in a sector-header program, 5 partial erases, 378 random |
 | Event size on flash (16 B payload) / events per 2 KiB sector | 32 B / 63 |
 | 10,080 events (10 ring passes): bytes programmed, sector erases | 326,376 B, 159 |
@@ -328,7 +330,17 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
   (DBANK = 1, 2 KiB pages).
 - Power cuts during a parameter save rely on NVS's own recovery; the tests
   cover corrupted and foreign settings data but do not cut power inside an
-  NVS write.
+  NVS write. The
+  parameter tests "reboot" with `storage_init()`, which reloads through the
+  NVS instance already mounted (`settings_subsys_init()` mounts once per
+  process); one test mounts a second NVS instance on the partition after
+  200 saves to check what a reset would find.
+- **The power-cut model is simple.** A cut stops programming at a byte
+  boundary in address order (optionally leaving one half-programmed byte)
+  or leaves a page erased only over a contiguous range, and the result
+  reads back the same every time. Marginal cells that read differently on
+  each read, a torn 64-bit double-word with a bad ECC code, and a re-program
+  over a half-programmed cell that reads 0xFF are not modelled.
 - No Renode test: Renode 1.17.1 ships STM32F0/F1/F4/F7/G0/H7/L0/L1/L5/WBA
   platforms but no STM32G4 platform, and an approximate one was not written.
   Emulation is limited to native_sim.
