@@ -12,6 +12,9 @@
 #include "can_if.h"
 #include "motor.h"
 #include "motorctl/canproto.h"
+#ifdef CONFIG_MOTOR_UDS
+#include "uds_app.h"
+#endif
 
 LOG_MODULE_REGISTER(can_if, LOG_LEVEL_INF);
 
@@ -82,6 +85,16 @@ static void rx_thread_fn(void *a, void *b, void *c)
 		have_last = true;
 		last_counter = cmd.counter;
 
+#ifdef CONFIG_MOTOR_UDS
+		/* no motion while a diagnostic programming session is active */
+		if (uds_app_motion_inhibited()) {
+			K_SPINLOCK(&stats_lock) {
+				stats.rx_ok++;
+				stats.rx_cmd_refused++;
+			}
+			continue;
+		}
+#endif
 		if (cmd.flags & MC_CMD_FLAG_CLEAR_FAULTS) {
 			(void)motor_clear_faults();
 		}

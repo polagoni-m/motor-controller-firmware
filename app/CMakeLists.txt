@@ -11,6 +11,10 @@ target_sources(app PRIVATE
   src/motor.c
 )
 target_sources_ifdef(CONFIG_MOTOR_CAN app PRIVATE src/can_if.c)
+if(CONFIG_MOTOR_UDS)
+  motorctl_add_uds()
+  target_sources(app PRIVATE src/uds_if.c src/uds_app.c src/uds_flash.c)
+endif()
 target_sources_ifdef(CONFIG_SHELL app PRIVATE src/shell_cmds.c)
 target_sources_ifdef(CONFIG_MOTOR_HAL_STM32 app PRIVATE src/hal_stm32.c)
 

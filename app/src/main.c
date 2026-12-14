@@ -5,13 +5,15 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 
+#include "fw_version.h"
 #include "hal.h"
 #include "motor.h"
 #ifdef CONFIG_MOTOR_CAN
 #include "can_if.h"
 #endif
-
-#define FW_VERSION "0.1.0"
+#ifdef CONFIG_MOTOR_UDS
+#include "uds_if.h"
+#endif
 
 int main(void)
 {
@@ -39,6 +41,12 @@ int main(void)
 	ret = can_if_init(CONFIG_MOTOR_NODE_ID);
 	if (ret != 0) {
 		printk("CAN init failed: %d\n", ret);
+	}
+#endif
+#ifdef CONFIG_MOTOR_UDS
+	ret = uds_if_init();
+	if (ret != 0) {
+		printk("UDS init failed: %d\n", ret);
 	}
 #endif
 	printk("ready: type 'motor' for commands\n");

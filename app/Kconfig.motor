@@ -35,6 +35,55 @@ config MOTOR_CAN_LOOPBACK
 	  loopback mode. The test harness acts as the host on the same
 	  controller. Must be off on real hardware.
 
+config MOTOR_UDS
+	bool "UDS diagnostic server (ISO 14229) over ISO-TP (ISO 15765-2)"
+	default y
+	depends on MOTOR_CAN && ISOTP && FLASH_MAP
+	help
+	  Diagnostic sessions, data identifiers, a security-gated calibration
+	  write, routines and a download into the second image slot
+	  (slot1_partition). See lib/uds and app/src/uds_*.c.
+
+if MOTOR_UDS
+
+config MOTOR_UDS_RX_ID
+	hex "UDS request CAN ID (tester -> server, physical)"
+	default 0x7e0
+
+config MOTOR_UDS_TX_ID
+	hex "UDS response CAN ID (server -> tester)"
+	default 0x7e8
+
+config MOTOR_UDS_ISOTP_BS
+	int "ISO-TP block size advertised in flow control (0 = no limit)"
+	range 0 255
+	default 8
+
+config MOTOR_UDS_ISOTP_STMIN
+	int "ISO-TP STmin byte advertised in flow control"
+	range 0 249
+	default 0
+	help
+	  0-127: milliseconds, 241-249 (0xF1-0xF9): 100-900 microseconds.
+	  native_sim builds can override it with -uds_stmin=<n>.
+
+config MOTOR_UDS_SERIAL
+	string "ECU serial number (DID 0xF18C)"
+	default "MCF-SIM-0001" if BOARD_NATIVE_SIM
+	default "MCF-0000000001"
+
+config MOTOR_UDS_ERASE_DELAY_MS
+	int "Modelled erase time per flash block [ms]"
+	default 20 if BOARD_NATIVE_SIM
+	default 0
+	help
+	  The native_sim flash simulator erases instantly. A delay per 4 KB
+	  block (an assumed figure in the range of MCU page-erase times)
+	  makes a slot erase take long enough for the response-pending
+	  (NRC 0x78) path to run as it would on a real part. 0 on hardware.
+
+endif # MOTOR_UDS
+
 config MOTOR_TELEM_PERIOD_MS
 	int "CAN telemetry period [ms]"
 	default 10

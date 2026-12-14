@@ -8,6 +8,7 @@
  *   motor set duty <-0.95..0.95>   (open loop, bring-up only)
  *   motor fault clear
  *   motor can                 (CAN statistics)
+ *   motor uds                 (UDS server state and statistics)
  *
  * Copyright (c) 2026 polagoni-m
  * SPDX-License-Identifier: MIT
@@ -17,6 +18,9 @@
 #include <zephyr/shell/shell.h>
 
 #include "motor.h"
+#ifdef CONFIG_MOTOR_UDS
+#include "uds_if.h"
+#endif
 #ifdef CONFIG_MOTOR_CAN
 #include "can_if.h"
 #endif
@@ -159,6 +163,24 @@ static int cmd_can(const struct shell *sh, size_t argc, char **argv)
 }
 #endif
 
+#ifdef CONFIG_MOTOR_UDS
+static int cmd_uds(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+	struct uds_if_status st;
+
+	uds_if_get_status(&st);
+	shell_print(sh, "session 0x%02x, %s, slot2 state %u len %u crc 0x%08x, BS %u STmin 0x%02x",
+		    st.session, st.unlocked ? "unlocked" : "locked", st.slot_state, st.img_len,
+		    st.img_crc, st.bs, st.stmin);
+	shell_print(sh, "req %u, pos %u, neg %u, pending %u, s3 timeouts %u, isotp err rx %u tx %u",
+		    st.n_req, st.n_pos, st.n_neg, st.n_rcrrp, st.n_s3_timeouts, st.isotp_rx_err,
+		    st.isotp_tx_err);
+	return 0;
+}
+#endif
+
 SHELL_STATIC_SUBCMD_SET_CREATE(sub_set,
 	SHELL_CMD_ARG(speed, NULL, "<rpm> output-shaft speed", cmd_set_speed, 2, 0),
 	SHELL_CMD_ARG(current, NULL, "<A> armature current", cmd_set_current, 2, 0),
@@ -177,6 +199,9 @@ SHELL_STATIC_SUBCMD_SET_CREATE(sub_motor,
 	SHELL_CMD(fault, &sub_fault, "fault handling", NULL),
 #ifdef CONFIG_MOTOR_CAN
 	SHELL_CMD(can, NULL, "CAN statistics", cmd_can),
+#endif
+#ifdef CONFIG_MOTOR_UDS
+	SHELL_CMD(uds, NULL, "UDS server state", cmd_uds),
 #endif
 	SHELL_SUBCMD_SET_END);
 

@@ -17,6 +17,7 @@ tests:
         - "motor-controller-firmware .* on native_sim"
         - "current-sense offset calibrated, state ready, VM 1[12]\\.[0-9]+ V"
         - "CAN node 1: cmd 0x201, telem 0x181, heartbeat 0x701"
+        - "UDS server: request 0x7e0, response 0x7e8"
         - "ready: type 'motor' for commands"
   motorctl.app.nucleo_g474re:
     platform_allow:

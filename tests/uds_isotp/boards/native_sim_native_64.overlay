@@ -1,0 +1,7 @@
+/*
+ * 8-byte flash write blocks, like the STM32G4's double-word programming,
+ * so the UDS flash backend's alignment and tail padding run in the test.
+ */
+&flash0 {
+	write-block-size = <8>;
+};
