@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include <zephyr/kernel.h>
+#include <zephyr/kvss/nvs.h>
 #include <zephyr/settings/settings.h>
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/sys/crc.h>
@@ -321,6 +322,57 @@ ZTEST(params, test_f_save_flash_cost)
 
 	storage_params_get(&q);
 	zassert_equal(q.i_max, p.i_max);
+}
+
+/*
+ * The other tests "reboot" with storage_init(), but settings_subsys_init()
+ * mounts NVS only once per process, so they reload through the NVS
+ * instance that is already mounted. Here a second NVS instance is mounted
+ * on the settings partition, as after a reset, once the saves above have
+ * gone through NVS garbage collection: it must mount without writing and
+ * find the last saved blob intact.
+ */
+ZTEST(params, test_g_fresh_nvs_mount_finds_last_save)
+{
+	const struct flash_area *fa;
+	static struct nvs_fs fs;
+	struct motor_params p;
+	uint8_t blob[STORAGE_PARAMS_BLOB_SIZE];
+	uint8_t exp[STORAGE_PARAMS_BLOB_SIZE];
+	char name[32];
+	uint16_t id;
+
+	storage_params_get(&p);
+	zassert_ok(flash_area_open(DT_PARTITION_ID(DT_CHOSEN(zephyr_settings_partition)), &fa));
+	fs = (struct nvs_fs){
+		.flash_device = flash_area_get_device(fa),
+		.offset = fa->fa_off,
+		.sector_size = 2048U,
+		.sector_count = (uint16_t)(fa->fa_size / 2048U),
+	};
+	const uint32_t prog0 = ff_bytes_programmed();
+
+	zassert_ok(nvs_mount(&fs));
+	zassert_equal(ff_bytes_programmed(), prog0, "mount wrote to flash");
+
+	/* settings-NVS keeps each name at an id above NVS_NAMECNT_ID (0x8000)
+	 * and its value at that id + NVS_NAME_ID_OFFSET (0x4000)
+	 */
+	for (id = 0x8001U; id < 0x8010U; id++) {
+		const ssize_t n = nvs_read(&fs, id, name, sizeof(name) - 1U);
+
+		if (n > 0) {
+			name[MIN((size_t)n, sizeof(name) - 1U)] = '\0';
+			if (strcmp(name, "motor/params") == 0) {
+				break;
+			}
+		}
+	}
+	zassert_true(id < 0x8010U, "settings name not found");
+	zassert_equal(nvs_read(&fs, id + 0x4000U, blob, sizeof(blob)), (ssize_t)sizeof(blob));
+	make_blob(exp, MOTOR_PARAMS_VERSION, p.node_id, p.i_max, p.speed_bw_hz,
+		  p.speed_sp_weight);
+	zassert_mem_equal(blob, exp, sizeof(blob));
 }
 
 static void *suite_setup(void)
