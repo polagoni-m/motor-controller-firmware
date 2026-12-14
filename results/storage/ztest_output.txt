@@ -1,5 +1,5 @@
 *** Booting Zephyr OS build v4.5.0-7787-g1b0463223f6d ***
-RunID started: 1d2987d99a75b39d39fb043cfeea21ae
+RunID started: 444d183ea576e09869c62efc18f5f711
 Running TESTSUITE evlog
 ===================================================================
 START - test_all_zero_partition_is_reformatted
@@ -111,6 +111,12 @@ METRIC params_settings_bytes_programmed 6480
 METRIC params_settings_page_erases 3
  PASS - test_f_save_flash_cost in 0.000 seconds
 ===================================================================
+START - test_g_fresh_nvs_mount_finds_last_save
+[00:00:00.240,000] <inf> fs_nvs: 3 Sectors of 2048 bytes
+[00:00:00.240,000] <inf> fs_nvs: alloc wra: 0, 748
+[00:00:00.240,000] <inf> fs_nvs: data wra: 0, 1e0
+ PASS - test_g_fresh_nvs_mount_finds_last_save in 0.000 seconds
+===================================================================
 TESTSUITE params succeeded
 Running TESTSUITE power_loss
 ===================================================================
@@ -153,7 +159,7 @@ SUITE PASS - 100.00% [evlog]: pass = 17, fail = 0, skip = 0, total = 17 duration
 SUITE PASS - 100.00% [metrics]: pass = 1, fail = 0, skip = 0, total = 1 duration = 0.000 seconds
  - PASS - [metrics.test_event_log_flash_cost] duration = 0.000 seconds
 
-SUITE PASS - 100.00% [params]: pass = 8, fail = 0, skip = 0, total = 8 duration = 0.240 seconds
+SUITE PASS - 100.00% [params]: pass = 9, fail = 0, skip = 0, total = 9 duration = 0.240 seconds
  - PASS - [params.test_a_garbage_settings_partition_is_recovered] duration = 0.000 seconds
  - PASS - [params.test_b_save_survives_reboot] duration = 0.000 seconds
  - PASS - [params.test_c_out_of_range_is_rejected] duration = 0.000 seconds
@@ -162,6 +168,7 @@ SUITE PASS - 100.00% [params]: pass = 8, fail = 0, skip = 0, total = 8 duration 
  - PASS - [params.test_d3_unknown_layout_falls_back_to_defaults] duration = 0.000 seconds
  - PASS - [params.test_e_monitor_logs_fault_edges] duration = 0.240 seconds
  - PASS - [params.test_f_save_flash_cost] duration = 0.000 seconds
+ - PASS - [params.test_g_fresh_nvs_mount_finds_last_save] duration = 0.000 seconds
 
 SUITE PASS - 100.00% [power_loss]: pass = 4, fail = 0, skip = 0, total = 4 duration = 0.000 seconds
  - PASS - [power_loss.test_cut_at_every_byte_of_a_record] duration = 0.000 seconds
@@ -172,5 +179,5 @@ SUITE PASS - 100.00% [power_loss]: pass = 4, fail = 0, skip = 0, total = 4 durat
 ------ TESTSUITE SUMMARY END ------
 
 ===================================================================
-RunID: 1d2987d99a75b39d39fb043cfeea21ae
+RunID: 444d183ea576e09869c62efc18f5f711
 PROJECT EXECUTION SUCCESSFUL

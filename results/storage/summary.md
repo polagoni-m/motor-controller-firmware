@@ -1,7 +1,8 @@
 # Persistent parameters and flash event log: test and footprint results
 
-Firmware commit: `5aef9b7` (branch `nvs-evlog`). Run 2026-12-14 on Ubuntu
-24.04 in WSL2, Zephyr v4.5.0-7787-g1b0463223f6d, Zephyr SDK 1.0.1.
+Firmware commit: `5aef9b7` (branch `nvs-evlog`); twister counts and
+`ztest_output.txt` re-run at `bd0f837`, which adds one storage test case and
+no firmware change. Run 2026-12-14 on Ubuntu 24.04 in WSL2, Zephyr v4.5.0-7787-g1b0463223f6d, Zephyr SDK 1.0.1.
 
 Everything on this page comes from `native_sim` (the Zephyr flash simulator
 standing in for the STM32G474 flash) or from the NUCLEO-G474RE build. Nothing
@@ -16,11 +17,11 @@ here was run on a board, and no power was cut on real flash.
 | `motorctl.unit` | native_sim | 56 / 56 passed |
 | `motorctl.sil` | native_sim | 12 / 12 passed |
 | `motorctl.app.native_sim` | native_sim | 1 / 1 passed (console check includes the `storage:` boot line) |
-| `motorctl.storage` | native_sim | 30 / 30 passed |
+| `motorctl.storage` | native_sim | 31 / 31 passed |
 | `motorctl.app.nucleo_g474re` | nucleo_g474re | built, not run (no board attached) |
 
-99 of 99 executed test cases passed; main has 69 (56 + 12 + 1), the
-storage suite adds 30.
+100 of 100 executed test cases passed; main has 69 (56 + 12 + 1), the
+storage suite adds 31.
 
 `motorctl.storage` (raw output: [`ztest_output.txt`](ztest_output.txt)):
 
@@ -28,7 +29,7 @@ storage suite adds 30.
 |---|---|---|
 | `evlog` | 17 | CRC-32 check value, geometry from devicetree, format of a blank partition, variable-length round trip, bad arguments, remount, wrap-around retention, bit flips in payload / CRC / record header / sector header, dirty free space (blank check), format, failed format, random and all-zero partition content, round-robin wear |
 | `power_loss` | 4 | power cut at every byte of a record program (33 cut points, with and without a half-programmed last byte), at every byte of a sector-header program (25 cut points), during a sector erase (5 partial-erase patterns), and 400 random iterations (378 cuts, 43 of them armed during an erase); after each cut the log is remounted and every acknowledged record must still be readable |
-| `params` | 8 | settings partition full of random bytes (recovered), save + reload, range checks, CRC on the stored blob (one bit flipped in flash), out-of-range stored values, unknown version, truncated blob, fault-edge monitor, flash cost of 200 saves |
+| `params` | 9 | settings partition full of random bytes (recovered), save + reload, range checks, CRC on the stored blob (one bit flipped in flash), out-of-range stored values, unknown version, truncated blob, fault-edge monitor, flash cost of 200 saves, a second NVS instance mounted after the saves (as after a reset) finds the last blob and writes nothing |
 | `metrics` | 1 | flash cost of the event log (below) |
 
 The power cuts are injected through the flash simulator's write/erase
