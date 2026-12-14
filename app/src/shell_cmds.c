@@ -224,7 +224,14 @@ static int cmd_log_clear(const struct shell *sh, size_t argc, char **argv)
 	ARG_UNUSED(argv);
 	const int ret = storage_log_clear();
 
-	shell_print(sh, ret == 0 ? "event log cleared" : "clear failed");
+	/* shell_print() appends the newline by string-literal concatenation,
+	 * so the format must be a literal, not a conditional expression
+	 */
+	if (ret == 0) {
+		shell_print(sh, "event log cleared");
+	} else {
+		shell_error(sh, "clear failed: %d", ret);
+	}
 	return ret;
 }
 
