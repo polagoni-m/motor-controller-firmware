@@ -87,9 +87,15 @@ def main() -> None:
             if log.exists():
                 suites[f"tests/{s}"] = ztest_counts(log)
 
+    # firmware C sources that are not in the tracefile
+    sources = sorted(str(q.relative_to(ROOT)) for d in ("app/src", "lib", "sim")
+                     for q in (ROOT / d).rglob("*.c"))
+    not_measured = [q for q in sources if q not in files]
+
     a.out.mkdir(parents=True, exist_ok=True)
     data = {"tool": "gcov + lcov (native_sim, Ztest)", "mcdc_measured": False,
-            "suites": suites, "components": comps, "total": total, "files": per_file}
+            "suites": suites, "components": comps, "total": total, "files": per_file,
+            "not_measured": not_measured}
     (a.out / "summary.json").write_text(json.dumps(data, indent=2) + "\n")
 
     def f(v):
@@ -122,6 +128,10 @@ def main() -> None:
     lines += ["", "Per file:", "", "| File | Lines | Branches |", "|---|---|---|"]
     for fn, v in per_file.items():
         lines.append(f"| `{fn}` | {f(v['line_pct'])} | {f(v['branch_pct'])} |")
+    lines += ["", "Not in these numbers (not compiled into the three images or, for the "
+              "plant model, outside the extracted lib/ and app/src/ paths; the application "
+              "threads, HAL and shell run only in the SIL suite, which is not instrumented): "
+              + ", ".join(f"`{q}`" for q in not_measured) + "."]
     (a.out / "summary.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
