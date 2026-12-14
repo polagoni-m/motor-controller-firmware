@@ -23,19 +23,19 @@
       "suites": [
         "uds"
       ],
-      "pass": 47,
+      "pass": 49,
       "fail": 0,
       "skip": 0,
-      "total": 47
+      "total": 49
     },
     "tests/uds_isotp": {
       "suites": [
         "uds_isotp"
       ],
-      "pass": 11,
+      "pass": 12,
       "fail": 0,
       "skip": 0,
-      "total": 11
+      "total": 12
     }
   },
   "components": {
@@ -69,12 +69,12 @@
       "files": [
         "lib/uds/src/uds_server.c"
       ],
-      "LF": 547,
-      "LH": 540,
+      "LF": 558,
+      "LH": 551,
       "BRF": 343,
       "BRH": 322,
-      "FNF": 34,
-      "FNH": 34,
+      "FNF": 35,
+      "FNH": 35,
       "line_pct": 98.7,
       "branch_pct": 93.9,
       "function_pct": 100.0
@@ -97,15 +97,15 @@
     }
   },
   "total": {
-    "LF": 1379,
-    "LH": 1305,
+    "LF": 1390,
+    "LH": 1316,
     "BRF": 707,
     "BRH": 604,
-    "FNF": 109,
-    "FNH": 105,
-    "line_pct": 94.6,
+    "FNF": 110,
+    "FNH": 106,
+    "line_pct": 94.7,
     "branch_pct": 85.4,
-    "function_pct": 96.3
+    "function_pct": 96.4
   },
   "files": {
     "app/src/uds_flash.c": {
@@ -239,14 +239,24 @@
       "branch_pct": 76.0
     },
     "lib/uds/src/uds_server.c": {
-      "LF": 547,
-      "LH": 540,
+      "LF": 558,
+      "LH": 551,
       "BRF": 343,
       "BRH": 322,
-      "FNF": 34,
-      "FNH": 34,
+      "FNF": 35,
+      "FNH": 35,
       "line_pct": 98.7,
       "branch_pct": 93.9
     }
-  }
+  },
+  "not_measured": [
+    "app/src/can_if.c",
+    "app/src/hal_sim.c",
+    "app/src/hal_stm32.c",
+    "app/src/main.c",
+    "app/src/motor.c",
+    "app/src/shell_cmds.c",
+    "app/src/uds_app.c",
+    "sim/plant/src/dc_motor.c"
+  ]
 }

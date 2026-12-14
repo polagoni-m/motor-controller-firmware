@@ -170,7 +170,7 @@ a faster, less damped response. The speed response also shows steps of
   NUCLEO build) records period jitter and execution time with the DWT
   cycle counter for when the firmware runs on hardware.
 - On the STM32 the tick is the TIM6 update interrupt (counter API). A
-  production design would trigger the ADC from TIM1 and run the current loop
+  hardware-tuned version would trigger the ADC from TIM1 and run the current loop
   in the ADC interrupt; this version stays on portable Zephyr driver APIs.
 
 ## 6. Protection

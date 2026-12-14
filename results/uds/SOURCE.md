@@ -7,8 +7,11 @@ They are copies of the UDS results of
 
 - the station built this firmware with `firmware/build_dut.sh` from its
   submodule at commit `77ae5d5` (UDS server, ISO-TP transport and slot-2
-  flash backend as in this repository; later commits change only
-  documentation and results),
+  flash backend as in this repository at that commit; of the later
+  commits, `1043a51` changes the server: an ECUReset no longer clears a
+  running security-access lockout, a path the sequence does not
+  exercise; the others add a SocketCAN overlay (the station uses its own)
+  or change tests, tools, documentation and results),
 - ran it on Zephyr `native_sim` with the CAN controller on a host virtual
   CAN interface (vcan),
 - and drove it with a python-can + can-isotp + udsoncan tester.

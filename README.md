@@ -68,8 +68,8 @@ flowchart LR
 | `tests/sil/` | Closed-loop SIL scenarios on native_sim (12 test cases) |
 | `lib/uds/` | UDS server state machine: sessions, S3, security access, DIDs, routines, download with CRC-32 check, NRCs (no RTOS calls) |
 | `app/src/uds_*.c` | ISO-TP transport (Zephyr ISO-TP subsystem), DIDs and routines of this application, slot-2 flash backend |
-| `tests/uds/` | Ztest suite for the UDS server (47 test cases) |
-| `tests/uds_isotp/` | UDS through Zephyr ISO-TP on the loopback CAN controller: framing, flow control, download into the flash simulator (11 test cases) |
+| `tests/uds/` | Ztest suite for the UDS server (49 test cases) |
+| `tests/uds_isotp/` | UDS through Zephyr ISO-TP on the loopback CAN controller: framing, flow control, download into the flash simulator (12 test cases) |
 | `dbc/motor_controller.dbc` | The CAN protocol and the UDS IDs as a DBC file; `tests/dbc/` checks it against the firmware's packing with cantools |
 | `tools/` | `run_sil.sh`, `analyze_sil.py` (metrics, plots), `design.py` (gains, margins), `compare_metrics.py` |
 | `results/` | Logs (`sil/*.csv`, `raw/sil_stdout.txt`), `metrics.md`, `metrics.json`, plots; `coverage/`, `tests/`, `uds/` |
@@ -145,9 +145,9 @@ builds the firmware exactly this way (`firmware/build_dut.sh`) and runs the
 UDS sequence and the download timing below against it.
 
 Last local run (Ubuntu 24.04 in WSL2, Zephyr v4.5.0-7787-g1b0463223f6, SDK 1.0.1):
-twister reported **127 of 127 test cases passed** (56 unit, 12 SIL, 1 app
-console test, 47 UDS server, 11 UDS over ISO-TP; all on native_sim) and the
-`nucleo_g474re` configuration built (120,860 B flash, 42,256 B RAM):
+twister reported **130 of 130 test cases passed** (56 unit, 12 SIL, 1 app
+console test, 49 UDS server, 12 UDS over ISO-TP; all on native_sim) and the
+`nucleo_g474re` configuration built (120,996 B flash, 42,256 B RAM):
 [results/tests/twister_summary.md](results/tests/twister_summary.md). The DBC
 check passed 9 of 9 tests
 ([results/tests/dbc_pytest_output.txt](results/tests/dbc_pytest_output.txt)).
@@ -280,6 +280,9 @@ key is a fixed XOR / rotate / add of the 32-bit seed
 (`uds_security_key()` in `lib/uds`), so anyone with this source can compute
 it. The seed comes from a xorshift generator seeded by the cycle counter.
 Three wrong keys give 0x36 and a 10 s lockout (0x37 until it expires).
+An ECUReset does not end the lockout on native_sim, where the reset is
+carried out in place; on the NUCLEO build `sys_reboot()` clears it with
+the rest of RAM (there is no non-volatile attempt counter).
 Real access control would use an asymmetric challenge-response with keys
 held in protected storage.
 
@@ -358,15 +361,19 @@ same report as an artifact.
 |---|---|---|
 | `lib/uds` (UDS server) | 98.7 % | 93.9 % |
 | `lib/motorctl` (control, protection, CAN packing) | 92.6 % | 84.2 % |
-| `app/src/uds_*` (ISO-TP transport, flash backend) | 89.7 % | 59.2 % |
-| all measured files | 94.6 % | 85.4 % |
+| `app/src/uds_if.c`, `uds_flash.c` (ISO-TP transport, flash backend) | 89.7 % | 59.2 % |
+| all measured files | 94.7 % | 85.4 % |
 
 **MC/DC is not measured.** gcov branch coverage counts the outcomes of each
 compiled branch, not whether every condition independently changes a
 decision's outcome; MC/DC (DO-178C level A, ISO 26262 ASIL D unit testing)
-would need a tool such as a qualified coverage analyzer. The SIL suite is
-not in the coverage numbers (it exercises the threads, not new branches of
-the library). The low branch figure of `app/src/uds_*` is mostly error
+would need a tool such as a qualified coverage analyzer. Not in the
+numbers: the application threads, CAN interface, HAL and shell
+(`main.c`, `motor.c`, `can_if.c`, `hal_sim.c`, `hal_stm32.c`,
+`shell_cmds.c`), `uds_app.c` (the ISO-TP suite uses a stub for the DIDs
+and routines) and the plant model; the summary lists them. The SIL suite,
+which runs the threads, is not instrumented. The low branch figure of
+`uds_if.c` and `uds_flash.c` is mostly error
 paths of Zephyr API calls (flash and ISO-TP failures) that the tests do not
 inject.
 
