@@ -21,7 +21,8 @@ struct evlog_fa {
 
 /**
  * Open flash-map partition @p area_id and fill @p ctx->fl with its geometry
- * (uniform erase blocks required, at most EVLOG_MAX_SECTORS of them).
+ * (uniform erase blocks required, at most EVLOG_MAX_SECTORS of them, erased
+ * value 0xFF). Not reentrant.
  */
 int evlog_fa_init(struct evlog_fa *ctx, uint8_t area_id);
 

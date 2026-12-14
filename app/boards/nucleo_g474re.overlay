@@ -15,12 +15,17 @@
  *
  * Flash (512 KiB, dual-bank mode: bank 1 0x0000-0x3FFFF, bank 2
  * 0x40000-0x7FFFF, 2 KiB pages, 64-bit program unit):
- *   slot0_partition    0x0C000 228 KiB  application (no bootloader used)
+ *   0x00000            application image, linked at 0x08000000 (no
+ *                      bootloader, CONFIG_USE_DT_CODE_PARTITION=n, so the
+ *                      board's boot/slot0 partitions are not used)
  *   slot1_partition    0x45000 166 KiB  (shrunk, unused)
  *   evlog_partition    0x6E800  64 KiB  event log ring, 32 pages, bank 2
  *   storage_partition  0x7E800   6 KiB  settings / NVS, 3 pages, bank 2
  * Keeping the storage in bank 2 while code runs from bank 1 lets the CPU
- * keep fetching instructions during a page erase (read-while-write).
+ * keep fetching instructions during a page erase (read-while-write), as
+ * long as the image stays below 256 KiB. This layout assumes the factory
+ * option byte DBANK = 1: in single-bank mode the pages are 4 KiB and the
+ * 6 KiB settings partition is not page aligned.
  *
  * Copyright (c) 2026 polagoni-m
  * SPDX-License-Identifier: MIT

@@ -32,13 +32,22 @@ static int fa_erase(void *ctx, uint32_t off, size_t len)
 
 int evlog_fa_init(struct evlog_fa *ctx, uint8_t area_id)
 {
-	struct flash_sector sectors[EVLOG_MAX_SECTORS];
+	/* 512 B: static rather than on the caller's stack (main() calls this
+	 * with a 2 KiB stack). Only used during init, from one thread.
+	 */
+	static struct flash_sector sectors[EVLOG_MAX_SECTORS];
 	uint32_t cnt = EVLOG_MAX_SECTORS;
 	int ret;
 
 	ret = flash_area_open(area_id, &ctx->fa);
 	if (ret != 0) {
 		return ret;
+	}
+	/* the log treats 0xFF as blank */
+	const struct flash_parameters *fp = flash_get_parameters(flash_area_get_device(ctx->fa));
+
+	if (fp == NULL || fp->erase_value != EVLOG_ERASED) {
+		return -ENOTSUP;
 	}
 	ret = flash_area_get_sectors(area_id, &cnt, sectors);
 	if (ret != 0) {

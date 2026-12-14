@@ -260,7 +260,8 @@ int storage_log_event(enum storage_evt_type type, const struct mc_ctrl_status *s
 		e.faults = s->faults;
 		e.speed_drpm = sat16(s->speed_rpm * 10.0f);
 		e.current_ma = sat16(s->i_hat * 1000.0f);
-		e.vm_mv = (uint16_t)CLAMP(s->vm * 1000.0f, 0.0f, 65535.0f);
+		/* a NaN would make the float-to-integer conversion undefined */
+		e.vm_mv = isfinite(s->vm) ? (uint16_t)CLAMP(s->vm * 1000.0f, 0.0f, 65535.0f) : 0U;
 		e.mode = (uint8_t)s->mode;
 		e.state = (uint8_t)s->state;
 	}

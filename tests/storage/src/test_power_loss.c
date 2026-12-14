@@ -11,7 +11,6 @@
  * Copyright (c) 2026 polagoni-m
  * SPDX-License-Identifier: MIT
  */
-#include <stdio.h>
 #include <zephyr/ztest.h>
 
 #include "common.h"
@@ -33,9 +32,6 @@ static uint32_t min_retention(void)
 	return (SECTORS - 2U) * evlog_records_per_sector(&t_log, EVLOG_MAX_PAYLOAD);
 }
 
-static char dbg_desc[64];
-static uint32_t dbg_head, dbg_off, dbg_nseq;
-
 static void check_after_cut(int64_t last_acked)
 {
 	struct t_walk_res r;
@@ -47,14 +43,6 @@ static void check_after_cut(int64_t last_acked)
 	zassert_true(n >= 0);
 	zassert_true(r.content_ok, "payload mismatch");
 	zassert_true(r.increasing, "sequence not increasing");
-	if (last_acked >= 0 && !(r.last == last_acked || r.last == last_acked + 1)) {
-		TC_PRINT("DBG cut: %s head %u off %u nseq %u | now head %u off %u nseq %u torn %u closed %u corrupt %u\n",
-			 dbg_desc, dbg_head, dbg_off, dbg_nseq, t_log.head, t_log.head_off, t_log.next_seq,
-			 t_log.stats.torn_records, t_log.stats.sectors_closed, t_log.stats.corrupt_sectors);
-		for (int i = 0; i < SECTORS; i++) {
-			TC_PRINT("DBG s%d st %u seq %u ec %u\n", i, t_log.state[i], t_log.sec_seq[i], t_log.erase_count[i]);
-		}
-	}
 	if (last_acked >= 0) {
 		/* the record being written may or may not have made it */
 		zassert_true(r.last == last_acked || r.last == last_acked + 1,
@@ -157,17 +145,24 @@ ZTEST(power_loss, test_random_power_cuts)
 		const uint32_t n = 1U + ff_rand() % 150U;
 
 		if ((ff_rand() % 8U) == 0U) {
-			uint32_t a = ff_rand() % 3U, b = (ff_rand() % 2049U) & ~7U;
-			ff_arm_erase_cut(a, 0, b);
-			snprintf(dbg_desc, sizeof(dbg_desc), "erase k%u to %u", a, b);
+			/* cut during one of the next three erases, page erased
+			 * only up to a random double-word boundary
+			 */
+			const uint32_t k = ff_rand() % 3U;
+			const uint32_t to = (ff_rand() % 2049U) & ~7U;
+
+			ff_arm_erase_cut(k, 0, to);
 			erase_cuts++;
 		} else {
-			uint32_t a = ff_rand() % (n * 40U); bool b = (ff_rand() & 1U) != 0U;
-			ff_arm_program_cut(a, b);
-			snprintf(dbg_desc, sizeof(dbg_desc), "prog %u partial %d", a, b);
+			/* cut after a random number of programmed bytes, the
+			 * last byte possibly half-programmed
+			 */
+			const uint32_t bytes = ff_rand() % (n * 40U);
+			const bool partial = (ff_rand() & 1U) != 0U;
+
+			ff_arm_program_cut(bytes, partial);
 		}
 		for (uint32_t i = 0; i < n; i++) {
-			dbg_head = t_log.head; dbg_off = t_log.head_off; dbg_nseq = t_log.next_seq;
 			const int64_t ret = t_append();
 
 			if (ret < 0) {
@@ -187,4 +182,10 @@ ZTEST(power_loss, test_random_power_cuts)
 	zassert_true(cuts >= 300U, "only %u cuts", cuts);
 }
 
-ZTEST_SUITE(power_loss, NULL, NULL, before, NULL, NULL);
+static void *suite_setup(void)
+{
+	ff_init();
+	return NULL;
+}
+
+ZTEST_SUITE(power_loss, NULL, suite_setup, before, NULL, NULL);
