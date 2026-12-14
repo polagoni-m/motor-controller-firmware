@@ -1,0 +1,17 @@
+/*
+ * native_sim: use the native Linux SocketCAN driver (a host vcan or can
+ * interface) as the firmware's CAN controller instead of the in-process
+ * loopback controller. Build with
+ *   -DEXTRA_DTC_OVERLAY_FILE=socketcan.overlay -DCONFIG_MOTOR_CAN_LOOPBACK=n
+ * and pick the interface at run time with -can-if=<ifname>.
+ */
+/ {
+	chosen {
+		zephyr,canbus = &can0;
+	};
+};
+
+&can0 {
+	status = "okay";
+	host-interface = "vcan0";
+};
