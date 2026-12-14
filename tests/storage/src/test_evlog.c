@@ -262,6 +262,72 @@ ZTEST(evlog, test_format_clears_and_keeps_counting)
 	zassert_equal(r.first, 50);
 }
 
+/* Partition content the log did not write (another application's data,
+ * all zeros): every sector is reported corrupt, the log formats sector 0
+ * and works normally; nothing is read back from the old content.
+ */
+static void check_foreign_content(uint8_t fill, bool random)
+{
+	struct t_walk_res r;
+
+	ff_srand(0xBADC0DEU);
+	for (uint32_t k = 0; k < EVLOG_SIZE; k++) {
+		ff_mem()[EVLOG_OFF + k] = random ? (uint8_t)ff_rand() : fill;
+	}
+	zassert_ok(t_remount());
+	zassert_equal(t_log.stats.corrupt_sectors, SECTORS);
+	zassert_equal(t_log.head, 0U);
+	zassert_equal(t_log.next_seq, 0U);
+	zassert_equal(t_walk(&r), 0);
+
+	/* sector 1 still holds foreign data: the ring erases it on entry */
+	const uint32_t n = evlog_records_per_sector(&t_log, 16U) + 3U;
+
+	for (uint32_t i = 0; i < n; i++) {
+		zassert_equal(t_append(), (int64_t)i);
+	}
+	zassert_equal(t_log.head, 1U);
+	zassert_ok(t_remount());
+	zassert_equal(t_walk(&r), (int)n);
+	zassert_true(r.content_ok && r.increasing);
+	zassert_equal(t_log.stats.corrupt_sectors, SECTORS - 2U);
+}
+
+ZTEST(evlog, test_random_partition_content_is_reformatted)
+{
+	check_foreign_content(0U, true);
+}
+
+ZTEST(evlog, test_all_zero_partition_is_reformatted)
+{
+	check_foreign_content(0x00U, false);
+}
+
+ZTEST(evlog, test_failed_format_does_not_lose_later_appends)
+{
+	struct t_walk_res r;
+	const uint32_t rps = evlog_records_per_sector(&t_log, 16U);
+
+	/* head in sector 1, which format erases first */
+	for (uint32_t i = 0; i < rps + 3U; i++) {
+		zassert_true(t_append() >= 0);
+	}
+	zassert_equal(t_log.head, 1U);
+
+	/* the second erase (sector 2) fails; the system keeps running */
+	ff_arm_erase_cut(1, 0, 0);
+	zassert_equal(evlog_format(&t_log), -EIO);
+	ff_power_on();
+
+	const int64_t seq = t_append();
+
+	zassert_true(seq >= 0);
+	zassert_ok(t_remount());
+	zassert_true(t_walk(&r) >= 1);
+	zassert_equal(r.last, seq, "acknowledged record %lld lost (last %lld)", seq, r.last);
+	zassert_true(r.content_ok && r.increasing);
+}
+
 ZTEST(evlog, test_wear_is_uniform_round_robin)
 {
 	uint32_t before_cnt[SECTORS];

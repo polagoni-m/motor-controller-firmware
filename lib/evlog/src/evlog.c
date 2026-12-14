@@ -565,7 +565,13 @@ int evlog_format(struct evlog *log)
 	/* Erase sectors 1..N-1, then open sector 0 as the new head (that
 	 * erases it). Sector and record sequence numbers keep counting up, so
 	 * an interrupted format still mounts to a consistent (older) log.
+	 *
+	 * The head is closed first: if an erase fails, the head may already
+	 * be erased (no header any more), and an append that kept writing
+	 * there would report success for a record that mount cannot find.
+	 * With the head closed the next append opens a fresh sector.
 	 */
+	log->head_off = fl->sector_size;
 	for (uint16_t s = 1; s < fl->sector_count; s++) {
 		log->state[s] = EVLOG_SEC_CORRUPT;
 		log->erase_count[s]++;
