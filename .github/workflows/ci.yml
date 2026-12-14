@@ -50,6 +50,22 @@ jobs:
           west twister -T app -T tests -p native_sim -p nucleo_g474re \
             -O build/twister-out --inline-logs -v
 
+      - name: DBC matches the firmware's frame packing (cantools)
+        working-directory: motor-controller-firmware
+        run: |
+          pip install -r tests/dbc/requirements.txt
+          python -m pytest tests/dbc -v -p no:cacheprovider
+
+      # gcov + lcov over the Ztest images that run on native_sim (unit,
+      # UDS server, ISO-TP transport). Line/branch/function coverage only;
+      # MC/DC is not measured.
+      - name: Coverage of the native_sim Ztest suites (gcov + lcov)
+        working-directory: motor-controller-firmware
+        run: |
+          sudo apt-get install -y --no-install-recommends lcov
+          tools/coverage.sh
+          cat results/coverage/summary.md
+
       - name: Run SIL scenarios and regenerate results
         working-directory: motor-controller-firmware
         run: |
@@ -72,3 +88,15 @@ jobs:
             motor-controller-firmware/build/nucleo_g474re/zephyr/zephyr.bin
             motor-controller-firmware/build/twister-out/twister.json
             motor-controller-firmware/build/twister-out/twister_report.xml
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          if-no-files-found: warn
+          path: |
+            motor-controller-firmware/results/coverage/
+            motor-controller-firmware/build/coverage/html/
+            motor-controller-firmware/build/coverage/total.info
+            motor-controller-firmware/build/coverage/*.run.log
