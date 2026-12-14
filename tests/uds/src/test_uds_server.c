@@ -1087,6 +1087,47 @@ ZTEST(uds, test_ecu_reset)
 	zassert_equal(uds_server_take_reset(&srv), UDS_RESET_NONE);
 }
 
+ZTEST(uds, test_security_lockout_survives_reset)
+{
+	extended();
+	for (int i = 0; i < 3; i++) {
+		REQ(0x27, 0x01);
+		REQ(0x27, 0x02, 0x00, 0x00, 0x00, 0x00);
+	}
+	ASSERT_NRC(UDS_SID_SA, UDS_NRC_ENOA);
+	REQ(0x11, 0x01);
+	ASSERT_POS(UDS_SID_ER);
+	zassert_equal(uds_server_take_reset(&srv), UDS_RESET_HARD);
+	now += 100U;
+	uds_server_reset(&srv, now);
+	zassert_equal(srv.session, UDS_SESSION_DEFAULT);
+	/* the reset does not end the 10 s delay */
+	extended();
+	REQ(0x27, 0x01);
+	ASSERT_NRC(UDS_SID_SA, UDS_NRC_RTDNE);
+	now += 9900U;
+	uds_server_tick(&srv, now);
+	extended(); /* S3 ran out meanwhile */
+	REQ(0x27, 0x01);
+	ASSERT_POS(UDS_SID_SA);
+}
+
+ZTEST(uds, test_security_failed_keys_survive_reset)
+{
+	extended();
+	for (int i = 0; i < 2; i++) {
+		REQ(0x27, 0x01);
+		REQ(0x27, 0x02, 0x00, 0x00, 0x00, 0x00);
+		ASSERT_NRC(UDS_SID_SA, UDS_NRC_IK);
+	}
+	uds_server_reset(&srv, now);
+	zassert_false(srv.unlocked);
+	extended();
+	REQ(0x27, 0x01);
+	REQ(0x27, 0x02, 0x00, 0x00, 0x00, 0x00);
+	ASSERT_NRC(UDS_SID_SA, UDS_NRC_ENOA); /* third wrong key in total */
+}
+
 ZTEST(uds, test_counters)
 {
 	REQ(0x3E, 0x00);

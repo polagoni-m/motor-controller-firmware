@@ -187,7 +187,7 @@ static void uds_thread_fn(void *a, void *b, void *c)
 
 		if (reset != UDS_RESET_NONE) {
 			uds_app_reset(reset);
-			uds_server_init(&srv, &cfg, &ops, k_uptime_get_32());
+			uds_server_reset(&srv, k_uptime_get_32());
 		}
 		k_mutex_unlock(&srv_lock);
 	}

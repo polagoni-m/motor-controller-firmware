@@ -234,6 +234,12 @@ struct uds_server {
 void uds_server_init(struct uds_server *s, const struct uds_cfg *cfg, const struct uds_ops *ops,
 		     uint32_t now_ms);
 
+/** Re-initialise after an ECUReset that is carried out in place (no
+ *  processor reset): as uds_server_init() with the current cfg and ops,
+ *  but the SecurityAccess failed-key count and a running lockout are kept,
+ *  so a reset cannot be used to skip the delay. */
+void uds_server_reset(struct uds_server *s, uint32_t now_ms);
+
 /** Handle one request (a complete ISO-TP message, physically addressed).
  *  Returns the response length written to rsp (0 = no response). If
  *  uds_server_busy() is true afterwards, call uds_server_continue() until

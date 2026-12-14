@@ -184,6 +184,23 @@ void uds_server_init(struct uds_server *s, const struct uds_cfg *cfg, const stru
 	s->slot_state = UDS_SLOT_UNKNOWN;
 }
 
+void uds_server_reset(struct uds_server *s, uint32_t now_ms)
+{
+	/* Keep the failed-key count and a running lockout: otherwise an
+	 * ECUReset after the third wrong key would skip the delay.
+	 */
+	const struct uds_cfg cfg = s->cfg;
+	const struct uds_ops ops = s->ops;
+	const uint32_t failed = s->sa_failed;
+	const bool locked_out = s->sa_locked_out;
+	const uint32_t lockout_start = s->sa_lockout_start_ms;
+
+	uds_server_init(s, &cfg, &ops, now_ms);
+	s->sa_failed = failed;
+	s->sa_locked_out = locked_out;
+	s->sa_lockout_start_ms = lockout_start;
+}
+
 /* ---------------------------------------------------------------------- */
 /* 0x10 DiagnosticSessionControl                                          */
 /* ---------------------------------------------------------------------- */

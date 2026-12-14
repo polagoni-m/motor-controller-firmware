@@ -473,3 +473,29 @@ ZTEST(uds_isotp, test_ecu_reset_and_s3_through_isotp)
 	zassert_equal(t_rsp[3], UDS_SESSION_DEFAULT);
 	isotp_unbind(&t_rctx);
 }
+
+ZTEST(uds_isotp, test_ecu_reset_keeps_security_lockout)
+{
+	tester_bind();
+	zassert_equal(T(0x10, 0x03), 6);
+	for (int i = 0; i < 3; i++) {
+		zassert_equal(T(0x27, 0x01), 6);
+		zassert_equal(T(0x27, 0x02, 0x00, 0x00, 0x00, 0x00), 3);
+	}
+	zassert_equal(t_rsp[2], UDS_NRC_ENOA);
+	const uint32_t resets = uds_stub_resets();
+
+	zassert_equal(T(0x11, 0x01), 2);
+	k_msleep(50);
+	zassert_equal(uds_stub_resets(), resets + 1U);
+	/* still locked out after the reset */
+	zassert_equal(T(0x10, 0x03), 6);
+	zassert_equal(T(0x27, 0x01), 3);
+	zassert_equal(t_rsp[2], UDS_NRC_RTDNE);
+	/* the 10 s delay runs out as usual */
+	k_msleep(10100);
+	zassert_equal(T(0x10, 0x03), 6);
+	zassert_equal(T(0x27, 0x01), 6);
+	zassert_equal(T(0x10, 0x01), 6);
+	isotp_unbind(&t_rctx);
+}
