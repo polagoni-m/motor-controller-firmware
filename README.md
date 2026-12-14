@@ -4,8 +4,10 @@
 
 Zephyr RTOS firmware for cascaded current/speed control of a 12 V brushed DC
 gearmotor through a DRV8871 H-bridge, with a CAN command/telemetry protocol, a
-fault manager, and a software-in-the-loop (SIL) test harness that runs the
-real firmware threads against a motor model on `native_sim`.
+fault manager, a UDS (ISO 14229) diagnostic server over ISO-TP
+(ISO 15765-2) with firmware download into a second image slot, and a
+software-in-the-loop (SIL) test harness that runs the real firmware threads
+against a motor model on `native_sim`.
 
 ![SIL speed step](results/speed_step.gif)
 
@@ -36,12 +38,17 @@ flowchart LR
     FLT -->|safe state| MAP
     CAN[CAN encode/decode]
   end
+  subgraph uds["lib/uds (portable C11, no RTOS)"]
+    UDS[UDS server<br/>sessions, security,<br/>DIDs, routines, download]
+  end
   subgraph app["app/ (Zephyr)"]
     TICK[10 kHz tick ISR] --> CT[ctrl thread<br/>current loop]
     CT -->|every 10th tick| ST[speed thread]
     RX[CAN RX thread] --> CMD[command API]
     SH[shell: motor ...] --> CMD
     TX[telemetry thread<br/>100 Hz + heartbeat]
+    ISOTP[UDS thread<br/>Zephyr ISO-TP 0x7E0/0x7E8] --> UDS
+    UDS --> SLOT[slot 2<br/>flash_area]
   end
   subgraph hal["board backend"]
     SIM[native_sim:<br/>plant model + CAN loopback]
@@ -59,8 +66,13 @@ flowchart LR
 | `app/` | Zephyr application: threads, CAN interface, shell, `hal_sim.c`, `hal_stm32.c`, `boards/nucleo_g474re.overlay` |
 | `tests/unit/` | Ztest suites for the library and the plant (56 test cases) |
 | `tests/sil/` | Closed-loop SIL scenarios on native_sim (12 test cases) |
+| `lib/uds/` | UDS server state machine: sessions, S3, security access, DIDs, routines, download with CRC-32 check, NRCs (no RTOS calls) |
+| `app/src/uds_*.c` | ISO-TP transport (Zephyr ISO-TP subsystem), DIDs and routines of this application, slot-2 flash backend |
+| `tests/uds/` | Ztest suite for the UDS server (47 test cases) |
+| `tests/uds_isotp/` | UDS through Zephyr ISO-TP on the loopback CAN controller: framing, flow control, download into the flash simulator (11 test cases) |
+| `dbc/motor_controller.dbc` | The CAN protocol and the UDS IDs as a DBC file; `tests/dbc/` checks it against the firmware's packing with cantools |
 | `tools/` | `run_sil.sh`, `analyze_sil.py` (metrics, plots), `design.py` (gains, margins), `compare_metrics.py` |
-| `results/` | Logs (`sil/*.csv`, `raw/sil_stdout.txt`), `metrics.md`, `metrics.json`, plots |
+| `results/` | Logs (`sil/*.csv`, `raw/sil_stdout.txt`), `metrics.md`, `metrics.json`, plots; `coverage/`, `tests/`, `uds/` |
 | `docs/design.md` | Plant parameters, decay mode, current sensing, loop design, timing, protection |
 
 ## Build, run, test
@@ -107,12 +119,38 @@ motor brake               short the winding
 motor status              state, mode, speed, currents, VM, faults, loop stats
 motor fault clear
 motor can                 CAN statistics
+motor uds                 UDS session, security, slot-2 state, counters
 ```
 
+```bash
+# DBC check against the firmware's frame packing (host gcc + cantools)
+pip install -r tests/dbc/requirements.txt
+python -m pytest tests/dbc -v
+
+# Line/branch coverage of the native_sim Ztest suites -> results/coverage/
+tools/coverage.sh                     # needs lcov >= 2.0
+
+# UDS server on a host vcan interface (talk to it with any ISO-TP tester,
+# e.g. python-can + can-isotp + udsoncan, request 0x7E0, response 0x7E8)
+sudo ip link add dev vcan0 type vcan && sudo ip link set up vcan0
+west build -b native_sim app -d build/uds -- -DCONFIG_MOTOR_CAN_LOOPBACK=n \
+  -DEXTRA_DTC_OVERLAY_FILE=socketcan.overlay
+build/uds/zephyr/zephyr.exe -uart_stdinout -flash_in_ram -can-if=vcan0 \
+  -uds_serial=SN0001 -uds_bs=8 -uds_stmin=0
+```
+
+The station repository
+[hil-test-framework](https://github.com/polagoni-m/hil-test-framework)
+builds the firmware exactly this way (`firmware/build_dut.sh`) and runs the
+UDS sequence and the download timing below against it.
+
 Last local run (Ubuntu 24.04 in WSL2, Zephyr v4.5.0-7787-g1b0463223f6, SDK 1.0.1):
-twister reported **69 of 69 test cases passed** (56 unit, 12 SIL, 1 app
-console test on native_sim) and the `nucleo_g474re` configuration built
-(102,932 B flash, 25,088 B RAM).
+twister reported **127 of 127 test cases passed** (56 unit, 12 SIL, 1 app
+console test, 47 UDS server, 11 UDS over ISO-TP; all on native_sim) and the
+`nucleo_g474re` configuration built (120,860 B flash, 42,256 B RAM):
+[results/tests/twister_summary.md](results/tests/twister_summary.md). The DBC
+check passed 9 of 9 tests
+([results/tests/dbc_pytest_output.txt](results/tests/dbc_pytest_output.txt)).
 
 ## Results (SIL, native_sim)
 
@@ -191,6 +229,147 @@ Frames with a bad CRC, wrong DLC, non-zero reserved bits, unknown mode or an
 out-of-range setpoint are rejected and counted. A remote command arms a
 200 ms watchdog; a repeated rolling counter does not feed it.
 
+## UDS diagnostics and firmware download
+
+A UDS (ISO 14229-1) server over ISO-TP (ISO 15765-2), normal 11-bit
+addressing: requests on **0x7E0**, responses on **0x7E8**, frames padded to
+8 bytes with 0xCC. The transport is Zephyr's ISO-TP subsystem (`isotp_bind`
+/ `isotp_recv_net` / `isotp_send`) on the firmware's CAN controller: the
+loopback controller in the Ztest suites, a host SocketCAN interface (vcan)
+when the station drives it, FDCAN1 on the NUCLEO build. The server itself
+(`lib/uds`) is plain C with a callback interface, unit-tested without
+Zephyr's scheduler. Server flow control: BS 8, STmin 0 by default
+(`CONFIG_MOTOR_UDS_ISOTP_BS` / `_STMIN`, or `-uds_bs` / `-uds_stmin` on
+native_sim); a request may be up to 4095 bytes.
+
+| SID | Service | Supported | Session | Security | NRCs it can return |
+|---|---|---|---|---|---|
+| 0x10 | DiagnosticSessionControl | 01 default, 02 programming, 03 extended; SPRMIB | all; 02 only from 03 and with the motor idle | - | 0x12, 0x13, 0x22 |
+| 0x11 | ECUReset | 01 hard, 03 soft; SPRMIB | all | - | 0x12, 0x13 |
+| 0x22 | ReadDataByIdentifier | up to 8 DIDs per request (table below) | all | - | 0x13, 0x14, 0x31 |
+| 0x27 | SecurityAccess | 01 requestSeed, 02 sendKey (level 1) | 02, 03 | - | 0x7F, 0x12, 0x13, 0x24, 0x35, 0x36, 0x37 |
+| 0x2E | WriteDataByIdentifier | 0x0200 current limit (RAM only) | 02, 03 | unlocked | 0x7F, 0x13, 0x22, 0x31, 0x33 |
+| 0x31 | RoutineControl | 0xFF00 erase slot 2 (start), 0x0201 self-test (start, results) | FF00: 02; 0201: 03 | FF00: unlocked | 0x7F, 0x12, 0x13, 0x22, 0x24, 0x31, 0x33, 0x72, 0x78 |
+| 0x34 | RequestDownload | DFI 0x00, ALFID 0x44, address = slot 2 start | 02 | unlocked | 0x7F, 0x13, 0x22, 0x31, 0x33, 0x70 |
+| 0x36 | TransferData | up to 4000 data bytes per block, repeated block acknowledged | 02 | (download open) | 0x7F, 0x13, 0x24, 0x71, 0x72, 0x73 |
+| 0x37 | RequestTransferExit | 4-byte CRC-32 of the image; read back and compared | 02 | (download open) | 0x7F, 0x13, 0x24, 0x72, 0x78 |
+| 0x3E | TesterPresent | 00; SPRMIB | all | - | 0x12, 0x13 |
+| any other | | | | | 0x11; any request while an erase/verify job runs: 0x21 |
+
+| DID | Data | Format |
+|---|---|---|
+| 0xF186 | active session | u8 |
+| 0xF18C | serial number | ASCII (`CONFIG_MOTOR_UDS_SERIAL`, or `-uds_serial` on native_sim) |
+| 0xF195 | firmware version | ASCII |
+| 0xF1A0 | slot 2: state (0 unknown, 1 erased, 2 downloading, 3 valid, 4 invalid), length, CRC-32 | u8, u32, u32 |
+| 0x0100 | motor speed (output shaft) | i16, 0.1 rpm |
+| 0x0101 | bus voltage VM | u16, 1 mV |
+| 0x0102 | bus current | i16, 1 mA |
+| 0x0103 | latched fault bits, trip count | u8, u16 |
+| 0x0200 | speed-loop current limit (read/write, 200-1500 mA) | u16, 1 mA |
+
+Timing and behaviour: P2 50 ms and P2* 5000 ms (announced in the 0x50
+response); S3 5 s in the non-default sessions; a long job (erase, the
+read-back CRC check) answers 0x78 before its first step and every P2*/2,
+and any request during the job gets 0x21. A session change locks security
+access, aborts an open download and, in the programming session, disables
+the motor and makes the CAN command handler refuse motion commands.
+
+**Security access is a demonstration seed/key, not cryptographic.** The
+key is a fixed XOR / rotate / add of the 32-bit seed
+(`uds_security_key()` in `lib/uds`), so anyone with this source can compute
+it. The seed comes from a xorshift generator seeded by the cycle counter.
+Three wrong keys give 0x36 and a 10 s lockout (0x37 until it expires).
+Real access control would use an asymmetric challenge-response with keys
+held in protected storage.
+
+**Download flow** (A/B style: the running image is never touched):
+extended session, programming session, SecurityAccess, RoutineControl
+0xFF00 (erase slot 2, 0x78 while it runs), RequestDownload, TransferData
+blocks with a rolling block sequence counter, RequestTransferExit with the
+CRC-32 of the image. The server reads the slot back, computes the CRC-32
+and answers 0x77 + CRC on a match, or 0x72 and marks the slot invalid on a
+mismatch. Slot 2 is the `slot1_partition` flash area (0x00075000, 420 KiB;
+on native_sim the flash simulator, with a modelled 20 ms erase per 4 KiB
+page). There is no bootloader in this repository: nothing swaps to or boots
+the downloaded image (see Limitations).
+
+### Results (native_sim, vcan)
+
+From [results/uds/](results/uds/) (copied from the station repository's
+run, see [SOURCE.md](results/uds/SOURCE.md)):
+
+- **UDS sequence: PASS, 14 of 14 steps, 108 of 108 judged values**, 45.3 s
+  ([sequence_summary.json](results/uds/sequence_summary.json),
+  [sequence_measurements.csv](results/uds/sequence_measurements.csv)). It
+  exercises every service above and the response codes 0x11, 0x12, 0x13,
+  0x21, 0x22, 0x24, 0x31, 0x33, 0x35, 0x36, 0x37, 0x70, 0x71, 0x72, 0x73,
+  0x78 and 0x7F; S3 measured 5.02 s and the security lockout 10.01 s on the
+  firmware clock; a corrupted 64 KiB image (one flipped bit) is rejected
+  with 0x72.
+- **Download into slot 2** (median of 3, RequestDownload to the
+  RequestTransferExit response including the CRC read-back, host wall
+  clock on vcan; [throughput.md](results/uds/throughput.md)):
+
+| Image | ISO-TP BS / STmin (server) | Time | Throughput |
+|---|---|---|---|
+| 64 KiB | 8 / 0 ms (default) | 1.777 s | 36.0 KiB/s |
+| 256 KiB | 8 / 0 ms (default) | 6.601 s | 38.8 KiB/s |
+| 64 KiB | 32 / 0 ms | 0.497 s | 128.8 KiB/s |
+| 256 KiB | 32 / 0 ms | 1.898 s | 134.9 KiB/s |
+| 64 KiB | 0 / 0 ms | 0.180 s | 355.0 KiB/s |
+| 256 KiB | 0 / 0 ms | 0.700 s (2 of 3 passed) | 365.6 KiB/s |
+| 64 KiB | 8 / 1 ms | 11.271 s | 5.7 KiB/s |
+| 256 KiB | 8 / 1 ms | 45.233 s | 5.7 KiB/s |
+| 64 KiB | 8 / 5 ms | 50.082 s | 1.3 KiB/s |
+
+vcan has no bit timing, so these are software-path numbers (python-can,
+can-isotp, Zephyr ISO-TP, flash simulator), not bus numbers: a 500 kbit/s
+bus alone would need 2.35 s for the 64 KiB transfer at BS 8 (computed from
+the 10,575 frames, 111 bit per frame without stuff bits). With BS 0 the
+server cannot pace the sender, and one 256 KiB download lost a frame: the
+TransferData request got no response and the firmware counted one ISO-TP
+receive error (a consecutive-frame timeout). The BS 8 and BS 32 downloads
+all passed. STmin dominates as soon as it is non-zero.
+
+![download throughput](results/uds/throughput.png)
+
+### DBC
+
+[dbc/motor_controller.dbc](dbc/motor_controller.dbc) describes CMD
+(0x201, with `Mode` as multiplexer for the three setpoint scalings), TELEM
+(0x181), HEARTBEAT (0x701, fault bits as separate signals), the UDS request
+/ response IDs (0x7E0 / 0x7E8) and value tables, for node 1 at 500 kbit/s.
+[tests/dbc/test_dbc.py](tests/dbc/test_dbc.py) compiles the firmware's
+`canproto.c` on the host and, for 500 random plus corner-case frames per
+message, decodes C-encoded frames with cantools (values must match, re-encoded
+bytes must be identical) and decodes cantools-encoded frames in C. It also
+checks IDs, DLCs and scalings against `canproto.h` and the UDS IDs against
+`app/Kconfig.motor`. 9 of 9 tests pass.
+
+### Coverage
+
+`tools/coverage.sh` builds the three Ztest images on native_sim with
+`CONFIG_COVERAGE` and collects gcov data with lcov
+([results/coverage/summary.md](results/coverage/summary.md)); CI uploads the
+same report as an artifact.
+
+| Component | Lines | Branches |
+|---|---|---|
+| `lib/uds` (UDS server) | 98.7 % | 93.9 % |
+| `lib/motorctl` (control, protection, CAN packing) | 92.6 % | 84.2 % |
+| `app/src/uds_*` (ISO-TP transport, flash backend) | 89.7 % | 59.2 % |
+| all measured files | 94.6 % | 85.4 % |
+
+**MC/DC is not measured.** gcov branch coverage counts the outcomes of each
+compiled branch, not whether every condition independently changes a
+decision's outcome; MC/DC (DO-178C level A, ISO 26262 ASIL D unit testing)
+would need a tool such as a qualified coverage analyzer. The SIL suite is
+not in the coverage numbers (it exercises the threads, not new branches of
+the library). The low branch figure of `app/src/uds_*` is mostly error
+paths of Zephyr API calls (flash and ISO-TP failures) that the tests do not
+inject.
+
 ## NUCLEO-G474RE pin mapping
 
 | Signal | Pin | Arduino | Peripheral |
@@ -234,7 +413,7 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
   bridge, above I_TRIP, and pump energy into VM during an over-voltage event.
 - **Current loop in a cooperative thread, not an ISR.** The tick ISR only
   wakes the thread, which keeps the code on portable Zephyr APIs (blocking
-  `adc_read`). A production version would trigger the ADC from TIM1 and run
+  `adc_read`). A hardware-tuned version would trigger the ADC from TIM1 and run
   the loop in the ADC interrupt.
 - **Deterministic SIL.** On native_sim the tick ISR advances the plant by
   exactly one period, the ADC noise has a fixed seed, and simulated time runs
@@ -260,7 +439,18 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
 - The plant model averages the PWM (no switching ripple), and the bridge
   model is exact only for slow decay, full on, brake and full coast.
 - The SIL uses Zephyr's loopback CAN controller, so bus timing, arbitration,
-  error frames and bit timing on FDCAN1 are not exercised.
+  error frames and bit timing on FDCAN1 are not exercised. The UDS tests
+  use the loopback controller or vcan, which has no bit timing either.
+- **UDS scope.** No bootloader: the download writes and verifies slot 2 but
+  nothing swaps to or boots that image (MCUboot with a swap or
+  direct-XIP mode would be the next step). ECUReset on native_sim resets the
+  application state in place (disable, default configuration, clear faults,
+  re-initialise the server) instead of restarting the process; the NUCLEO
+  build calls `sys_reboot()`. The calibration write is RAM only. Only
+  physical addressing (no functional 0x7DF), one security level, no
+  ReadDTCInformation / ClearDiagnosticInformation, no CAN FD. The seed/key
+  is a demonstration (see above). The 20 ms per page erase time on
+  native_sim is an assumed figure.
 - No Renode test: Renode 1.17.1 ships STM32F0/F1/F4/F7/G0/H7/L0/L1/L5/WBA
   platforms but no STM32G4 platform, and an approximate one was not written.
   Emulation is limited to native_sim.
@@ -275,7 +465,9 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
    measured parameters; compare SIL and bench step responses.
 3. Move the current loop to a TIM1-triggered ADC interrupt.
 4. Board rev B: bidirectional armature-current sensing and the VM divider.
-5. Position loop on top of the speed loop. (Field-oriented control is out of
+5. MCUboot as bootloader so that a verified slot-2 image is swapped in (with
+   image signing instead of the plain CRC), plus DTC services (0x19 / 0x14).
+6. Position loop on top of the speed loop. (Field-oriented control is out of
    scope: this is a brushed DC motor.)
 
 ## License

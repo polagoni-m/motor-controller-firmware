@@ -32,10 +32,10 @@
       "suites": [
         "uds_isotp"
       ],
-      "pass": 10,
+      "pass": 11,
       "fail": 0,
       "skip": 0,
-      "total": 10
+      "total": 11
     }
   },
   "components": {
@@ -85,26 +85,26 @@
         "app/src/uds_flash.c",
         "app/src/uds_if.c"
       ],
-      "LF": 176,
-      "LH": 158,
-      "BRF": 94,
-      "BRH": 55,
+      "LF": 184,
+      "LH": 165,
+      "BRF": 98,
+      "BRH": 58,
       "FNF": 11,
       "FNH": 11,
-      "line_pct": 89.8,
-      "branch_pct": 58.5,
+      "line_pct": 89.7,
+      "branch_pct": 59.2,
       "function_pct": 100.0
     }
   },
   "total": {
-    "LF": 1371,
-    "LH": 1298,
-    "BRF": 703,
-    "BRH": 601,
+    "LF": 1379,
+    "LH": 1305,
+    "BRF": 707,
+    "BRH": 604,
     "FNF": 109,
     "FNH": 105,
-    "line_pct": 94.7,
-    "branch_pct": 85.5,
+    "line_pct": 94.6,
+    "branch_pct": 85.4,
     "function_pct": 96.3
   },
   "files": {
@@ -119,14 +119,14 @@
       "branch_pct": 56.8
     },
     "app/src/uds_if.c": {
-      "LF": 111,
-      "LH": 104,
-      "BRF": 50,
-      "BRH": 30,
+      "LF": 119,
+      "LH": 111,
+      "BRF": 54,
+      "BRH": 33,
       "FNF": 6,
       "FNH": 6,
-      "line_pct": 93.7,
-      "branch_pct": 60.0
+      "line_pct": 93.3,
+      "branch_pct": 61.1
     },
     "lib/motorctl/include/motorctl/ctrl.h": {
       "LF": 2,
