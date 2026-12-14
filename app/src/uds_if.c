@@ -69,7 +69,8 @@ static uint32_t random32(void *ctx)
 }
 
 /* Receive one complete ISO-TP message into req_buf. Returns its length or
- * a negative ISOTP_* code (ISOTP_RECV_TIMEOUT when nothing arrived).
+ * a negative ISOTP_* code (ISOTP_RECV_TIMEOUT when nothing arrived within
+ * first_wait).
  *
  * isotp_recv_net() hands over a segmented message block by block, each
  * with the number of bytes still to come. If the ISO-TP layer aborts a
@@ -77,10 +78,10 @@ static uint32_t random32(void *ctx)
  * the next buffer already belongs to a new message; the remaining-length
  * bookkeeping detects that and restarts with it.
  */
-static int recv_msg(void)
+static int recv_msg(k_timeout_t first_wait)
 {
 	struct net_buf *buf;
-	k_timeout_t timeout = K_MSEC(UDS_POLL_MS);
+	k_timeout_t timeout = first_wait;
 	size_t total = 0U;
 	int rem_prev = -1;
 
@@ -131,7 +132,7 @@ static void uds_thread_fn(void *a, void *b, void *c)
 	ARG_UNUSED(c);
 
 	while (true) {
-		const int n = recv_msg();
+		const int n = recv_msg(K_MSEC(UDS_POLL_MS));
 		size_t len;
 
 		if (n == ISOTP_RECV_TIMEOUT) {
@@ -165,6 +166,20 @@ static void uds_thread_fn(void *a, void *b, void *c)
 				break;
 			}
 			send_rsp(len);
+
+			/* a request that arrives while the job runs is answered
+			 * with busyRepeatRequest (0x21) by the server */
+			const int m = recv_msg(K_NO_WAIT);
+
+			if (m > 0) {
+				k_mutex_lock(&srv_lock, K_FOREVER);
+				len = uds_server_process(&srv, req_buf, (size_t)m, rsp_buf,
+							 sizeof(rsp_buf), k_uptime_get_32());
+				k_mutex_unlock(&srv_lock);
+				send_rsp(len);
+			} else if (m != ISOTP_RECV_TIMEOUT) {
+				isotp_rx_err++;
+			}
 		}
 
 		k_mutex_lock(&srv_lock, K_FOREVER);

@@ -413,6 +413,43 @@ ZTEST(uds_isotp, test_download_into_slot2_through_isotp)
 	isotp_unbind(&t_rctx);
 }
 
+ZTEST(uds_isotp, test_request_during_a_job_gets_busy_repeat_request)
+{
+	struct rec_frame r;
+
+	tester_bind();
+	zassert_equal(T(0x10, 0x03), 6);
+	zassert_equal(T(0x10, 0x02), 6);
+	zassert_equal(T(0x27, 0x01), 6);
+	const uint32_t seed = ((uint32_t)t_rsp[2] << 24) | ((uint32_t)t_rsp[3] << 16) |
+			      ((uint32_t)t_rsp[4] << 8) | t_rsp[5];
+	const uint32_t key = uds_security_key(seed);
+
+	zassert_equal(T(0x27, 0x02, (uint8_t)(key >> 24), (uint8_t)(key >> 16), (uint8_t)(key >> 8),
+			(uint8_t)key), 2);
+	isotp_unbind(&t_rctx);
+
+	/* whole-slot erase: 105 blocks of 20 ms modelled erase time */
+	k_msgq_purge(&rx_q);
+	SEND(0x04, 0x31, 0x01, 0xFF, 0x00);
+	EXPECT(&r, 0x03, 0x7F, 0x31, 0x78);
+	k_msleep(100);
+	SEND(0x02, 0x3E, 0x00);
+	EXPECT(&r, 0x03, 0x7F, 0x3E, 0x21);
+	do {
+		zassert_true(get_frame(&r, 5000), "no final erase response");
+	} while (r.f.data[1] == 0x7FU && r.f.data[3] == 0x78U);
+	zassert_equal(r.f.data[0], 0x05U, "final erase response (SF, 5 bytes)");
+	zassert_equal(r.f.data[1], 0x71U);
+	zassert_equal(r.f.data[3], 0xFFU);
+
+	tester_bind();
+	zassert_equal(T(0x22, 0xF1, 0xA0), 12);
+	zassert_equal(t_rsp[3], UDS_SLOT_ERASED);
+	zassert_equal(T(0x10, 0x01), 6);
+	isotp_unbind(&t_rctx);
+}
+
 ZTEST(uds_isotp, test_ecu_reset_and_s3_through_isotp)
 {
 	tester_bind();
