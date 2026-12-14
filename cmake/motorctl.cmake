@@ -5,6 +5,7 @@
 #   motorctl_add_lib()
 #   motorctl_add_plant()   # native_sim / host-side simulation only
 #   motorctl_add_uds()     # UDS server core (lib/uds)
+#   motorctl_add_evlog()   # flash event log library
 
 get_filename_component(MOTORCTL_ROOT ${CMAKE_CURRENT_LIST_DIR}/.. ABSOLUTE)
 
@@ -30,4 +31,10 @@ endfunction()
 function(motorctl_add_uds)
   target_include_directories(app PRIVATE ${MOTORCTL_ROOT}/lib/uds/include)
   target_sources(app PRIVATE ${MOTORCTL_ROOT}/lib/uds/src/uds_server.c)
+endfunction()
+
+# Log-structured flash event log (portable, used by app/src/storage.c).
+function(motorctl_add_evlog)
+  target_include_directories(app PRIVATE ${MOTORCTL_ROOT}/lib/evlog/include)
+  target_sources(app PRIVATE ${MOTORCTL_ROOT}/lib/evlog/src/evlog.c)
 endfunction()

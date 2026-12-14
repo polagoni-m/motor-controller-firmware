@@ -64,9 +64,12 @@ int uds_flash_erase_block(void *ctx, uint32_t block)
 
 #if CONFIG_MOTOR_UDS_ERASE_DELAY_MS > 0
 	/* The flash simulator erases instantly; model a page-erase time so the
-	 * server's response-pending path is exercised as on a real part.
+	 * server's response-pending path is exercised as on a real part. The
+	 * figure is per 4 KiB, so the modelled slot erase time does not depend
+	 * on the simulated page size (2 KiB with app/boards/native_sim.overlay,
+	 * 4 KiB in the ISO-TP test).
 	 */
-	k_msleep(CONFIG_MOTOR_UDS_ERASE_DELAY_MS);
+	k_msleep(MAX(1U, CONFIG_MOTOR_UDS_ERASE_DELAY_MS * erase_block / 4096U));
 #endif
 	return ret;
 }

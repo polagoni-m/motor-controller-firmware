@@ -1,0 +1,176 @@
+*** Booting Zephyr OS build v4.5.0-7787-g1b0463223f6d ***
+RunID started: 1d2987d99a75b39d39fb043cfeea21ae
+Running TESTSUITE evlog
+===================================================================
+START - test_all_zero_partition_is_reformatted
+ PASS - test_all_zero_partition_is_reformatted in 0.000 seconds
+===================================================================
+START - test_append_walk_roundtrip_variable_length
+ PASS - test_append_walk_roundtrip_variable_length in 0.000 seconds
+===================================================================
+START - test_blank_check_skips_dirty_free_space
+ PASS - test_blank_check_skips_dirty_free_space in 0.000 seconds
+===================================================================
+START - test_blank_partition_is_formatted
+ PASS - test_blank_partition_is_formatted in 0.000 seconds
+===================================================================
+START - test_corrupt_header_closes_head_sector
+ PASS - test_corrupt_header_closes_head_sector in 0.000 seconds
+===================================================================
+START - test_corrupt_sector_header_is_ignored
+ PASS - test_corrupt_sector_header_is_ignored in 0.000 seconds
+===================================================================
+START - test_crc32_check_value
+ PASS - test_crc32_check_value in 0.000 seconds
+===================================================================
+START - test_crc_detects_bit_flip_in_crc_field
+ PASS - test_crc_detects_bit_flip_in_crc_field in 0.000 seconds
+===================================================================
+START - test_crc_detects_payload_bit_flip
+ PASS - test_crc_detects_payload_bit_flip in 0.000 seconds
+===================================================================
+START - test_failed_format_does_not_lose_later_appends
+ PASS - test_failed_format_does_not_lose_later_appends in 0.000 seconds
+===================================================================
+START - test_format_clears_and_keeps_counting
+ PASS - test_format_clears_and_keeps_counting in 0.000 seconds
+===================================================================
+START - test_geometry_from_devicetree
+ PASS - test_geometry_from_devicetree in 0.000 seconds
+===================================================================
+START - test_random_partition_content_is_reformatted
+ PASS - test_random_partition_content_is_reformatted in 0.000 seconds
+===================================================================
+START - test_rejects_bad_arguments
+ PASS - test_rejects_bad_arguments in 0.000 seconds
+===================================================================
+START - test_remount_recovers_position_and_sequence
+ PASS - test_remount_recovers_position_and_sequence in 0.000 seconds
+===================================================================
+START - test_wear_is_uniform_round_robin
+ PASS - test_wear_is_uniform_round_robin in 0.000 seconds
+===================================================================
+START - test_wraparound_keeps_newest_records
+ PASS - test_wraparound_keeps_newest_records in 0.000 seconds
+===================================================================
+TESTSUITE evlog succeeded
+Running TESTSUITE metrics
+===================================================================
+START - test_event_log_flash_cost
+METRIC evlog_sectors 16
+METRIC evlog_sector_bytes 2048
+METRIC evlog_record_bytes_16B_payload 32
+METRIC evlog_records_per_sector 63
+METRIC evlog_capacity_records 1008
+METRIC evlog_appends 10080
+METRIC evlog_bytes_programmed 326376
+METRIC evlog_page_erases 159
+METRIC evlog_records_kept_after_wrap 1008
+METRIC evlog_mount_bytes_read_full_log 2156
+METRIC evlog_walk_bytes_read_full_log 28728
+METRIC evlog_erase_count_min 10
+METRIC evlog_erase_count_max 10
+ PASS - test_event_log_flash_cost in 0.000 seconds
+===================================================================
+TESTSUITE metrics succeeded
+Running TESTSUITE params
+===================================================================
+START - test_a_garbage_settings_partition_is_recovered
+[00:00:00.000,000] <wrn> fs_nvs: All sectors closed, erasing all sectors...
+[00:00:00.000,000] <inf> fs_nvs: 3 Sectors of 2048 bytes
+[00:00:00.000,000] <inf> fs_nvs: alloc wra: 0, 7e8
+[00:00:00.000,000] <inf> fs_nvs: data wra: 0, 0
+ PASS - test_a_garbage_settings_partition_is_recovered in 0.000 seconds
+===================================================================
+START - test_b_save_survives_reboot
+ PASS - test_b_save_survives_reboot in 0.000 seconds
+===================================================================
+START - test_c_out_of_range_is_rejected
+ PASS - test_c_out_of_range_is_rejected in 0.000 seconds
+===================================================================
+START - test_d1_stored_bit_error_is_caught_by_crc
+[00:00:00.000,000] <wrn> storage: stored params: CRC mismatch
+ PASS - test_d1_stored_bit_error_is_caught_by_crc in 0.000 seconds
+===================================================================
+START - test_d2_stored_out_of_range_values_are_rejected
+[00:00:00.000,000] <wrn> storage: stored params out of range, using defaults
+ PASS - test_d2_stored_out_of_range_values_are_rejected in 0.000 seconds
+===================================================================
+START - test_d3_unknown_layout_falls_back_to_defaults
+[00:00:00.000,000] <wrn> storage: stored params: version 2 not supported
+[00:00:00.000,000] <wrn> storage: stored params: wrong size 7
+ PASS - test_d3_unknown_layout_falls_back_to_defaults in 0.000 seconds
+===================================================================
+START - test_e_monitor_logs_fault_edges
+ PASS - test_e_monitor_logs_fault_edges in 0.240 seconds
+===================================================================
+START - test_f_save_flash_cost
+METRIC params_partition_pages 3
+METRIC params_saves 200
+METRIC params_settings_bytes_programmed 6480
+METRIC params_settings_page_erases 3
+ PASS - test_f_save_flash_cost in 0.000 seconds
+===================================================================
+TESTSUITE params succeeded
+Running TESTSUITE power_loss
+===================================================================
+START - test_cut_at_every_byte_of_a_record
+ PASS - test_cut_at_every_byte_of_a_record in 0.000 seconds
+===================================================================
+START - test_cut_while_erasing_oldest_sector
+ PASS - test_cut_while_erasing_oldest_sector in 0.000 seconds
+===================================================================
+START - test_cut_while_writing_sector_header
+ PASS - test_cut_while_writing_sector_header in 0.000 seconds
+===================================================================
+START - test_random_power_cuts
+random power cuts: 400 iterations, 378 cuts (43 armed during erase), last seq 13381
+ PASS - test_random_power_cuts in 0.000 seconds
+===================================================================
+TESTSUITE power_loss succeeded
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [evlog]: pass = 17, fail = 0, skip = 0, total = 17 duration = 0.000 seconds
+ - PASS - [evlog.test_all_zero_partition_is_reformatted] duration = 0.000 seconds
+ - PASS - [evlog.test_append_walk_roundtrip_variable_length] duration = 0.000 seconds
+ - PASS - [evlog.test_blank_check_skips_dirty_free_space] duration = 0.000 seconds
+ - PASS - [evlog.test_blank_partition_is_formatted] duration = 0.000 seconds
+ - PASS - [evlog.test_corrupt_header_closes_head_sector] duration = 0.000 seconds
+ - PASS - [evlog.test_corrupt_sector_header_is_ignored] duration = 0.000 seconds
+ - PASS - [evlog.test_crc32_check_value] duration = 0.000 seconds
+ - PASS - [evlog.test_crc_detects_bit_flip_in_crc_field] duration = 0.000 seconds
+ - PASS - [evlog.test_crc_detects_payload_bit_flip] duration = 0.000 seconds
+ - PASS - [evlog.test_failed_format_does_not_lose_later_appends] duration = 0.000 seconds
+ - PASS - [evlog.test_format_clears_and_keeps_counting] duration = 0.000 seconds
+ - PASS - [evlog.test_geometry_from_devicetree] duration = 0.000 seconds
+ - PASS - [evlog.test_random_partition_content_is_reformatted] duration = 0.000 seconds
+ - PASS - [evlog.test_rejects_bad_arguments] duration = 0.000 seconds
+ - PASS - [evlog.test_remount_recovers_position_and_sequence] duration = 0.000 seconds
+ - PASS - [evlog.test_wear_is_uniform_round_robin] duration = 0.000 seconds
+ - PASS - [evlog.test_wraparound_keeps_newest_records] duration = 0.000 seconds
+
+SUITE PASS - 100.00% [metrics]: pass = 1, fail = 0, skip = 0, total = 1 duration = 0.000 seconds
+ - PASS - [metrics.test_event_log_flash_cost] duration = 0.000 seconds
+
+SUITE PASS - 100.00% [params]: pass = 8, fail = 0, skip = 0, total = 8 duration = 0.240 seconds
+ - PASS - [params.test_a_garbage_settings_partition_is_recovered] duration = 0.000 seconds
+ - PASS - [params.test_b_save_survives_reboot] duration = 0.000 seconds
+ - PASS - [params.test_c_out_of_range_is_rejected] duration = 0.000 seconds
+ - PASS - [params.test_d1_stored_bit_error_is_caught_by_crc] duration = 0.000 seconds
+ - PASS - [params.test_d2_stored_out_of_range_values_are_rejected] duration = 0.000 seconds
+ - PASS - [params.test_d3_unknown_layout_falls_back_to_defaults] duration = 0.000 seconds
+ - PASS - [params.test_e_monitor_logs_fault_edges] duration = 0.240 seconds
+ - PASS - [params.test_f_save_flash_cost] duration = 0.000 seconds
+
+SUITE PASS - 100.00% [power_loss]: pass = 4, fail = 0, skip = 0, total = 4 duration = 0.000 seconds
+ - PASS - [power_loss.test_cut_at_every_byte_of_a_record] duration = 0.000 seconds
+ - PASS - [power_loss.test_cut_while_erasing_oldest_sector] duration = 0.000 seconds
+ - PASS - [power_loss.test_cut_while_writing_sector_header] duration = 0.000 seconds
+ - PASS - [power_loss.test_random_power_cuts] duration = 0.000 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+RunID: 1d2987d99a75b39d39fb043cfeea21ae
+PROJECT EXECUTION SUCCESSFUL

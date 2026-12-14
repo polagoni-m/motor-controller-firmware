@@ -14,6 +14,9 @@
 #ifdef CONFIG_MOTOR_UDS
 #include "uds_if.h"
 #endif
+#ifdef CONFIG_MOTOR_STORAGE
+#include "storage.h"
+#endif
 
 int main(void)
 {
@@ -22,7 +25,27 @@ int main(void)
 	printk("motor-controller-firmware %s on %s (%s)\n", FW_VERSION, CONFIG_BOARD_TARGET,
 	       hal_name());
 
-	ret = motor_init(NULL);
+	uint8_t node_id = CONFIG_MOTOR_NODE_ID;
+	struct mc_ctrl_cfg cfg;
+
+	mc_ctrl_default_cfg(&cfg);
+#ifdef CONFIG_MOTOR_STORAGE
+	{
+		struct motor_params mp;
+		struct storage_info si;
+
+		(void)storage_init();
+		storage_params_get(&mp);
+		storage_params_apply(&mp, &cfg);
+		node_id = mp.node_id;
+		storage_get_info(&si);
+		printk("storage: params %s, event log %u records in %u x %u B sectors\n",
+		       si.params_from_flash ? "loaded" : "defaults", si.records, si.sectors,
+		       si.sector_size);
+	}
+#endif
+
+	ret = motor_init(&cfg);
 	if (ret != 0) {
 		printk("motor_init failed: %d\n", ret);
 		return ret;
@@ -37,8 +60,11 @@ int main(void)
 		       mc_state_name(s.state), (double)s.vm);
 	}
 
+#ifdef CONFIG_MOTOR_STORAGE
+	storage_monitor_start();
+#endif
 #ifdef CONFIG_MOTOR_CAN
-	ret = can_if_init(CONFIG_MOTOR_NODE_ID);
+	ret = can_if_init(node_id);
 	if (ret != 0) {
 		printk("CAN init failed: %d\n", ret);
 	}

@@ -1,0 +1,36 @@
+/*
+ * native_sim storage layout. The simulated flash takes the STM32G474's
+ * geometry (2 KiB erase pages, 64-bit program unit) so the storage code is
+ * exercised with the same alignment rules as on the MCU.
+ *
+ *   params_partition  6 KiB (3 pages)  settings / NVS
+ *   evlog_partition  32 KiB (16 pages) event log ring
+ *
+ * Copyright (c) 2026 polagoni-m
+ * SPDX-License-Identifier: MIT
+ */
+
+/ {
+	chosen {
+		zephyr,settings-partition = &params_partition;
+	};
+};
+
+&flash0 {
+	erase-block-size = <2048>;
+	write-block-size = <8>;
+
+	partitions {
+		params_partition: partition@100000 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x00100000 DT_SIZE_K(6)>;
+			label = "params";
+		};
+
+		evlog_partition: partition@101800 {
+			compatible = "zephyr,mapped-partition";
+			reg = <0x00101800 DT_SIZE_K(32)>;
+			label = "evlog";
+		};
+	};
+};

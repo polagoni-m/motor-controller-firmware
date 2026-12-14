@@ -57,7 +57,7 @@ jobs:
           python -m pytest tests/dbc -v -p no:cacheprovider
 
       # gcov + lcov over the Ztest images that run on native_sim (unit,
-      # UDS server, ISO-TP transport). Line/branch/function coverage only;
+      # UDS server, ISO-TP transport, storage). Line/branch/function coverage only;
       # MC/DC is not measured.
       - name: Coverage of the native_sim Ztest suites (gcov + lcov)
         working-directory: motor-controller-firmware

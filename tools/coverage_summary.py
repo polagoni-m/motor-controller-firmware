@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Summarise an lcov tracefile into results/coverage/summary.{md,json}.
 
-Groups the files into components (lib/motorctl, lib/uds, UDS transport)
+Groups the files into components (lib/motorctl, lib/uds, UDS transport,
+lib/evlog, parameter store)
 and reports line, branch and function coverage for each, plus the Ztest
 case counts from the run logs.
 """
@@ -19,6 +20,9 @@ COMPONENTS = [
     ("lib/motorctl", "control, estimation, protection, CAN packing"),
     ("lib/uds", "UDS server state machine"),
     ("app/src/uds_", "UDS transport (ISO-TP) and flash backend"),
+    ("lib/evlog", "flash event log"),
+    ("app/src/storage", "parameter store (settings/NVS) and event monitor"),
+    ("app/src/evlog_fa", "event log flash-map binding"),
 ]
 
 
@@ -128,7 +132,7 @@ def main() -> None:
     lines += ["", "Per file:", "", "| File | Lines | Branches |", "|---|---|---|"]
     for fn, v in per_file.items():
         lines.append(f"| `{fn}` | {f(v['line_pct'])} | {f(v['branch_pct'])} |")
-    lines += ["", "Not in these numbers (not compiled into the three images or, for the "
+    lines += ["", "Not in these numbers (not compiled into the test images or, for the "
               "plant model, outside the extracted lib/ and app/src/ paths; the application "
               "threads, HAL and shell run only in the SIL suite, which is not instrumented): "
               + ", ".join(f"`{q}`" for q in not_measured) + "."]

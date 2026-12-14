@@ -73,16 +73,27 @@ config MOTOR_UDS_SERIAL
 	default "MCF-0000000001"
 
 config MOTOR_UDS_ERASE_DELAY_MS
-	int "Modelled erase time per flash block [ms]"
+	int "Modelled erase time per 4 KiB of flash [ms]"
 	default 20 if BOARD_NATIVE_SIM
 	default 0
 	help
-	  The native_sim flash simulator erases instantly. A delay per 4 KB
-	  block (an assumed figure in the range of MCU page-erase times)
+	  The native_sim flash simulator erases instantly. A delay per 4 KiB
+	  erased (an assumed figure in the range of MCU page-erase times,
+	  scaled to the simulated erase-block size)
 	  makes a slot erase take long enough for the response-pending
 	  (NRC 0x78) path to run as it would on a real part. 0 on hardware.
 
 endif # MOTOR_UDS
+
+config MOTOR_STORAGE
+	bool "Persistent parameters and fault/event log in flash"
+	default y
+	depends on SETTINGS && SETTINGS_NVS && FLASH_MAP
+	depends on $(dt_nodelabel_enabled,evlog_partition)
+	help
+	  Parameters are stored with the settings subsystem (NVS backend) on
+	  the zephyr,settings-partition; fault and boot events go to a
+	  log-structured ring (lib/evlog) on the evlog_partition.
 
 config MOTOR_TELEM_PERIOD_MS
 	int "CAN telemetry period [ms]"

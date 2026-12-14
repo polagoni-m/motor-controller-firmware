@@ -5,7 +5,8 @@
 Zephyr RTOS firmware for cascaded current/speed control of a 12 V brushed DC
 gearmotor through a DRV8871 H-bridge, with a CAN command/telemetry protocol, a
 fault manager, a UDS (ISO 14229) diagnostic server over ISO-TP
-(ISO 15765-2) with firmware download into a second image slot, and a
+(ISO 15765-2) with firmware download into a second image slot, persistent
+parameters and a power-loss-tolerant flash event log, and a
 software-in-the-loop (SIL) test harness that runs the real firmware threads
 against a motor model on `native_sim`.
 
@@ -64,7 +65,9 @@ flowchart LR
 | `lib/motorctl/` | PI with anti-windup and setpoint weighting, DRV8871 mapping, ADC scaling, current observer, encoder speed estimate, fault manager, CAN protocol, cascaded controller (`ctrl.c`) |
 | `sim/plant/` | DC motor + bridge + sense-chain model (RK4, 5 us step) |
 | `app/` | Zephyr application: threads, CAN interface, shell, `hal_sim.c`, `hal_stm32.c`, `boards/nucleo_g474re.overlay` |
+| `lib/evlog/` | Log-structured event log for NOR flash (portable C11, CRC-32 per record, round-robin sectors) |
 | `tests/unit/` | Ztest suites for the library and the plant (56 test cases) |
+| `tests/storage/` | Event log, power-cut injection, parameter store on the native_sim flash simulator (30 test cases) |
 | `tests/sil/` | Closed-loop SIL scenarios on native_sim (12 test cases) |
 | `lib/uds/` | UDS server state machine: sessions, S3, security access, DIDs, routines, download with CRC-32 check, NRCs (no RTOS calls) |
 | `app/src/uds_*.c` | ISO-TP transport (Zephyr ISO-TP subsystem), DIDs and routines of this application, slot-2 flash backend |
@@ -120,6 +123,11 @@ motor status              state, mode, speed, currents, VM, faults, loop stats
 motor fault clear
 motor can                 CAN statistics
 motor uds                 UDS session, security, slot-2 state, counters
+motor param show          stored parameters (node id, current limit, speed bandwidth, b)
+motor param set <node|imax|bw|b> <value>   range-checked, saved, applied at the next reset
+motor storage             parameter store and event log status
+motor log [n]             last n stored events (default 20)
+motor log clear
 ```
 
 ```bash
@@ -145,12 +153,13 @@ builds the firmware exactly this way (`firmware/build_dut.sh`) and runs the
 UDS sequence and the download timing below against it.
 
 Last local run (Ubuntu 24.04 in WSL2, Zephyr v4.5.0-7787-g1b0463223f6, SDK 1.0.1):
-twister reported **130 of 130 test cases passed** (56 unit, 12 SIL, 1 app
-console test, 49 UDS server, 12 UDS over ISO-TP; all on native_sim) and the
-`nucleo_g474re` configuration built (120,996 B flash, 42,256 B RAM):
-[results/tests/twister_summary.md](results/tests/twister_summary.md). The DBC
-check passed 9 of 9 tests
+twister reported **160 of 160 test cases passed** (56 unit, 12 SIL, 1 app
+console test, 49 UDS server, 12 UDS over ISO-TP, 30 storage; all on
+native_sim) and the `nucleo_g474re` configuration built (135,380 B flash,
+46,096 B RAM): [results/tests/twister_summary.md](results/tests/twister_summary.md).
+The DBC check passed 9 of 9 tests
 ([results/tests/dbc_pytest_output.txt](results/tests/dbc_pytest_output.txt)).
+Storage details: [results/storage/summary.md](results/storage/summary.md).
 
 ## Results (SIL, native_sim)
 
@@ -292,15 +301,19 @@ extended session, programming session, SecurityAccess, RoutineControl
 blocks with a rolling block sequence counter, RequestTransferExit with the
 CRC-32 of the image. The server reads the slot back, computes the CRC-32
 and answers 0x77 + CRC on a match, or 0x72 and marks the slot invalid on a
-mismatch. Slot 2 is the `slot1_partition` flash area (0x00075000, 420 KiB;
-on native_sim the flash simulator, with a modelled 20 ms erase per 4 KiB
-page). There is no bootloader in this repository: nothing swaps to or boots
+mismatch. Slot 2 is the `slot1_partition` flash area: on native_sim the flash
+simulator at 0x00075000, 420 KiB, with a modelled erase time of 20 ms per
+4 KiB (the simulated flash has the STM32G4's 2 KiB pages, see below, so
+that is 10 ms per page); on the NUCLEO 0x00045000, 166 KiB (the board
+default of 228 KiB is shrunk to make room for the event log). There is no bootloader in this repository: nothing swaps to or boots
 the downloaded image (see Limitations).
 
 ### Results (native_sim, vcan)
 
 From [results/uds/](results/uds/) (copied from the station repository's
-run, see [SOURCE.md](results/uds/SOURCE.md)):
+run, see [SOURCE.md](results/uds/SOURCE.md)). They were measured on the
+UDS firmware before the storage code was merged in and have not been re-run
+on this branch:
 
 - **UDS sequence: PASS, 14 of 14 steps, 108 of 108 judged values**, 45.3 s
   ([sequence_summary.json](results/uds/sequence_summary.json),
@@ -352,7 +365,7 @@ checks IDs, DLCs and scalings against `canproto.h` and the UDS IDs against
 
 ### Coverage
 
-`tools/coverage.sh` builds the three Ztest images on native_sim with
+`tools/coverage.sh` builds the four Ztest images on native_sim with
 `CONFIG_COVERAGE` and collects gcov data with lcov
 ([results/coverage/summary.md](results/coverage/summary.md)); CI uploads the
 same report as an artifact.
@@ -361,8 +374,10 @@ same report as an artifact.
 |---|---|---|
 | `lib/uds` (UDS server) | 98.7 % | 93.9 % |
 | `lib/motorctl` (control, protection, CAN packing) | 92.6 % | 84.2 % |
-| `app/src/uds_if.c`, `uds_flash.c` (ISO-TP transport, flash backend) | 89.7 % | 59.2 % |
-| all measured files | 94.7 % | 85.4 % |
+| `app/src/uds_if.c`, `uds_flash.c` (ISO-TP transport, flash backend) | 89.7 % | 59.0 % |
+| `lib/evlog` (flash event log) | 94.6 % | 83.5 % |
+| `app/src/storage.c`, `evlog_fa.c` (parameter store, event monitor, flash-map binding) | 85.2 % / 85.7 % | 52.4 % / 58.3 % |
+| all measured files | 93.6 % | 80.6 % |
 
 **MC/DC is not measured.** gcov branch coverage counts the outcomes of each
 compiled branch, not whether every condition independently changes a
@@ -373,9 +388,67 @@ numbers: the application threads, CAN interface, HAL and shell
 `shell_cmds.c`), `uds_app.c` (the ISO-TP suite uses a stub for the DIDs
 and routines) and the plant model; the summary lists them. The SIL suite,
 which runs the threads, is not instrumented. The low branch figure of
-`uds_if.c` and `uds_flash.c` is mostly error
-paths of Zephyr API calls (flash and ISO-TP failures) that the tests do not
-inject.
+`uds_if.c`, `uds_flash.c`, `storage.c` and `evlog_fa.c` is mostly error
+paths of Zephyr API calls (flash, settings and ISO-TP failures) that the
+tests do not inject.
+
+## Persistent parameters and event log
+
+**Parameters** (`app/src/storage.c`): node id, current limit, speed-loop
+bandwidth and setpoint weight are stored with the Zephyr settings subsystem on
+an NVS backend in the `zephyr,settings-partition` (3 x 2 KiB pages). The
+stored value is a 24-byte blob: layout version, size, the values and a CRC-32
+(NVS checks its entry headers but not the data). At boot a blob with the
+wrong size, an unknown version, a bad CRC or a value outside its range is
+ignored and the defaults are used; the reason is shown by `motor storage` and
+a `params-default` event is logged. A settings partition that holds no valid
+NVS (data left by another application) is erased and started empty
+(`CONFIG_NVS_INIT_BAD_MEMORY_REGION`) instead of failing every later save.
+New values take effect at the next reset; the running control loop is never
+reconfigured from flash.
+
+**Event log** (`lib/evlog`, partition `evlog_partition`): boot, fault trip
+(with a snapshot of speed, current, VM, mode and state), fault clear and
+parameter events. A low-priority thread polls the latched fault bits every
+10 ms and does all flash work; the control threads never touch flash. The log
+is a ring of 2 KiB sectors written strictly in address order, each record
+programmed once (8 B header, payload, CRC-32, padded to the 8-byte program
+unit), so it never re-programs a double-word, which the STM32G4's flash ECC
+forbids. A sector header (sequence number, erase count, CRC) is written only
+after its erase completed. Mount finds the newest sector by sequence number,
+skips records whose CRC fails, and closes a head sector whose last record
+header is torn, so the next append starts in a fresh sector.
+
+On native_sim the flash simulator gets the STM32G474 geometry (2 KiB pages,
+8-byte program unit) in `app/boards/native_sim.overlay`; on the NUCLEO both
+partitions are in flash bank 2 (`app/boards/nucleo_g474re.overlay`).
+
+| native_sim measurement ([`results/storage/summary.md`](results/storage/summary.md)) | Value |
+|---|---|
+| Storage test cases (event log, power-cut injection, parameters) | 30 / 30 passed |
+| Injected power cuts, each followed by a remount and a check that every acknowledged record is readable | 33 cut points in a record program (each with and without a half-programmed byte), 25 in a sector-header program, 5 partial erases, 378 random |
+| Event size on flash (16 B payload) / events per 2 KiB sector | 32 B / 63 |
+| 10,080 events (10 ring passes): bytes programmed, sector erases | 326,376 B, 159 |
+| Erase count spread over the 16 sectors after 10 passes | 10..10 |
+| 200 parameter saves: bytes programmed, page erases (settings partition) | 6,480 B, 3 |
+| NUCLEO build footprint, storage alone (`nvs-evlog` vs main) | +16,752 B flash, +3,840 B RAM |
+| NUCLEO build footprint, this branch vs UDS only (`uds-can`, 120,996 B / 42,256 B) | +14,384 B flash, +3,840 B RAM |
+
+**UDS and storage.** The UDS calibration write (0x2E, DID 0x0200) changes
+the running current limit in RAM only; it is not stored with the
+parameters (persisting it would put an NVS write, possibly with a page
+erase, inside the 50 ms P2 window, which needs the response-pending path
+and a test first). On the NUCLEO an ECUReset reboots and loads the stored
+parameters; on native_sim the reset is done in place and restores the
+compiled defaults, not the stored parameters. The security-access attempt
+counter is not stored either.
+
+Bugs found by the tests while finishing this feature: a settings partition
+with foreign data made every parameter save fail (-EDEADLK); a single bit
+error in a stored parameter that stayed within range was loaded as valid (no
+data CRC); and an event-log format whose erase failed part-way left the RAM
+state pointing at an erased sector, so the next append reported success for
+a record that was gone after a reset. Each has a regression test.
 
 ## NUCLEO-G474RE pin mapping
 
@@ -456,8 +529,19 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
   build calls `sys_reboot()`. The calibration write is RAM only. Only
   physical addressing (no functional 0x7DF), one security level, no
   ReadDTCInformation / ClearDiagnosticInformation, no CAN FD. The seed/key
-  is a demonstration (see above). The 20 ms per page erase time on
+  is a demonstration (see above). The 20 ms per 4 KiB erase time on
   native_sim is an assumed figure.
+- **Storage is tested on the flash simulator only.** The power cuts are
+  injected in software at the simulator's write/erase callbacks; nothing was
+  power-cycled on real flash, and erase/program times (and their effect on
+  the control loop) were not measured. On the STM32G4 a double-word whose
+  program was cut can raise an ECC double-error NMI when read; the log
+  would read such a record at mount, and no NMI handler for that case
+  exists yet. The NUCLEO layout assumes the factory dual-bank option
+  (DBANK = 1, 2 KiB pages).
+- Power cuts during a parameter save rely on NVS's own recovery; the tests
+  cover corrupted and foreign settings data but do not cut power inside an
+  NVS write.
 - No Renode test: Renode 1.17.1 ships STM32F0/F1/F4/F7/G0/H7/L0/L1/L5/WBA
   platforms but no STM32G4 platform, and an approximate one was not written.
   Emulation is limited to native_sim.
@@ -474,7 +558,10 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
 4. Board rev B: bidirectional armature-current sensing and the VM divider.
 5. MCUboot as bootloader so that a verified slot-2 image is swapped in (with
    image signing instead of the plain CRC), plus DTC services (0x19 / 0x14).
-6. Position loop on top of the speed loop. (Field-oriented control is out of
+6. On hardware: power-cycle the board during event-log appends and
+   parameter saves, measure page-erase time, and handle flash ECC errors
+   (NMI) when reading a torn record.
+7. Position loop on top of the speed loop. (Field-oriented control is out of
    scope: this is a brushed DC motor.)
 
 ## License

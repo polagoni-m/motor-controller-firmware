@@ -15,6 +15,7 @@ tests:
       ordered: true
       regex:
         - "motor-controller-firmware .* on native_sim"
+        - "storage: params (defaults|loaded), event log [0-9]+ records in 16 x 2048 B sectors"
         - "current-sense offset calibrated, state ready, VM 1[12]\\.[0-9]+ V"
         - "CAN node 1: cmd 0x201, telem 0x181, heartbeat 0x701"
         - "UDS server: request 0x7e0, response 0x7e8"

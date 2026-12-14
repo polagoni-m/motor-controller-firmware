@@ -36,6 +36,18 @@
       "fail": 0,
       "skip": 0,
       "total": 12
+    },
+    "tests/storage": {
+      "suites": [
+        "evlog",
+        "metrics",
+        "params",
+        "power_loss"
+      ],
+      "pass": 30,
+      "fail": 0,
+      "skip": 0,
+      "total": 30
     }
   },
   "components": {
@@ -87,36 +99,101 @@
       ],
       "LF": 184,
       "LH": 165,
-      "BRF": 98,
-      "BRH": 58,
+      "BRF": 100,
+      "BRH": 59,
       "FNF": 11,
       "FNH": 11,
       "line_pct": 89.7,
-      "branch_pct": 59.2,
+      "branch_pct": 59.0,
+      "function_pct": 100.0
+    },
+    "lib/evlog": {
+      "description": "flash event log",
+      "files": [
+        "lib/evlog/src/evlog.c"
+      ],
+      "LF": 315,
+      "LH": 298,
+      "BRF": 170,
+      "BRH": 142,
+      "FNF": 27,
+      "FNH": 27,
+      "line_pct": 94.6,
+      "branch_pct": 83.5,
+      "function_pct": 100.0
+    },
+    "app/src/storage": {
+      "description": "parameter store (settings/NVS) and event monitor",
+      "files": [
+        "app/src/storage.c"
+      ],
+      "LF": 196,
+      "LH": 167,
+      "BRF": 126,
+      "BRH": 66,
+      "FNF": 20,
+      "FNH": 17,
+      "line_pct": 85.2,
+      "branch_pct": 52.4,
+      "function_pct": 85.0
+    },
+    "app/src/evlog_fa": {
+      "description": "event log flash-map binding",
+      "files": [
+        "app/src/evlog_fa.c"
+      ],
+      "LF": 28,
+      "LH": 24,
+      "BRF": 12,
+      "BRH": 7,
+      "FNF": 4,
+      "FNH": 4,
+      "line_pct": 85.7,
+      "branch_pct": 58.3,
       "function_pct": 100.0
     }
   },
   "total": {
-    "LF": 1390,
-    "LH": 1316,
-    "BRF": 707,
-    "BRH": 604,
-    "FNF": 110,
-    "FNH": 106,
-    "line_pct": 94.7,
-    "branch_pct": 85.4,
-    "function_pct": 96.4
+    "LF": 1929,
+    "LH": 1805,
+    "BRF": 1017,
+    "BRH": 820,
+    "FNF": 161,
+    "FNH": 154,
+    "line_pct": 93.6,
+    "branch_pct": 80.6,
+    "function_pct": 95.7
   },
   "files": {
+    "app/src/evlog_fa.c": {
+      "LF": 28,
+      "LH": 24,
+      "BRF": 12,
+      "BRH": 7,
+      "FNF": 4,
+      "FNH": 4,
+      "line_pct": 85.7,
+      "branch_pct": 58.3
+    },
+    "app/src/storage.c": {
+      "LF": 196,
+      "LH": 167,
+      "BRF": 126,
+      "BRH": 66,
+      "FNF": 20,
+      "FNH": 17,
+      "line_pct": 85.2,
+      "branch_pct": 52.4
+    },
     "app/src/uds_flash.c": {
       "LF": 65,
       "LH": 54,
-      "BRF": 44,
-      "BRH": 25,
+      "BRF": 46,
+      "BRH": 26,
       "FNF": 5,
       "FNH": 5,
       "line_pct": 83.1,
-      "branch_pct": 56.8
+      "branch_pct": 56.5
     },
     "app/src/uds_if.c": {
       "LF": 119,
@@ -127,6 +204,16 @@
       "FNH": 6,
       "line_pct": 93.3,
       "branch_pct": 61.1
+    },
+    "lib/evlog/src/evlog.c": {
+      "LF": 315,
+      "LH": 298,
+      "BRF": 170,
+      "BRH": 142,
+      "FNF": 27,
+      "FNH": 27,
+      "line_pct": 94.6,
+      "branch_pct": 83.5
     },
     "lib/motorctl/include/motorctl/ctrl.h": {
       "LF": 2,

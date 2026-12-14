@@ -5,6 +5,9 @@ project(motor_controller_firmware LANGUAGES C)
 
 include(${CMAKE_CURRENT_LIST_DIR}/../cmake/motorctl.cmake)
 motorctl_add_lib()
+if(CONFIG_MOTOR_STORAGE)
+  motorctl_add_evlog()
+endif()
 
 target_sources(app PRIVATE
   src/main.c
@@ -16,6 +19,7 @@ if(CONFIG_MOTOR_UDS)
   target_sources(app PRIVATE src/uds_if.c src/uds_app.c src/uds_flash.c)
 endif()
 target_sources_ifdef(CONFIG_SHELL app PRIVATE src/shell_cmds.c)
+target_sources_ifdef(CONFIG_MOTOR_STORAGE app PRIVATE src/storage.c src/evlog_fa.c)
 target_sources_ifdef(CONFIG_MOTOR_HAL_STM32 app PRIVATE src/hal_stm32.c)
 
 if(CONFIG_MOTOR_HAL_SIM)
