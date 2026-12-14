@@ -36,6 +36,9 @@ uint32_t ff_page_erases(uint32_t off);
 
 uint32_t ff_bytes_programmed(void);
 
+/** Bytes programmed into the flash page that contains offset @p off. */
+uint32_t ff_page_bytes_programmed(uint32_t off);
+
 /** Simulated flash memory (offsets are flash-device offsets). */
 uint8_t *ff_mem(void);
 

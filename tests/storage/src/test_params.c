@@ -282,6 +282,47 @@ ZTEST(params, test_e_monitor_logs_fault_edges)
 	zassert_true(l.e[n - 1].uptime_ms > l.e[n - 3].uptime_ms);
 }
 
+/* Flash cost of a parameter save (settings + NVS), counted at the driver. */
+ZTEST(params, test_f_save_flash_cost)
+{
+	const struct flash_area *fa;
+	struct motor_params p;
+	const uint32_t saves = 200U;
+	uint32_t er0 = 0U, er = 0U, prog0 = 0U, prog = 0U;
+
+	zassert_ok(flash_area_open(DT_PARTITION_ID(DT_CHOSEN(zephyr_settings_partition)), &fa));
+	const uint32_t pages = (uint32_t)fa->fa_size / 2048U;
+
+	for (uint32_t k = 0; k < pages; k++) {
+		er0 += ff_page_erases(fa->fa_off + k * 2048U);
+		prog0 += ff_page_bytes_programmed(fa->fa_off + k * 2048U);
+	}
+	storage_params_get(&p);
+
+	for (uint32_t i = 0; i < saves; i++) {
+		p.i_max = 0.5f + 0.001f * (float)i;
+		zassert_ok(storage_params_save(&p));
+	}
+	for (uint32_t k = 0; k < pages; k++) {
+		er += ff_page_erases(fa->fa_off + k * 2048U);
+		prog += ff_page_bytes_programmed(fa->fa_off + k * 2048U);
+	}
+	er -= er0;
+	prog -= prog0;
+
+	TC_PRINT("METRIC params_partition_pages %u\n", pages);
+	TC_PRINT("METRIC params_saves %u\n", saves);
+	TC_PRINT("METRIC params_settings_bytes_programmed %u\n", prog);
+	TC_PRINT("METRIC params_settings_page_erases %u\n", er);
+	zassert_true(er > 0U && er < saves);
+
+	zassert_ok(storage_init());
+	struct motor_params q;
+
+	storage_params_get(&q);
+	zassert_equal(q.i_max, p.i_max);
+}
+
 static void *suite_setup(void)
 {
 	const struct flash_area *fa;

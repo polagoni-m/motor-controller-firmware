@@ -21,6 +21,7 @@ static const struct device *const flash_dev = DEVICE_DT_GET(DT_CHOSEN(zephyr_fla
 static uint8_t *mem;
 static size_t mem_size;
 static uint32_t page_erases[MAX_PAGES];
+static uint32_t page_prog_bytes[MAX_PAGES];
 static uint32_t prog_bytes;
 
 static bool off_state;
@@ -51,7 +52,6 @@ void ff_srand(uint32_t seed)
 static int write_byte(const struct device *dev, off_t off, uint8_t data)
 {
 	ARG_UNUSED(dev);
-	ARG_UNUSED(off);
 
 	if (off_state) {
 		return -EIO;
@@ -70,11 +70,13 @@ static int write_byte(const struct device *dev, off_t off, uint8_t data)
 				keep_one = (uint8_t)~data;
 			}
 			prog_bytes++;
+			page_prog_bytes[(uint32_t)off / PAGE]++;
 			return (uint8_t)(data | keep_one);
 		}
 		prog_left--;
 	}
 	prog_bytes++;
+	page_prog_bytes[(uint32_t)off / PAGE]++;
 	return data;
 }
 
@@ -141,6 +143,11 @@ bool ff_is_off(void)
 uint32_t ff_page_erases(uint32_t off)
 {
 	return page_erases[off / PAGE];
+}
+
+uint32_t ff_page_bytes_programmed(uint32_t off)
+{
+	return page_prog_bytes[off / PAGE];
 }
 
 uint32_t ff_bytes_programmed(void)

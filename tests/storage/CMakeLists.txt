@@ -20,4 +20,5 @@ target_sources(app PRIVATE
   src/test_evlog.c
   src/test_power_loss.c
   src/test_params.c
+  src/test_metrics.c
 )
