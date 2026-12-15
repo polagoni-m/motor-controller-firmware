@@ -20,6 +20,9 @@
 #ifdef CONFIG_MOTOR_STORAGE
 #include "storage.h"
 #endif
+#ifdef CONFIG_MOTOR_BLE
+#include "ble_svc.h"
+#endif
 
 int main(void)
 {
@@ -32,6 +35,13 @@ int main(void)
 	struct mc_ctrl_cfg cfg;
 
 	mc_ctrl_default_cfg(&cfg);
+#ifdef CONFIG_MOTOR_BLE
+	/* before storage_init(): its settings load also restores the bonds */
+	ret = ble_svc_enable();
+	if (ret != 0) {
+		printk("BLE init failed: %d\n", ret);
+	}
+#endif
 #ifdef CONFIG_MOTOR_STORAGE
 	{
 		struct motor_params mp;
@@ -45,6 +55,12 @@ int main(void)
 		printk("storage: params %s, event log %u records in %u x %u B sectors\n",
 		       si.params_from_flash ? "loaded" : "defaults", si.records, si.sectors,
 		       si.sector_size);
+#ifdef CONFIG_MOTOR_BLE
+		printk("params: node %u, i_max %u mA, speed bw %u x 0.01 Hz, b %u x 0.001\n",
+		       mp.node_id, (unsigned int)(mp.i_max * 1000.0f + 0.5f),
+		       (unsigned int)(mp.speed_bw_hz * 100.0f + 0.5f),
+		       (unsigned int)(mp.speed_sp_weight * 1000.0f + 0.5f));
+#endif
 	}
 #endif
 
@@ -84,6 +100,13 @@ int main(void)
 		printk("J1939 init failed: %d\n", ret);
 	}
 #endif
+#ifdef CONFIG_MOTOR_BLE
+	(void)ble_svc_start();
+#endif
+#ifdef CONFIG_SHELL
 	printk("ready: type 'motor' for commands\n");
+#else
+	printk("ready\n");
+#endif
 	return 0;
 }

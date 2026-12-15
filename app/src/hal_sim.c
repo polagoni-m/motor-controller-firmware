@@ -76,7 +76,11 @@ int hal_tick_start(uint32_t period_us, hal_tick_cb_t cb)
 
 const char *hal_name(void)
 {
+#ifdef CONFIG_BOARD_NATIVE_SIM
 	return "native_sim plant model";
+#else
+	return "plant model";
+#endif
 }
 
 void sim_get_truth(struct sim_truth *t)

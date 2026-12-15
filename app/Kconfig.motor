@@ -141,6 +141,33 @@ config MOTOR_HEARTBEAT_PERIOD_MS
 	int "CAN heartbeat period [ms]"
 	default 100
 
+config MOTOR_BLE
+	bool "Bluetooth LE Motor Service (telemetry, parameters, control)"
+	default y
+	depends on BT_PERIPHERAL && BT_SMP && MOTOR_STORAGE
+	help
+	  GATT service with telemetry notifications, the stored parameters
+	  (read, and write on an authenticated LE Secure Connections link)
+	  and a control point. See app/src/ble_svc.c and docs/ble.md.
+
+if MOTOR_BLE
+
+config MOTOR_BLE_PASSKEY
+	int "Static pairing passkey (printed on the unit label)"
+	range 0 999999
+	default 246810
+	help
+	  The controller has no display or keyboard, so pairing uses passkey
+	  entry with a fixed per-unit passkey. Demonstration value: a real
+	  product would provision a random passkey per unit at production.
+
+config MOTOR_BLE_TELEM_PERIOD_MS
+	int "Telemetry notification period at boot [ms]"
+	range 10 1000
+	default 20
+
+endif # MOTOR_BLE
+
 config MOTOR_LOOP_STATS
 	bool "Measure control-loop period jitter and execution time"
 	default y if TIMING_FUNCTIONS
@@ -148,12 +175,12 @@ config MOTOR_LOOP_STATS
 
 choice MOTOR_HAL
 	prompt "Hardware backend"
-	default MOTOR_HAL_SIM if BOARD_NATIVE_SIM
+	default MOTOR_HAL_SIM if BOARD_NATIVE_SIM || SOC_SERIES_BSIM_NRF52X
 	default MOTOR_HAL_STM32
 
 config MOTOR_HAL_SIM
-	bool "Simulated plant (native_sim)"
-	depends on BOARD_NATIVE_SIM
+	bool "Simulated plant (native_sim, nrf52_bsim)"
+	depends on BOARD_NATIVE_SIM || SOC_SERIES_BSIM_NRF52X
 
 config MOTOR_HAL_STM32
 	bool "STM32 peripherals from devicetree (PWM, ADC, QDEC, counter)"
