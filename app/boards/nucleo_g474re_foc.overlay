@@ -1,0 +1,110 @@
+/*
+ * NUCLEO-G474RE pin mapping of the FOC configuration (FILE_SUFFIX=foc,
+ * used instead of nucleo_g474re.overlay). Build only: no inverter board
+ * has been designed or connected for it.
+ *
+ *   signal   MCU pin  peripheral
+ *   UH/VH/WH PA8/PA9/PA10  TIM1_CH1/CH2/CH3, 20 kHz centre-aligned
+ *   UL/VL/WL PA7/PB0/PB1   TIM1_CH1N/CH2N/CH3N
+ *   IA       PA0      ADC1_IN1 (phase current amplifier, mid-scale = 0 A)
+ *   IB       PA1      ADC1_IN2
+ *   VDC      PC0      ADC1_IN6 (bus divider)
+ *   ENC_A/B  PB4/PB5  TIM3_CH1/CH2 (encoder mode)
+ *   shell    PA2/PA3  LPUART1 (ST-LINK virtual COM port)
+ *
+ * Dead time: st,deadtime = 85 timer-clock periods at 170 MHz (CKD = 1),
+ * 500 ns, the value the simulated inverter uses.
+ *
+ * Copyright (c) 2026 polagoni-m
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <zephyr/dt-bindings/timer/stm32-timer.h>
+
+/ {
+	aliases {
+		qdec0 = &qdec3;
+		ctrl-timer = &ctrl_counter;
+	};
+
+	zephyr,user {
+		pwms = <&pwm1 1 PWM_USEC(50) PWM_POLARITY_NORMAL>,
+		       <&pwm1 2 PWM_USEC(50) PWM_POLARITY_NORMAL>,
+		       <&pwm1 3 PWM_USEC(50) PWM_POLARITY_NORMAL>;
+		pwm-names = "u", "v", "w";
+		io-channels = <&adc1 1>, <&adc1 2>, <&adc1 6>;
+		io-channel-names = "ia", "ib", "vdc";
+	};
+};
+
+&timers1 {
+	status = "okay";
+	st,prescaler = <0>;
+	st,countermode = <STM32_TIM_COUNTERMODE_CENTER_UP_DOWN>;
+	st,deadtime = <85>;
+
+	pwm1: pwm {
+		status = "okay";
+		pinctrl-0 = <&tim1_ch1_pa8 &tim1_ch2_pa9 &tim1_ch3_pa10
+			     &tim1_ch1n_pa7 &tim1_ch2n_pb0 &tim1_ch3n_pb1>;
+		pinctrl-names = "default";
+	};
+};
+
+&pwm3 {
+	status = "disabled";
+};
+
+&timers3 {
+	status = "okay";
+	st,prescaler = <0>;
+
+	qdec3: qdec {
+		status = "okay";
+		pinctrl-0 = <&tim3_ch1_pb4 &tim3_ch2_pb5>;
+		pinctrl-names = "default";
+		st,encoder-mode = <0x3>;
+		st,input-filter-level = <FDIV4_N8>;
+		st,counts-per-revolution = <4096>;
+	};
+};
+
+&timers6 {
+	status = "okay";
+	st,prescaler = <0>;
+
+	ctrl_counter: counter {
+		status = "okay";
+	};
+};
+
+&adc1 {
+	pinctrl-0 = <&adc1_in1_pa0 &adc1_in2_pa1 &adc1_in6_pc0>;
+	pinctrl-names = "default";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@1 {
+		reg = <1>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@2 {
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+
+	channel@6 {
+		reg = <6>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};

@@ -7,6 +7,25 @@ config MOTOR_NODE_ID
 	range 0 127
 	default 1
 
+config MOTOR_FOC
+	bool "Field-oriented control of a 3-phase PMSM / BLDC"
+	help
+	  Builds the FOC configuration instead of the brushed-DC one:
+	  lib/foc (transforms, SVPWM, d/q current loops, speed loop,
+	  encoder alignment, sensorless observer) with a shell, on the PMSM
+	  plant model (native_sim) or TIM1 3-phase PWM (NUCLEO-G474RE, build
+	  only). Select it with the application configuration
+	  prj_foc.conf: west build ... -- -DFILE_SUFFIX=foc. The CAN, UDS,
+	  J1939 and storage services are not part of this configuration.
+
+config MOTOR_FOC_PERIOD_US
+	int "FOC current-loop period [us]"
+	default 50
+	depends on MOTOR_FOC
+	help
+	  20 kHz by default. Must match foc_cfg.ts; the speed loop runs every
+	  foc_cfg.speed_div periods (default 10, 2 kHz).
+
 config MOTOR_CTRL_PERIOD_US
 	int "Current-loop period [us]"
 	default 100
@@ -23,7 +42,7 @@ config MOTOR_CTRL_THREAD_PRIO
 config MOTOR_CAN
 	bool "CAN command/telemetry interface"
 	default y
-	depends on CAN
+	depends on CAN && !MOTOR_FOC
 
 config MOTOR_CAN_LOOPBACK
 	bool "Put the CAN controller in loopback mode"
@@ -126,7 +145,7 @@ endif # MOTOR_J1939
 config MOTOR_STORAGE
 	bool "Persistent parameters and fault/event log in flash"
 	default y
-	depends on SETTINGS && SETTINGS_NVS && FLASH_MAP
+	depends on SETTINGS && SETTINGS_NVS && FLASH_MAP && !MOTOR_FOC
 	depends on $(dt_nodelabel_enabled,evlog_partition)
 	help
 	  Parameters are stored with the settings subsystem (NVS backend) on

@@ -26,3 +26,25 @@ tests:
     integration_platforms:
       - nucleo_g474re
     build_only: true
+  motorctl.app.foc.native_sim:
+    extra_args: FILE_SUFFIX=foc
+    platform_allow:
+      - native_sim
+    integration_platforms:
+      - native_sim
+    harness: console
+    harness_config:
+      type: multi_line
+      ordered: true
+      regex:
+        - "motor-controller-firmware .* on native_sim .*, FOC"
+        - "FOC: current-sense offsets calibrated, state ready, VDC 1[78]\\.[0-9]+ V"
+        - "FOC: current loop 50 us, speed loop every 10, 2 pole pairs"
+        - "ready: type 'foc' for commands"
+  motorctl.app.foc.nucleo_g474re:
+    extra_args: FILE_SUFFIX=foc
+    platform_allow:
+      - nucleo_g474re
+    integration_platforms:
+      - nucleo_g474re
+    build_only: true
