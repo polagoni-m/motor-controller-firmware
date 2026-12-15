@@ -56,6 +56,17 @@ jobs:
           pip install -r tests/dbc/requirements.txt
           python -m pytest tests/dbc -v -p no:cacheprovider
 
+      # Lifecycle documentation (docs/lifecycle/): every requirement, risk
+      # control and test reference must resolve; the generated tables must be
+      # current; every linked test must also pass in this job's twister run.
+      - name: Lifecycle traceability (dangling references, generated docs)
+        working-directory: motor-controller-firmware
+        run: |
+          pip install pyyaml pytest
+          python3 tools/lifecycle/trace.py --check
+          python3 tools/lifecycle/trace.py --twister build/twister-out/twister.json
+          python -m pytest tests/lifecycle -v -p no:cacheprovider
+
       # gcov + lcov over the Ztest images that run on native_sim (unit,
       # UDS server, ISO-TP transport, storage). Line/branch/function coverage only;
       # MC/DC is not measured.
