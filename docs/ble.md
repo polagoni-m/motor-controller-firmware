@@ -99,7 +99,10 @@ product would generate a random passkey per unit at production or use
 out-of-band pairing (NFC). There is no allow-list of bonded centrals, no
 application-level authorization beyond the link security level, privacy
 (RPA) is off, and nothing here was checked against BLE qualification
-requirements.
+requirements. A speed command over the control point is treated like a
+shell command (`remote = false`): the controller's command timeout, armed
+for CAN commands, is not armed, so the setpoint stays after a disconnect.
+A product would arm it for BLE as well or coast on disconnect.
 
 ## Link settings
 

@@ -697,7 +697,9 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
   design was not checked against BLE qualification. The packet-loss runs
   use a simple SNR-based bit-error model. The passkey is fixed per build,
   privacy (resolvable private addresses) is off, and there is no
-  allow-list of bonded centrals.
+  allow-list of bonded centrals. A speed command over BLE is treated like
+  a shell command: the command timeout (armed for CAN commands) is not
+  armed, so the setpoint stays after a disconnect.
 - No Renode test: Renode 1.17.1 ships STM32F0/F1/F4/F7/G0/H7/L0/L1/L5/WBA
   platforms but no STM32G4 platform, and an approximate one was not written.
   Emulation is limited to native_sim.
