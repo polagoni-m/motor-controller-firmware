@@ -1,6 +1,6 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/mayank/ws/hil-uds/.venv/bin/python
-rootdir: /home/mayank/ws/mcf-nvs
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- <venv>/bin/python
+rootdir: <repo>
 collecting ... collected 9 items
 
 tests/dbc/test_dbc.py::test_ids_dlc_and_scaling_match_the_header PASSED  [ 11%]
