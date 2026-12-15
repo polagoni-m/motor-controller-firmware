@@ -1,0 +1,171 @@
+*** Booting Zephyr OS build v4.5.0-7787-g1b0463223f6d ***
+Running TESTSUITE foc_sil
+===================================================================
+@cfg,rs,0.035
+@cfg,ld,4.5e-05
+@cfg,lq,5.5e-05
+@cfg,lambda,0.0032
+@cfg,pp,2
+@cfg,j,1.2e-05
+@cfg,b,8e-06
+@cfg,ts,5e-05
+@cfg,speed_div,10
+@cfg,current_bw_hz,1000
+@cfg,speed_bw_hz,40
+@cfg,speed_zero_ratio,4
+@cfg,speed_b,0.6
+@cfg,i_max,40
+@cfg,i_trip,45
+@cfg,m_max,0.96
+@cfg,delay_comp,1.5
+@cfg,obs_emf_lpf_hz,1500
+@cfg,obs_pll_hz,100
+@cfg,enc_pll_hz,250
+@cfg,obs_min_rpm,1000
+@cfg,kp_d,0.282743
+@cfg,ki_d,219.911
+@cfg,kp_q,0.345575
+@cfg,ki_q,219.911
+@cfg,kp_w,0.314159
+@cfg,ki_w,19.7392
+@cfg,vbus,18
+@cfg,load_nm,0.15
+@cfg,load_rpm,5000
+START - test_01_current_step_d
+@metric,align,enc_err_deg,0.121938
+@metric,current_step_d,rise_s,0.000149995
+@metric,current_step_d,overshoot_pct,2.11411
+@metric,current_step_d,settle_s,0.000449985
+@metric,current_step_d,sse_pct,0.107177
+@metric,current_step_d,abs_sse_pct,0.107177
+ PASS - test_01_current_step_d in 0.365 seconds
+===================================================================
+START - test_02_current_step_q_locked
+@metric,current_step_q,rise_s,0.000149995
+@metric,current_step_q,overshoot_pct,1.56119
+@metric,current_step_q,settle_s,0.00030002
+@metric,current_step_q,sse_pct,0.0758112
+@metric,current_step_q,max_abs_id,0.0298724
+ PASS - test_02_current_step_q_locked in 0.370 seconds
+===================================================================
+START - test_03_speed_step
+@metric,speed_step,rise_s,0.00849998
+@metric,speed_step,overshoot_pct,0.0930664
+@metric,speed_step,settle_s,0.02305
+@metric,speed_step,sse_pct,0.00962736
+@metric,speed_step,abs_sse_pct,0.00962736
+ PASS - test_03_speed_step in 1.029 seconds
+===================================================================
+START - test_04_speed_step_large
+@metric,speed_step_large,t90_s,0.03555
+@metric,speed_step_large,overshoot_pct,0.00483398
+@metric,speed_step_large,settle_s,0.05205
+@metric,speed_step_large,iq_peak_a,40.0506
+@metric,speed_step_large,iq_over_limit_a,0.050621
+ PASS - test_04_speed_step_large in 0.619 seconds
+===================================================================
+START - test_05_load_step
+@metric,load_step,load_nm,0.15
+@metric,load_step,dip_pct,8.78435
+@metric,load_step,recovery_s,0.03155
+@metric,load_step,iq_final_a,16.0719
+ PASS - test_05_load_step in 0.979 seconds
+===================================================================
+START - test_06_observer_accuracy
+@metric,observer,rms_deg_1000,0.28313
+@metric,observer,max_deg_1000,0.815793
+@metric,observer,enc_rms_deg_1000,0.0900649
+@metric,observer,m_1000,0.0655336
+@metric,observer,rms_deg_2000,0.183437
+@metric,observer,max_deg_2000,0.626519
+@metric,observer,enc_rms_deg_2000,0.0902509
+@metric,observer,m_2000,0.129302
+@metric,observer,rms_deg_4000,0.123064
+@metric,observer,max_deg_4000,0.346549
+@metric,observer,enc_rms_deg_4000,0.0902565
+@metric,observer,m_4000,0.260441
+@metric,observer,rms_deg_8000,0.164027
+@metric,observer,max_deg_8000,0.31198
+@metric,observer,enc_rms_deg_8000,0.0897675
+@metric,observer,m_8000,0.51824
+@metric,observer,rms_deg_12000,0.171628
+@metric,observer,max_deg_12000,0.229191
+@metric,observer,enc_rms_deg_12000,0.0901638
+@metric,observer,m_12000,0.776996
+@metric,observer,rms_deg_14000,0.183363
+@metric,observer,max_deg_14000,0.256287
+@metric,observer,enc_rms_deg_14000,0.0905293
+@metric,observer,m_14000,0.911871
+@metric,observer,rms_deg_6000_loaded,0.0369808
+@metric,observer,max_deg_6000_loaded,0.107443
+@metric,observer,worst_rms_deg,0.183437
+@metric,observer,worst_max_deg,0.626519
+ PASS - test_06_observer_accuracy in 3.159 seconds
+===================================================================
+START - test_07_sensorless_startup
+@metric,sensorless_startup,handover_t_s,0.8
+@metric,sensorless_startup,handover_err_deg,0.188915
+@metric,sensorless_startup,post_max_err_deg,3.05204
+@metric,sensorless_startup,t_reach_s,1.24005
+@metric,sensorless_startup,min_rpm,-11.7886
+@metric,sensorless_startup,faults,0
+ PASS - test_07_sensorless_startup in 2.509 seconds
+===================================================================
+START - test_08_hybrid_switching
+@metric,hybrid,switch0_rpm,2016.46
+@metric,hybrid,switch0_to,3
+@metric,hybrid,switch1_rpm,1485.8
+@metric,hybrid,switch1_to,2
+@metric,hybrid,switches,2
+@metric,hybrid,max_dev_pct,1.60587
+@metric,hybrid,switch_err_deg,0.419483
+ PASS - test_08_hybrid_switching in 3.759 seconds
+===================================================================
+START - test_09_overcurrent_trip
+@metric,overcurrent,trip_delay_s,0
+@metric,overcurrent,peak_true_a,45.4572
+@metric,overcurrent,t_zero_s,0.0002
+@metric,overcurrent,faults,1
+ PASS - test_09_overcurrent_trip in 0.011 seconds
+===================================================================
+START - test_10_encoder_loss_fallback
+@metric,enc_loss_fallback,detect_s,5.00083e-05
+@metric,enc_loss_fallback,max_dev_pct,0.0513021
+@metric,enc_loss_fallback,faults,0
+@metric,enc_loss_fallback,rpm_end,5999.24
+ PASS - test_10_encoder_loss_fallback in 1.149 seconds
+===================================================================
+START - test_11_encoder_loss_low_speed_stop
+@metric,enc_loss_stop,trip_s,0.0153
+@metric,enc_loss_stop,faults,8
+@metric,enc_loss_stop,t_open_after_trip_s,0.000150025
+@metric,enc_loss_stop,min_rpm,290.588
+ PASS - test_11_encoder_loss_low_speed_stop in 1.257 seconds
+===================================================================
+START - test_12_observer_out_of_range_stop
+@metric,observer_loss,trip_s,0.03065
+@metric,observer_loss,faults,64
+ PASS - test_12_observer_out_of_range_stop in 2.207 seconds
+===================================================================
+TESTSUITE foc_sil succeeded
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [foc_sil]: pass = 12, fail = 0, skip = 0, total = 12 duration = 17.413 seconds
+ - PASS - [foc_sil.test_01_current_step_d] duration = 0.365 seconds
+ - PASS - [foc_sil.test_02_current_step_q_locked] duration = 0.370 seconds
+ - PASS - [foc_sil.test_03_speed_step] duration = 1.029 seconds
+ - PASS - [foc_sil.test_04_speed_step_large] duration = 0.619 seconds
+ - PASS - [foc_sil.test_05_load_step] duration = 0.979 seconds
+ - PASS - [foc_sil.test_06_observer_accuracy] duration = 3.159 seconds
+ - PASS - [foc_sil.test_07_sensorless_startup] duration = 2.509 seconds
+ - PASS - [foc_sil.test_08_hybrid_switching] duration = 3.759 seconds
+ - PASS - [foc_sil.test_09_overcurrent_trip] duration = 0.011 seconds
+ - PASS - [foc_sil.test_10_encoder_loss_fallback] duration = 1.149 seconds
+ - PASS - [foc_sil.test_11_encoder_loss_low_speed_stop] duration = 1.257 seconds
+ - PASS - [foc_sil.test_12_observer_out_of_range_stop] duration = 2.207 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION SUCCESSFUL

@@ -1,0 +1,146 @@
+*** Booting Zephyr OS build v4.5.0-7787-g1b0463223f6d ***
+Running TESTSUITE foc_ctrl
+===================================================================
+START - test_bus_voltage_limits
+ PASS - test_bus_voltage_limits in 0.000 seconds
+===================================================================
+START - test_command_checks
+ PASS - test_command_checks in 0.000 seconds
+===================================================================
+START - test_current_anti_windup_under_voltage_limit
+ PASS - test_current_anti_windup_under_voltage_limit in 0.000 seconds
+===================================================================
+START - test_decoupling_reduces_cross_coupling
+peak |id| during a 15 A iq step at 8000 rpm: 1.460 A decoupled, 4.360 A not
+ PASS - test_decoupling_reduces_cross_coupling in 0.000 seconds
+===================================================================
+START - test_encoder_angle_and_counter_wrap
+ PASS - test_encoder_angle_and_counter_wrap in 0.000 seconds
+===================================================================
+START - test_gain_design_pole_zero_cancellation
+ PASS - test_gain_design_pole_zero_cancellation in 0.000 seconds
+===================================================================
+START - test_offset_calibration_and_scaling
+ PASS - test_offset_calibration_and_scaling in 0.000 seconds
+===================================================================
+START - test_overcurrent_trips_on_any_phase
+ PASS - test_overcurrent_trips_on_any_phase in 0.000 seconds
+===================================================================
+TESTSUITE foc_ctrl succeeded
+Running TESTSUITE foc_math
+===================================================================
+START - test_circle_limit_d_priority
+ PASS - test_circle_limit_d_priority in 0.000 seconds
+===================================================================
+START - test_clarke3_drops_zero_sequence
+ PASS - test_clarke3_drops_zero_sequence in 0.000 seconds
+===================================================================
+START - test_clarke_balanced_set
+ PASS - test_clarke_balanced_set in 0.000 seconds
+===================================================================
+START - test_park_inverse_round_trip
+ PASS - test_park_inverse_round_trip in 0.000 seconds
+===================================================================
+START - test_park_known_vectors
+ PASS - test_park_known_vectors in 0.000 seconds
+===================================================================
+START - test_pll_tracks_ramp
+ PASS - test_pll_tracks_ramp in 0.000 seconds
+===================================================================
+START - test_svpwm_known_vector
+ PASS - test_svpwm_known_vector in 0.000 seconds
+===================================================================
+START - test_svpwm_linear_range_is_vdc_over_sqrt3
+ PASS - test_svpwm_linear_range_is_vdc_over_sqrt3 in 0.000 seconds
+===================================================================
+START - test_svpwm_overmodulation
+ PASS - test_svpwm_overmodulation in 0.000 seconds
+===================================================================
+START - test_svpwm_sector_centres_and_boundaries
+ PASS - test_svpwm_sector_centres_and_boundaries in 0.000 seconds
+===================================================================
+START - test_svpwm_zero_vector_centres_duties
+ PASS - test_svpwm_zero_vector_centres_duties in 0.000 seconds
+===================================================================
+START - test_wrap
+ PASS - test_wrap in 0.000 seconds
+===================================================================
+TESTSUITE foc_math succeeded
+Running TESTSUITE foc_observer
+===================================================================
+START - test_converges_from_wrong_angle
+angle error after 0.1 s: 0.001 deg
+ PASS - test_converges_from_wrong_angle in 0.000 seconds
+===================================================================
+START - test_invalid_below_min_speed
+ PASS - test_invalid_below_min_speed in 0.000 seconds
+===================================================================
+START - test_reverse_rotation
+ PASS - test_reverse_rotation in 0.000 seconds
+===================================================================
+START - test_salient_with_negative_id
+ PASS - test_salient_with_negative_id in 0.000 seconds
+===================================================================
+TESTSUITE foc_observer succeeded
+Running TESTSUITE pmsm_plant
+===================================================================
+START - test_back_emf_balance_at_no_load_speed
+ PASS - test_back_emf_balance_at_no_load_speed in 0.000 seconds
+===================================================================
+START - test_electrical_time_constant
+ PASS - test_electrical_time_constant in 0.000 seconds
+===================================================================
+START - test_encoder_counts_and_freeze
+ PASS - test_encoder_counts_and_freeze in 0.000 seconds
+===================================================================
+START - test_locked_rotor_dc_current_and_torque
+ PASS - test_locked_rotor_dc_current_and_torque in 0.000 seconds
+===================================================================
+START - test_open_circuit_coast_down
+ PASS - test_open_circuit_coast_down in 0.000 seconds
+===================================================================
+TESTSUITE pmsm_plant succeeded
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [foc_ctrl]: pass = 8, fail = 0, skip = 0, total = 8 duration = 0.000 seconds
+ - PASS - [foc_ctrl.test_bus_voltage_limits] duration = 0.000 seconds
+ - PASS - [foc_ctrl.test_command_checks] duration = 0.000 seconds
+ - PASS - [foc_ctrl.test_current_anti_windup_under_voltage_limit] duration = 0.000 seconds
+ - PASS - [foc_ctrl.test_decoupling_reduces_cross_coupling] duration = 0.000 seconds
+ - PASS - [foc_ctrl.test_encoder_angle_and_counter_wrap] duration = 0.000 seconds
+ - PASS - [foc_ctrl.test_gain_design_pole_zero_cancellation] duration = 0.000 seconds
+ - PASS - [foc_ctrl.test_offset_calibration_and_scaling] duration = 0.000 seconds
+ - PASS - [foc_ctrl.test_overcurrent_trips_on_any_phase] duration = 0.000 seconds
+
+SUITE PASS - 100.00% [foc_math]: pass = 12, fail = 0, skip = 0, total = 12 duration = 0.000 seconds
+ - PASS - [foc_math.test_circle_limit_d_priority] duration = 0.000 seconds
+ - PASS - [foc_math.test_clarke3_drops_zero_sequence] duration = 0.000 seconds
+ - PASS - [foc_math.test_clarke_balanced_set] duration = 0.000 seconds
+ - PASS - [foc_math.test_park_inverse_round_trip] duration = 0.000 seconds
+ - PASS - [foc_math.test_park_known_vectors] duration = 0.000 seconds
+ - PASS - [foc_math.test_pll_tracks_ramp] duration = 0.000 seconds
+ - PASS - [foc_math.test_svpwm_known_vector] duration = 0.000 seconds
+ - PASS - [foc_math.test_svpwm_linear_range_is_vdc_over_sqrt3] duration = 0.000 seconds
+ - PASS - [foc_math.test_svpwm_overmodulation] duration = 0.000 seconds
+ - PASS - [foc_math.test_svpwm_sector_centres_and_boundaries] duration = 0.000 seconds
+ - PASS - [foc_math.test_svpwm_zero_vector_centres_duties] duration = 0.000 seconds
+ - PASS - [foc_math.test_wrap] duration = 0.000 seconds
+
+SUITE PASS - 100.00% [foc_observer]: pass = 4, fail = 0, skip = 0, total = 4 duration = 0.000 seconds
+ - PASS - [foc_observer.test_converges_from_wrong_angle] duration = 0.000 seconds
+ - PASS - [foc_observer.test_invalid_below_min_speed] duration = 0.000 seconds
+ - PASS - [foc_observer.test_reverse_rotation] duration = 0.000 seconds
+ - PASS - [foc_observer.test_salient_with_negative_id] duration = 0.000 seconds
+
+SUITE PASS - 100.00% [pmsm_plant]: pass = 5, fail = 0, skip = 0, total = 5 duration = 0.000 seconds
+ - PASS - [pmsm_plant.test_back_emf_balance_at_no_load_speed] duration = 0.000 seconds
+ - PASS - [pmsm_plant.test_electrical_time_constant] duration = 0.000 seconds
+ - PASS - [pmsm_plant.test_encoder_counts_and_freeze] duration = 0.000 seconds
+ - PASS - [pmsm_plant.test_locked_rotor_dc_current_and_torque] duration = 0.000 seconds
+ - PASS - [pmsm_plant.test_open_circuit_coast_down] duration = 0.000 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+PROJECT EXECUTION SUCCESSFUL

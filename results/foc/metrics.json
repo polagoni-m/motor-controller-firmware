@@ -1,0 +1,487 @@
+{
+  "config": {
+    "rs": 0.035,
+    "ld": 4.5e-05,
+    "lq": 5.5e-05,
+    "lambda": 0.0032,
+    "pp": 2.0,
+    "j": 1.2e-05,
+    "b": 8e-06,
+    "ts": 5e-05,
+    "speed_div": 10.0,
+    "current_bw_hz": 1000.0,
+    "speed_bw_hz": 40.0,
+    "speed_zero_ratio": 4.0,
+    "speed_b": 0.6,
+    "i_max": 40.0,
+    "i_trip": 45.0,
+    "m_max": 0.96,
+    "delay_comp": 1.5,
+    "obs_emf_lpf_hz": 1500.0,
+    "obs_pll_hz": 100.0,
+    "enc_pll_hz": 250.0,
+    "obs_min_rpm": 1000.0,
+    "kp_d": 0.282743,
+    "ki_d": 219.911,
+    "kp_q": 0.345575,
+    "ki_q": 219.911,
+    "kp_w": 0.314159,
+    "ki_w": 19.7392,
+    "vbus": 18.0,
+    "load_nm": 0.15,
+    "load_rpm": 5000.0
+  },
+  "design": {
+    "kp_d_V_per_A": 0.2827433388230814,
+    "ki_d_V_per_As": 219.9114857512855,
+    "kp_q_V_per_A": 0.34557519189487723,
+    "ki_q_V_per_As": 219.9114857512855,
+    "kp_w_A_per_rad_s": 0.3141592653589793,
+    "ki_w_A_per_rad": 19.739208802178716,
+    "kt_nm_per_a": 0.009600000000000001,
+    "current_tau_d_s": 0.0012857142857142856,
+    "current_tau_q_s": 0.0015714285714285713,
+    "wc_ts": 0.3141592653589793,
+    "current_rise_first_order_s": 0.0003501408748021698,
+    "speed_loop_hz": 2000.0,
+    "current_crossover_hz": 999.9749539140062,
+    "current_pm_deg": 63.00067624432184,
+    "current_d_rise_discrete_s": 0.00015000000000000001,
+    "current_d_overshoot_discrete_pct": 2.528328720559969,
+    "current_d_settle_discrete_s": 0.00035,
+    "current_pole_abs": 0.5604991216397929,
+    "current_pole_re": 0.5,
+    "current_pole_im": 0.25329679302940117,
+    "speed_crossover_hz": 41.13032993980824,
+    "speed_pm_deg": 63.022190324712255,
+    "load_dip_p_only_rpm": 474.9430483234583,
+    "load_dip_p_only_pct": 9.498860966469167,
+    "v_linear_max_v": 10.392304845413264,
+    "v_limit_v": 9.976612651596733,
+    "no_load_rpm_at_limit": 14885.880176388386
+  },
+  "metrics": {
+    "align": {
+      "enc_err_deg": 0.121938
+    },
+    "current_step_d": {
+      "rise_s": 0.000149995,
+      "overshoot_pct": 2.11411,
+      "settle_s": 0.000449985,
+      "sse_pct": 0.107177,
+      "abs_sse_pct": 0.107177
+    },
+    "current_step_q": {
+      "rise_s": 0.000149995,
+      "overshoot_pct": 1.56119,
+      "settle_s": 0.00030002,
+      "sse_pct": 0.0758112,
+      "max_abs_id": 0.0298724
+    },
+    "speed_step": {
+      "rise_s": 0.00849998,
+      "overshoot_pct": 0.0930664,
+      "settle_s": 0.02305,
+      "sse_pct": 0.00962736,
+      "abs_sse_pct": 0.00962736
+    },
+    "speed_step_large": {
+      "t90_s": 0.03555,
+      "overshoot_pct": 0.00483398,
+      "settle_s": 0.05205,
+      "iq_peak_a": 40.0506,
+      "iq_over_limit_a": 0.050621
+    },
+    "load_step": {
+      "load_nm": 0.15,
+      "dip_pct": 8.78435,
+      "recovery_s": 0.03155,
+      "iq_final_a": 16.0719
+    },
+    "observer": {
+      "rms_deg_1000": 0.28313,
+      "max_deg_1000": 0.815793,
+      "enc_rms_deg_1000": 0.0900649,
+      "m_1000": 0.0655336,
+      "rms_deg_2000": 0.183437,
+      "max_deg_2000": 0.626519,
+      "enc_rms_deg_2000": 0.0902509,
+      "m_2000": 0.129302,
+      "rms_deg_4000": 0.123064,
+      "max_deg_4000": 0.346549,
+      "enc_rms_deg_4000": 0.0902565,
+      "m_4000": 0.260441,
+      "rms_deg_8000": 0.164027,
+      "max_deg_8000": 0.31198,
+      "enc_rms_deg_8000": 0.0897675,
+      "m_8000": 0.51824,
+      "rms_deg_12000": 0.171628,
+      "max_deg_12000": 0.229191,
+      "enc_rms_deg_12000": 0.0901638,
+      "m_12000": 0.776996,
+      "rms_deg_14000": 0.183363,
+      "max_deg_14000": 0.256287,
+      "enc_rms_deg_14000": 0.0905293,
+      "m_14000": 0.911871,
+      "rms_deg_6000_loaded": 0.0369808,
+      "max_deg_6000_loaded": 0.107443,
+      "worst_rms_deg": 0.183437,
+      "worst_max_deg": 0.626519
+    },
+    "sensorless_startup": {
+      "handover_t_s": 0.8,
+      "handover_err_deg": 0.188915,
+      "post_max_err_deg": 3.05204,
+      "t_reach_s": 1.24005,
+      "min_rpm": -11.7886,
+      "faults": 0.0
+    },
+    "hybrid": {
+      "switch0_rpm": 2016.46,
+      "switch0_to": 3.0,
+      "switch1_rpm": 1485.8,
+      "switch1_to": 2.0,
+      "switches": 2.0,
+      "max_dev_pct": 1.60587,
+      "switch_err_deg": 0.419483
+    },
+    "overcurrent": {
+      "trip_delay_s": 0.0,
+      "peak_true_a": 45.4572,
+      "t_zero_s": 0.0002,
+      "faults": 1.0
+    },
+    "enc_loss_fallback": {
+      "detect_s": 5.00083e-05,
+      "max_dev_pct": 0.0513021,
+      "faults": 0.0,
+      "rpm_end": 5999.24
+    },
+    "enc_loss_stop": {
+      "trip_s": 0.0153,
+      "faults": 8.0,
+      "t_open_after_trip_s": 0.000150025,
+      "min_rpm": 290.588
+    },
+    "observer_loss": {
+      "trip_s": 0.03065,
+      "faults": 64.0
+    }
+  },
+  "requirements": [
+    {
+      "id": "FOC-01a",
+      "key": "current_step_d.rise_s",
+      "op": "le",
+      "limit": 0.0005,
+      "value": 0.000149995,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-01b",
+      "key": "current_step_d.overshoot_pct",
+      "op": "le",
+      "limit": 10.0,
+      "value": 2.11411,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-01c",
+      "key": "current_step_d.settle_s",
+      "op": "le",
+      "limit": 0.002,
+      "value": 0.000449985,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-01d",
+      "key": "current_step_d.abs_sse_pct",
+      "op": "le",
+      "limit": 1.0,
+      "value": 0.107177,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-02a",
+      "key": "current_step_q.rise_s",
+      "op": "le",
+      "limit": 0.0005,
+      "value": 0.000149995,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-02b",
+      "key": "current_step_q.overshoot_pct",
+      "op": "le",
+      "limit": 10.0,
+      "value": 1.56119,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-02c",
+      "key": "current_step_q.settle_s",
+      "op": "le",
+      "limit": 0.002,
+      "value": 0.00030002,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-02d",
+      "key": "current_step_q.max_abs_id",
+      "op": "le",
+      "limit": 1.0,
+      "value": 0.0298724,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-03a",
+      "key": "speed_step.rise_s",
+      "op": "le",
+      "limit": 0.015,
+      "value": 0.00849998,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-03b",
+      "key": "speed_step.overshoot_pct",
+      "op": "le",
+      "limit": 10.0,
+      "value": 0.0930664,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-03c",
+      "key": "speed_step.settle_s",
+      "op": "le",
+      "limit": 0.06,
+      "value": 0.02305,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-03d",
+      "key": "speed_step.abs_sse_pct",
+      "op": "le",
+      "limit": 0.5,
+      "value": 0.00962736,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-04a",
+      "key": "speed_step_large.t90_s",
+      "op": "le",
+      "limit": 0.08,
+      "value": 0.03555,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-04b",
+      "key": "speed_step_large.overshoot_pct",
+      "op": "le",
+      "limit": 5.0,
+      "value": 0.00483398,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-04c",
+      "key": "speed_step_large.iq_over_limit_a",
+      "op": "le",
+      "limit": 1.0,
+      "value": 0.050621,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-05a",
+      "key": "load_step.dip_pct",
+      "op": "le",
+      "limit": 12.0,
+      "value": 8.78435,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-05b",
+      "key": "load_step.recovery_s",
+      "op": "le",
+      "limit": 0.05,
+      "value": 0.03155,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-06a",
+      "key": "observer.worst_rms_deg",
+      "op": "le",
+      "limit": 2.0,
+      "value": 0.183437,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-06b",
+      "key": "observer.worst_max_deg",
+      "op": "le",
+      "limit": 5.0,
+      "value": 0.626519,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-07a",
+      "key": "sensorless_startup.handover_err_deg",
+      "op": "le",
+      "limit": 10.0,
+      "value": 0.188915,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-07b",
+      "key": "sensorless_startup.t_reach_s",
+      "op": "le",
+      "limit": 2.0,
+      "value": 1.24005,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-07c",
+      "key": "sensorless_startup.post_max_err_deg",
+      "op": "le",
+      "limit": 10.0,
+      "value": 3.05204,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-07d",
+      "key": "sensorless_startup.min_rpm",
+      "op": "ge",
+      "limit": -50.0,
+      "value": -11.7886,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-08a",
+      "key": "hybrid.max_dev_pct",
+      "op": "le",
+      "limit": 2.0,
+      "value": 1.60587,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-08b",
+      "key": "hybrid.switch_err_deg",
+      "op": "le",
+      "limit": 5.0,
+      "value": 0.419483,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-09a",
+      "key": "overcurrent.trip_delay_s",
+      "op": "le",
+      "limit": 0.0001,
+      "value": 0.0,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-09b",
+      "key": "overcurrent.peak_true_a",
+      "op": "le",
+      "limit": 50.0,
+      "value": 45.4572,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-09c",
+      "key": "overcurrent.t_zero_s",
+      "op": "le",
+      "limit": 0.001,
+      "value": 0.0002,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-10a",
+      "key": "enc_loss_fallback.detect_s",
+      "op": "le",
+      "limit": 0.01,
+      "value": 5.00083e-05,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-10b",
+      "key": "enc_loss_fallback.max_dev_pct",
+      "op": "le",
+      "limit": 5.0,
+      "value": 0.0513021,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-11a",
+      "key": "enc_loss_stop.trip_s",
+      "op": "le",
+      "limit": 0.3,
+      "value": 0.0153,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-11b",
+      "key": "enc_loss_stop.min_rpm",
+      "op": "ge",
+      "limit": -100.0,
+      "value": 290.588,
+      "result": "PASS"
+    },
+    {
+      "id": "FOC-12a",
+      "key": "observer_loss.trip_s",
+      "op": "le",
+      "limit": 0.5,
+      "value": 0.03065,
+      "result": "PASS"
+    }
+  ],
+  "tests": [
+    [
+      "test_01_current_step_d",
+      "PASS"
+    ],
+    [
+      "test_02_current_step_q_locked",
+      "PASS"
+    ],
+    [
+      "test_03_speed_step",
+      "PASS"
+    ],
+    [
+      "test_04_speed_step_large",
+      "PASS"
+    ],
+    [
+      "test_05_load_step",
+      "PASS"
+    ],
+    [
+      "test_06_observer_accuracy",
+      "PASS"
+    ],
+    [
+      "test_07_sensorless_startup",
+      "PASS"
+    ],
+    [
+      "test_08_hybrid_switching",
+      "PASS"
+    ],
+    [
+      "test_09_overcurrent_trip",
+      "PASS"
+    ],
+    [
+      "test_10_encoder_loss_fallback",
+      "PASS"
+    ],
+    [
+      "test_11_encoder_loss_low_speed_stop",
+      "PASS"
+    ],
+    [
+      "test_12_observer_out_of_range_stop",
+      "PASS"
+    ]
+  ]
+}

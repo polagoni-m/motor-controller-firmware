@@ -76,6 +76,18 @@ jobs:
         working-directory: motor-controller-firmware
         run: python3 tools/compare_metrics.py "$RUNNER_TEMP/committed_metrics.json" results/metrics.json
 
+      # FOC on the simulated PMSM plant: unit and SIL Ztest suites (also run
+      # by twister above), regenerated results/foc/ compared with the
+      # committed numbers, then the offline pytest checks.
+      - name: FOC suites, results and offline analysis
+        working-directory: motor-controller-firmware
+        run: |
+          cp results/foc/metrics.json "$RUNNER_TEMP/committed_foc_metrics.json"
+          tools/run_foc_sil.sh --no-plots
+          python3 tools/compare_metrics.py "$RUNNER_TEMP/committed_foc_metrics.json" results/foc/metrics.json
+          pip install pytest
+          python3 -m pytest tests/foc_py -v -p no:cacheprovider
+
       - name: Upload results and firmware
         if: always()
         uses: actions/upload-artifact@v4

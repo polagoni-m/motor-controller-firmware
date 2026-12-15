@@ -1,0 +1,19 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0 -- /usr/bin/python3
+rootdir: <repo>
+plugins: typeguard-4.1.5, colcon-core-0.21.3, cov-4.1.0
+collecting ... collected 11 items
+
+tests/foc_py/test_foc_analysis.py::test_step_metrics_first_order PASSED  [  9%]
+tests/foc_py/test_foc_analysis.py::test_step_metrics_second_order_overshoot PASSED [ 18%]
+tests/foc_py/test_foc_analysis.py::test_all_requirements_pass PASSED     [ 27%]
+tests/foc_py/test_foc_analysis.py::test_all_sil_scenarios_passed PASSED  [ 36%]
+tests/foc_py/test_foc_analysis.py::test_gains_match_design PASSED        [ 45%]
+tests/foc_py/test_foc_analysis.py::test_metrics_recomputed_from_csv[current_step_d-id_true-id_ref-0.0-10.0] PASSED [ 54%]
+tests/foc_py/test_foc_analysis.py::test_metrics_recomputed_from_csv[current_step_q-iq_true-iq_ref-0.0-10.0] PASSED [ 63%]
+tests/foc_py/test_foc_analysis.py::test_metrics_recomputed_from_csv[speed_step-rpm_true-rpm_ref-3000.0-3500.0] PASSED [ 72%]
+tests/foc_py/test_foc_analysis.py::test_discrete_model_predicts_current_step PASSED [ 81%]
+tests/foc_py/test_foc_analysis.py::test_load_dip_below_proportional_bound PASSED [ 90%]
+tests/foc_py/test_foc_analysis.py::test_observer_error_profile PASSED    [100%]
+
+============================== 11 passed in 0.16s ==============================
