@@ -6,6 +6,7 @@
 #   motorctl_add_plant()   # native_sim / host-side simulation only
 #   motorctl_add_uds()     # UDS server core (lib/uds)
 #   motorctl_add_evlog()   # flash event log library
+#   motorctl_add_j1939()   # SAE J1939 identifier, DM1, transport sender
 
 get_filename_component(MOTORCTL_ROOT ${CMAKE_CURRENT_LIST_DIR}/.. ABSOLUTE)
 
@@ -31,6 +32,15 @@ endfunction()
 function(motorctl_add_uds)
   target_include_directories(app PRIVATE ${MOTORCTL_ROOT}/lib/uds/include)
   target_sources(app PRIVATE ${MOTORCTL_ROOT}/lib/uds/src/uds_server.c)
+endfunction()
+
+# SAE J1939 building blocks (portable, used by app/src/j1939_if.c).
+function(motorctl_add_j1939)
+  target_include_directories(app PRIVATE ${MOTORCTL_ROOT}/lib/j1939/include)
+  target_sources(app PRIVATE
+    ${MOTORCTL_ROOT}/lib/j1939/src/j1939.c
+    ${MOTORCTL_ROOT}/lib/j1939/src/j1939_diag.c
+  )
 endfunction()
 
 # Log-structured flash event log (portable, used by app/src/storage.c).
