@@ -41,22 +41,22 @@
  },
  "linkloss_hold_to4000": {
   "checks_failed": 0,
-  "checks_passed": 4,
+  "checks_passed": 6,
   "failed_checks": [],
   "phy_packet_errors": {
    "rx_dev0": {
     "errors": 200,
-    "per": 0.3247,
-    "received_ok": 416
+    "per": 0.3241,
+    "received_ok": 417
    },
    "rx_dev1": {
     "errors": 0,
     "per": 0.0,
-    "received_ok": 416
+    "received_ok": 417
    }
   },
   "results": {
-   "checks": 4,
+   "checks": 6,
    "dropped_at_source": 138,
    "failed": 0,
    "last_notification_before_ms": 5990.485,
@@ -73,22 +73,22 @@
  },
  "linkloss_to1000": {
   "checks_failed": 0,
-  "checks_passed": 6,
+  "checks_passed": 8,
   "failed_checks": [],
   "phy_packet_errors": {
    "rx_dev0": {
     "errors": 67,
-    "per": 0.1595,
-    "received_ok": 353
+    "per": 0.1591,
+    "received_ok": 354
    },
    "rx_dev1": {
     "errors": 33,
-    "per": 0.0853,
-    "received_ok": 354
+    "per": 0.0851,
+    "received_ok": 355
    }
   },
   "results": {
-   "checks": 6,
+   "checks": 8,
    "detect_after_loss_ms": 995.213,
    "disconnect_ms": 6995.213,
    "failed": 0,
@@ -105,22 +105,22 @@
  },
  "linkloss_to4000": {
   "checks_failed": 0,
-  "checks_passed": 6,
+  "checks_passed": 8,
   "failed_checks": [],
   "phy_packet_errors": {
    "rx_dev0": {
     "errors": 267,
-    "per": 0.43,
-    "received_ok": 354
+    "per": 0.4293,
+    "received_ok": 355
    },
    "rx_dev1": {
     "errors": 33,
-    "per": 0.0851,
-    "received_ok": 355
+    "per": 0.0848,
+    "received_ok": 356
    }
   },
   "results": {
-   "checks": 6,
+   "checks": 8,
    "detect_after_loss_ms": 3995.213,
    "disconnect_ms": 9995.213,
    "failed": 0,

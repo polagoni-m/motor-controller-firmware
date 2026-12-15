@@ -50,7 +50,7 @@ struct ble_telem {
 	uint8_t faults;      /**< latched fault bits (as CAN TELEM) */
 	uint8_t mode;
 	uint8_t state;
-	uint16_t dropped;    /**< samples not sent (stack out of buffers), saturating */
+	uint16_t dropped;    /**< samples not sent (stack out of buffers), wraps like seq */
 };
 
 void ble_telem_encode(const struct ble_telem *t, uint8_t out[BLE_TELEM_SIZE]);

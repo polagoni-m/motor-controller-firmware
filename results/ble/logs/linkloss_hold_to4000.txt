@@ -1,10 +1,12 @@
 # linkloss_hold_to4000: tester RESULT/CHECK lines, then firmware events
 d_01: @00:00:03.350317  CHECK test=linkloss PASS subscribe err=0
+d_01: @00:00:03.380316  CHECK test=linkloss PASS speed_command_60rpm att_err=0x00
 d_01: @00:00:10.005494  CHECK test=linkloss PASS link_held reason=0x00
 d_01: @00:00:10.005494  CHECK test=linkloss PASS notifications_resumed 
 d_01: @00:00:10.005494  CHECK test=linkloss PASS gaps_accounted_for missing=138 dropped=138
+d_01: @00:00:10.005494  CHECK test=linkloss PASS speed_command_kept mode=1
 d_01: @00:00:10.005494  RESULT test=linkloss supervision_timeout_ms=4000 loss_at_ms=6000 restore_at_ms=9000 last_notification_before_ms=5990.485 notifications_after_restore_ms=5.484 notification_gap_ms=3014.999 received=195 produced=333 missing=138 dropped_at_source=138
-d_01: @00:00:10.005494  RESULT test=linkloss checks=4 failed=0
+d_01: @00:00:10.005494  RESULT test=linkloss checks=6 failed=0
 # firmware
 d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
 d_00: @00:00:00.000086  [00:00:00.000,061] <wrn> bt_id: No static addresses stored in controller
@@ -19,3 +21,4 @@ d_00: @00:00:02.016487  [00:00:02.016,479] <inf> ble_svc: pairing: passkey reque
 d_00: @00:00:03.308222  [00:00:03.308,197] <inf> ble_svc: pairing complete, bonded 1
 d_00: @00:00:03.308222  [00:00:03.308,197] <inf> ble_svc: security level 4 (LE Secure Connections)
 d_00: @00:00:03.335118  [00:00:03.335,113] <inf> ble_svc: telemetry notifications on
+d_00: @00:00:03.365127  [00:00:03.365,112] <inf> ble_svc: control op 0x01 arg 600

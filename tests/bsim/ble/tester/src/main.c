@@ -689,6 +689,10 @@ static int unsubscribe(struct bt_gatt_subscribe_params *sp)
 
 /* ---- telemetry statistics ---- */
 
+/* telemetry "mode" values (enum mc_mode, lib/motorctl canproto.h) */
+#define TLM_MODE_DISABLED 0U
+#define TLM_MODE_SPEED 1U
+
 #define MAX_LAT 16384
 static uint32_t lat[MAX_LAT];
 
@@ -1354,6 +1358,9 @@ static void linkloss_survive(void)
 	CHECK("notifications_resumed", nerr == 0 && t_resume > restore_us, "");
 	CHECK("gaps_accounted_for", tlm.missing == dropped, "missing=%u dropped=%u",
 	      tlm.missing, dropped);
+	/* the link was never lost, so the BLE speed command stays in effect */
+	CHECK("speed_command_kept", tlm.last_t.mode == TLM_MODE_SPEED, "mode=%u",
+	      tlm.last_t.mode);
 	RESULT("supervision_timeout_ms=%u loss_at_ms=%u restore_at_ms=%u "
 	       "last_notification_before_ms=" MS_FMT " notifications_after_restore_ms=" MS_FMT
 	       " notification_gap_ms=" MS_FMT " received=%u produced=%u missing=%u "
@@ -1376,6 +1383,9 @@ static void test_linkloss(void)
 	const int serr0 = subscribe(&sub_telem, C_TELEM, telem_notify);
 
 	CHECK("subscribe", serr0 == 0, "err=%d", serr0);
+	const int cerr0 = ctl_speed(600);
+
+	CHECK("speed_command_60rpm", cerr0 == 0, "att_err=0x%02x", cerr0);
 
 	if (arg.survive) {
 		linkloss_survive();
@@ -1414,6 +1424,10 @@ static void test_linkloss(void)
 
 	CHECK("notifications_resumed", nerr == 0, "");
 	const uint64_t t_resume = tlm.t_last;
+
+	/* the firmware coasted when the supervision timeout dropped the link */
+	CHECK("coast_after_link_loss", nerr == 0 && tlm.last_t.mode == TLM_MODE_DISABLED,
+	      "mode=%u", tlm.last_t.mode);
 
 	RESULT("restore_at_ms=%u reconnect_after_restore_ms=" MS_FMT " reencrypt_ms=" MS_FMT
 	       " notifications_after_restore_ms=" MS_FMT " notification_gap_ms=" MS_FMT,

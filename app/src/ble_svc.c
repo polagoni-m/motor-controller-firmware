@@ -58,6 +58,8 @@ static atomic_t telem_notify;
 static atomic_t stream_notify;
 static atomic_t telem_inflight;
 static atomic_t telem_period_ms = ATOMIC_INIT(CONFIG_MOTOR_BLE_TELEM_PERIOD_MS);
+/* A speed command from the control point is in effect: coast if the link drops. */
+static atomic_t ble_drive;
 static K_SEM_DEFINE(stream_slots, STREAM_INFLIGHT, STREAM_INFLIGHT);
 static K_SEM_DEFINE(stream_go, 0, 1);
 
@@ -201,9 +203,15 @@ static ssize_t write_ctl(struct bt_conn *conn, const struct bt_gatt_attr *attr, 
 	switch (cmd.op) {
 	case BLE_CTL_SET_SPEED:
 		r = motor_command(MC_MODE_SPEED, (float)cmd.arg / 10.0f, false);
+		if (r == MC_CMD_OK) {
+			atomic_set(&ble_drive, 1);
+		}
 		break;
 	case BLE_CTL_STOP:
 		r = motor_command(MC_MODE_DISABLED, 0.0f, false);
+		if (r == MC_CMD_OK) {
+			atomic_set(&ble_drive, 0);
+		}
 		break;
 	case BLE_CTL_CLEAR_FAULTS:
 		(void)motor_clear_faults();
@@ -303,13 +311,26 @@ static int16_t read_temp_cdeg(void)
 }
 #endif
 
+/* Release one in-flight slot; never below zero (the count is reset on
+ * disconnect while a notification may still be completing).
+ */
+static void telem_inflight_put(void)
+{
+	atomic_val_t v;
+
+	do {
+		v = atomic_get(&telem_inflight);
+		if (v <= 0) {
+			return;
+		}
+	} while (!atomic_cas(&telem_inflight, v, v - 1));
+}
+
 static void telem_sent(struct bt_conn *conn, void *user_data)
 {
 	ARG_UNUSED(conn);
 	ARG_UNUSED(user_data);
-	if (atomic_get(&telem_inflight) > 0) {
-		atomic_dec(&telem_inflight);
-	}
+	telem_inflight_put();
 }
 
 #define TELEM_STACK 2048
@@ -373,7 +394,7 @@ static void telem_fn(void *a, void *b, void *c)
 		}
 		if (atomic_get(&telem_inflight) >= TELEM_MAX_INFLIGHT) {
 			stats.telem_dropped++;
-			dropped = (dropped < UINT16_MAX) ? dropped + 1U : dropped;
+			dropped++;
 		} else {
 			struct bt_gatt_notify_params np = {
 				.attr = telem_attr,
@@ -386,9 +407,9 @@ static void telem_fn(void *a, void *b, void *c)
 			if (bt_gatt_notify_cb(conn, &np) == 0) {
 				stats.telem_sent++;
 			} else {
-				atomic_dec(&telem_inflight);
+				telem_inflight_put();
 				stats.telem_dropped++;
-				dropped = (dropped < UINT16_MAX) ? dropped + 1U : dropped;
+				dropped++;
 			}
 		}
 		bt_conn_unref(conn);
@@ -510,6 +531,14 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 	}
 	k_mutex_unlock(&conn_lock);
 	stats.disconnections++;
+	/* No command timeout runs for BLE (control-point writes are not
+	 * periodic), so a speed command must not outlive the link: coast
+	 * when the central disconnects or the supervision timeout expires.
+	 */
+	if (atomic_cas(&ble_drive, 1, 0)) {
+		(void)motor_command(MC_MODE_DISABLED, 0.0f, false);
+		LOG_WRN("link lost with a BLE speed command active: motor coasts");
+	}
 	atomic_set(&telem_inflight, 0);
 	/* queued stream PDUs are dropped without their callback */
 	k_sem_reset(&stream_slots);

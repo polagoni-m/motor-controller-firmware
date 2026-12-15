@@ -1,13 +1,15 @@
 # linkloss_to1000: tester RESULT/CHECK lines, then firmware events
 d_01: @00:00:03.350317  CHECK test=linkloss PASS subscribe err=0
+d_01: @00:00:03.380316  CHECK test=linkloss PASS speed_command_60rpm att_err=0x00
 d_01: @00:00:06.995213  CHECK test=linkloss PASS link_lost 
 d_01: @00:00:06.995213  CHECK test=linkloss PASS supervision_timeout_reason reason=0x08
 d_01: @00:00:06.995213  RESULT test=linkloss supervision_timeout_ms=1000 loss_at_ms=6000 last_notification_ms=5990.485 disconnect_ms=6995.213 detect_after_loss_ms=995.213
 d_01: @00:00:09.179230  CHECK test=linkloss PASS reconnected err=0
 d_01: @00:00:09.230814  CHECK test=linkloss PASS reencrypted_with_bond err=0 requests=0
 d_01: @00:00:09.230814  CHECK test=linkloss PASS notifications_resumed 
+d_01: @00:00:09.230814  CHECK test=linkloss PASS coast_after_link_loss mode=0
 d_01: @00:00:09.230814  RESULT test=linkloss restore_at_ms=9000 reconnect_after_restore_ms=49.214 reencrypt_ms=51.584 notifications_after_restore_ms=186.166 notification_gap_ms=3195.681
-d_01: @00:00:09.230814  RESULT test=linkloss checks=6 failed=0
+d_01: @00:00:09.230814  RESULT test=linkloss checks=8 failed=0
 # firmware
 d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
 d_00: @00:00:00.000086  [00:00:00.000,061] <wrn> bt_id: No static addresses stored in controller
@@ -22,8 +24,10 @@ d_00: @00:00:02.016487  [00:00:02.016,479] <inf> ble_svc: pairing: passkey reque
 d_00: @00:00:03.308222  [00:00:03.308,197] <inf> ble_svc: pairing complete, bonded 1
 d_00: @00:00:03.308222  [00:00:03.308,197] <inf> ble_svc: security level 4 (LE Secure Connections)
 d_00: @00:00:03.335118  [00:00:03.335,113] <inf> ble_svc: telemetry notifications on
+d_00: @00:00:03.365127  [00:00:03.365,112] <inf> ble_svc: control op 0x01 arg 600
 d_00: @00:00:06.995187  [00:00:06.995,178] <inf> ble_svc: telemetry notifications off
-d_00: @00:00:06.995187  [00:00:06.995,178] <inf> ble_svc: disconnected: reason 0x08; telem sent 146 dropped 37, stream 0, param writes 0 rejected 0, control 0 rejected 0
+d_00: @00:00:06.995187  [00:00:06.995,178] <wrn> ble_svc: link lost with a BLE speed command active: motor coasts
+d_00: @00:00:06.995187  [00:00:06.995,178] <inf> ble_svc: disconnected: reason 0x08; telem sent 146 dropped 37, stream 0, param writes 0 rejected 0, control 1 rejected 0
 d_00: @00:00:06.995187  [00:00:06.995,178] <inf> ble_svc: advertising
 d_00: @00:00:09.049217  [00:00:09.049,194] <inf> ble_svc: telemetry notifications on
 d_00: @00:00:09.049217  [00:00:09.049,194] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms

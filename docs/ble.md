@@ -99,10 +99,14 @@ product would generate a random passkey per unit at production or use
 out-of-band pairing (NFC). There is no allow-list of bonded centrals, no
 application-level authorization beyond the link security level, privacy
 (RPA) is off, and nothing here was checked against BLE qualification
-requirements. A speed command over the control point is treated like a
-shell command (`remote = false`): the controller's command timeout, armed
-for CAN commands, is not armed, so the setpoint stays after a disconnect.
-A product would arm it for BLE as well or coast on disconnect.
+requirements. A speed command over the control point is not periodic, so
+the controller's command timeout (armed for CAN commands, which repeat
+every 100 ms) is not used for it (`remote = false`). Instead the firmware
+coasts the motor when the link drops while a BLE speed command is in
+effect: on a disconnect by the central, or when the supervision timeout
+expires (1-4 s in the tests, set by the central). The `linkloss_*`
+simulations check this. A lost link is therefore only detected after the
+supervision timeout, not after 200 ms as on CAN.
 
 ## Link settings
 
@@ -129,7 +133,7 @@ any failed check):
 | `telemetry_*` | ideal | rate, sequence continuity, latency at 7.5/15/30/50 ms intervals and 20/10 ms periods; 120 rpm speed command over the control point |
 | `throughput_*` | ideal | stream throughput for PHY x data length x MTU x interval |
 | `write_disc` | ideal | disconnect 0-40 ms after sending a write request; stored value is old or new, an acknowledged write is stored |
-| `linkloss_*` | multiatt, 60 dB -> 150 dB -> 60 dB | 3 s outage with 1 s supervision timeout and 6 s outage with 4 s timeout: timeout (reason 0x08), re-advertising, reconnect, re-encryption with the bond, notifications resume; 3 s outage with 4 s timeout: link held, notifications resume, every missing sample counted as dropped by the firmware |
+| `linkloss_*` | multiatt, 60 dB -> 150 dB -> 60 dB | 3 s outage with 1 s supervision timeout and 6 s outage with 4 s timeout: timeout (reason 0x08), re-advertising, reconnect, re-encryption with the bond, notifications resume, the motor was coasted on the disconnect (a 60 rpm BLE speed command was active); 3 s outage with 4 s timeout: link held, speed command kept, notifications resume, every missing sample counted as dropped by the firmware |
 | `loss_att*` | multiatt + BLE_simple modem, 60-99.5 dB | telemetry under bit errors; packet error rate from the phy dumps; every sequence gap must be covered by the firmware's `dropped` count |
 
 The connection setup retries when a new link drops within its first
