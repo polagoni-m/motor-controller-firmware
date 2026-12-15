@@ -216,8 +216,12 @@ static void abort_session(struct j1939_tp_tx *tx, uint8_t reason, enum j1939_tp_
 	finish(tx, r);
 }
 
-/* Reference time for the next BAM packet: when the last send returned. */
-static uint32_t bam_sent_at(const struct j1939_tp_tx *tx, uint32_t now_ms)
+/* Reference time for the next BAM packet and for the T3 / T4 timeouts: the
+ * clock read after the last send returned (rounded up by the caller's clock,
+ * so a gap or timeout counted from it is never short by the sub-millisecond
+ * part that a truncated now_ms drops), or now_ms without a clock.
+ */
+static uint32_t sent_at(const struct j1939_tp_tx *tx, uint32_t now_ms)
 {
 	if (tx->clock == NULL) {
 		return now_ms;
@@ -277,10 +281,10 @@ int j1939_tp_tx_start(struct j1939_tp_tx *tx, uint32_t pgn, uint8_t sa, uint8_t 
 	}
 	if (da == J1939_ADDR_GLOBAL) {
 		tx->state = J1939_TP_BAM_SENDING;
-		tx->deadline = bam_sent_at(tx, now_ms) + tx->bam_gap_ms;
+		tx->deadline = sent_at(tx, now_ms) + tx->bam_gap_ms;
 	} else {
 		tx->state = J1939_TP_WAIT_CTS;
-		tx->deadline = now_ms + J1939_TP_T3_MS;
+		tx->deadline = sent_at(tx, now_ms) + J1939_TP_T3_MS;
 	}
 	return 0;
 }
@@ -302,7 +306,7 @@ void j1939_tp_tx_on_cm(struct j1939_tp_tx *tx, uint8_t from, const uint8_t data[
 			return;
 		}
 		if (n == 0U) { /* hold the connection open */
-			tx->deadline = now_ms + J1939_TP_T4_MS;
+			tx->deadline = sent_at(tx, now_ms) + J1939_TP_T4_MS;
 			return;
 		}
 		if (next < 1U || next > tx->npk) {
@@ -342,7 +346,7 @@ enum j1939_tp_result j1939_tp_tx_poll(struct j1939_tp_tx *tx, uint32_t now_ms)
 			if (tx->next_seq > tx->npk) {
 				finish(tx, J1939_TP_DONE);
 			} else {
-				tx->deadline = bam_sent_at(tx, now_ms) + tx->bam_gap_ms;
+				tx->deadline = sent_at(tx, now_ms) + tx->bam_gap_ms;
 			}
 		}
 		break;
@@ -352,7 +356,7 @@ enum j1939_tp_result j1939_tp_tx_poll(struct j1939_tp_tx *tx, uint32_t now_ms)
 			tx->next_seq++;
 		}
 		tx->state = J1939_TP_WAIT_CTS;
-		tx->deadline = now_ms + J1939_TP_T3_MS;
+		tx->deadline = sent_at(tx, now_ms) + J1939_TP_T3_MS;
 		break;
 	case J1939_TP_WAIT_CTS:
 		if (due(now_ms, tx->deadline)) {

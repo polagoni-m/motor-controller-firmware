@@ -183,6 +183,93 @@ ZTEST(j1939_tp, test_bam_gap_from_end_of_slow_send)
 	check_payload(33U);
 }
 
+/* Sub-millisecond time base: the bus time is in microseconds, the sender
+ * sees the truncated millisecond (as k_uptime_get_32()) and a clock that is
+ * either truncated or rounded up. Each send takes 0.37 ms.
+ */
+static uint64_t us_now;
+static uint64_t us_sent[MAXF];
+
+static int us_send(void *ctx, uint32_t can_id, const uint8_t data[8])
+{
+	const int ret = fake_send(ctx, can_id, data);
+
+	us_sent[nf - 1U] = us_now;
+	us_now += 370U;
+	return ret;
+}
+
+static uint32_t us_clock_floor(void)
+{
+	return (uint32_t)(us_now / 1000U);
+}
+
+static uint32_t us_clock_ceil(void)
+{
+	return (uint32_t)((us_now + 999U) / 1000U);
+}
+
+/* BAM of 5 packets with polls every 0.1 ms; returns the smallest gap in us. */
+static uint64_t bam_min_gap_us(uint32_t (*clk)(void))
+{
+	uint64_t min_gap = UINT64_MAX;
+
+	nf = 0U;
+	j1939_tp_tx_init(&tx, us_send, NULL, 50U);
+	j1939_tp_tx_set_clock(&tx, clk);
+	us_now = 1000600U; /* 1000.6 ms */
+	zassert_equal(j1939_tp_tx_start(&tx, PGN, SA, J1939_ADDR_GLOBAL, msg, 33U,
+					(uint32_t)(us_now / 1000U)), 0);
+	while (j1939_tp_tx_busy(&tx)) {
+		us_now += 100U;
+		(void)j1939_tp_tx_poll(&tx, (uint32_t)(us_now / 1000U));
+	}
+	zassert_equal(nf, 6U);
+	for (size_t i = 1; i < nf; i++) {
+		const uint64_t gap = us_sent[i] - us_sent[i - 1U];
+
+		min_gap = (gap < min_gap) ? gap : min_gap;
+	}
+	return min_gap;
+}
+
+ZTEST(j1939_tp, test_bam_gap_at_sub_ms_resolution)
+{
+	/* a truncating clock makes the gap short by the dropped fraction */
+	zassert_true(bam_min_gap_us(us_clock_floor) < 50000U);
+	/* rounded up (as the app's clock), every gap is at least 50 ms */
+	const uint64_t g = bam_min_gap_us(us_clock_ceil);
+
+	zassert_true(g >= 50000U, "min gap %u us", (unsigned)g);
+	zassert_true(g < 51000U, "min gap %u us", (unsigned)g);
+}
+
+/* RTS with nobody answering: time from the RTS to the Abort, in us. */
+static uint64_t t3_us(uint32_t (*clk)(void))
+{
+	nf = 0U;
+	j1939_tp_tx_init(&tx, us_send, NULL, 50U);
+	j1939_tp_tx_set_clock(&tx, clk);
+	us_now = 1000600U;
+	zassert_equal(j1939_tp_tx_start(&tx, PGN, SA, DA, msg, 20U, (uint32_t)(us_now / 1000U)),
+		      0);
+	while (j1939_tp_tx_busy(&tx)) {
+		us_now += 100U;
+		(void)j1939_tp_tx_poll(&tx, (uint32_t)(us_now / 1000U));
+	}
+	zassert_equal(nf, 2U);
+	zassert_equal(frames[1].d[0], J1939_TP_ABORT);
+	return us_sent[1] - us_sent[0];
+}
+
+ZTEST(j1939_tp, test_t3_at_sub_ms_resolution)
+{
+	zassert_true(t3_us(us_clock_floor) < 1250000U);
+	const uint64_t t = t3_us(us_clock_ceil);
+
+	zassert_true(t >= 1250000U && t < 1251000U, "T3 %u us", (unsigned)t);
+}
+
 ZTEST(j1939_tp, test_bam_gap_clamped)
 {
 	j1939_tp_tx_init(&tx, fake_send, NULL, 10U);

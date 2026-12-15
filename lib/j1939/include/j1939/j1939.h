@@ -202,7 +202,7 @@ struct j1939_tp_tx {
 	uint8_t window_end; /**< last packet of the current CTS window */
 	uint8_t highest_sent;
 	uint32_t deadline; /**< ms: next BAM packet or CTS / EOMA timeout */
-	uint32_t (*clock)(void); /**< optional: ms after a send returned */
+	uint32_t (*clock)(void); /**< optional: ms after a send returned, rounded up */
 	struct j1939_tp_stats stats;
 	uint8_t buf[J1939_TP_TX_BUF];
 };
@@ -211,10 +211,16 @@ void j1939_tp_tx_init(struct j1939_tp_tx *tx, j1939_send_fn send, void *ctx,
 		      uint16_t bam_gap_ms);
 
 /**
- * Time BAM packets from the moment the previous send returned instead of
- * from the poll time. With a send function that returns once the frame
- * has left the controller, this keeps the packets at least bam_gap_ms
- * apart on the bus even when a send was delayed (shared transmit slot).
+ * Time BAM packets (and the T3 / T4 timeouts) from the moment the previous
+ * send returned instead of from the poll time. With a send function that
+ * returns once the frame has left the controller, this keeps the packets
+ * at least bam_gap_ms apart on the bus even when a send was delayed
+ * (shared transmit slot).
+ *
+ * @p clock must return milliseconds rounded UP, on the same time base as
+ * the (truncated) now_ms given to poll(). A truncating clock loses up to
+ * 1 ms: the next packet would be due at floor(t) + gap, which can be
+ * gap - 0.99 ms after the send at t.
  */
 static inline void j1939_tp_tx_set_clock(struct j1939_tp_tx *tx, uint32_t (*clock)(void))
 {
