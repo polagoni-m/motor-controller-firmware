@@ -1,0 +1,10 @@
+common:
+  tags:
+    - motorctl
+    - bluetooth
+  platform_allow:
+    - native_sim
+  integration_platforms:
+    - native_sim
+tests:
+  motorctl.ble_codec: {}
