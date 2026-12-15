@@ -475,7 +475,9 @@ tables: [docs/j1939.md](docs/j1939.md).
   DM11 clears the latched faults and DM3 the previously active DTCs,
   unsupported destination-specific requests get a NACK. DM1 goes out every
   second and on a change, by BAM when more than one DTC is active; the motor
-  status every 100 ms. `motor j1939` shows counters.
+  status every 100 ms. `motor j1939` shows counters and a timing record on
+  the firmware clock (status period, BAM gaps, last T3), which the HIL
+  sequence judges directly.
 
 | Fault | SPN | FMI | Lamp |
 |---|---|---|---|
@@ -491,7 +493,14 @@ The firmware only sends multi-packet messages; it refuses an incoming RTS
 from when the previous one left the controller: the HIL sequence found
 that timing them from the poll time let a packet delayed in the shared
 transmit slot leave less than the 50 ms gap before the next one (fixed in
-`caa17b1`; `test_bam_gap_from_end_of_slow_send` covers it).
+`caa17b1`; `test_bam_gap_from_end_of_slow_send` covers it). An independent
+check with an instrumented build then found 15 of 150 gaps still between
+49.49 and 50 ms: the reference time was the truncated millisecond uptime.
+Since `258b1a6` / `4586ef0` the sender counts the gap and T3/T4 from the
+uptime rounded up (`test_bam_gap_at_sub_ms_resolution`,
+`test_t3_at_sub_ms_resolution`); the same build then measured 50.50 ms as
+the smallest of 150 gaps. A node that lost its address now also answers a
+request for Address Claimed with Cannot Claim.
 The full receive side, loss and abort injection and the simulated
 vehicle ECUs are in the Python station (hil-test-framework, branch `j1939`),
 which runs this firmware on native_sim on a vcan bus and judges its J1939
@@ -499,9 +508,9 @@ behaviour against written requirements.
 
 | j1939 branch, native_sim ([`results/j1939/`](results/j1939/twister_summary.md)) | Value |
 |---|---|
-| J1939 Ztest cases (`motorctl.j1939`: codec, transport sender, DTC map) | 23 / 23 passed |
-| All twister test cases (unit, UDS, ISO-TP, storage, SIL, app, J1939) | 184 / 184 passed |
-| NUCLEO build footprint (build only) | 140,780 B flash, 49,936 B RAM (uds-can-nvs: 135,380 B / 46,096 B) |
+| J1939 Ztest cases (`motorctl.j1939`: codec, transport sender, DTC map) | 25 / 25 passed |
+| All twister test cases (unit, UDS, ISO-TP, storage, SIL, app, J1939) | 186 / 186 passed |
+| NUCLEO build footprint (build only) | 141,384 B flash, 49,936 B RAM (uds-can-nvs: 135,380 B / 46,096 B) |
 | DBC check ([dbc_pytest_output.txt](results/j1939/dbc_pytest_output.txt)) | 9 passed |
 
 ## NUCLEO-G474RE pin mapping
