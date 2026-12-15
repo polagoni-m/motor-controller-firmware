@@ -20,6 +20,8 @@
 
 #define DECIM_2KHZ 10U
 #define DECIM_1KHZ 20U
+#define LOAD_RPM 5000.0f
+#define LOAD_TAU_NM 0.15f
 
 static void *suite_setup(void)
 {
@@ -51,6 +53,8 @@ static void *suite_setup(void)
 	       "@cfg,kp_w,%.6g\n@cfg,ki_w,%.6g\n",
 	       (double)g.kp_d, (double)g.ki_d, (double)g.kp_q, (double)g.ki_q,
 	       (double)g.kp_w, (double)g.ki_w);
+	printk("@cfg,vbus,%.6g\n@cfg,load_nm,%.6g\n@cfg,load_rpm,%.6g\n",
+	       (double)foc_sim_vbat(), (double)LOAD_TAU_NM, (double)LOAD_RPM);
 	return NULL;
 }
 
@@ -218,8 +222,8 @@ ZTEST(foc_sil, test_04_speed_step_large)
 
 ZTEST(foc_sil, test_05_load_step)
 {
-	const float w0 = 5000.0f;
-	const float tau = 0.15f;
+	const float w0 = LOAD_RPM;
+	const float tau = LOAD_TAU_NM;
 	float min_rpm = 1e9f, t_rec = 0.0f, iq_end = 0.0f;
 	uint32_t n_end = 0U;
 
@@ -585,9 +589,11 @@ ZTEST(foc_sil, test_11_encoder_loss_low_speed_stop)
 	foc_sil_metric("enc_loss_stop", "trip_s", trip);
 	foc_sil_metric("enc_loss_stop", "faults", s.faults);
 	foc_sil_metric("enc_loss_stop", "t_open_after_trip_s", s.t_open - s.t_fault);
+	foc_sil_metric("enc_loss_stop", "min_rpm", s.min_rpm);
 	zassert_equal(s.faults & FOC_FAULT_ENC, FOC_FAULT_ENC, "faults 0x%x", s.faults);
 	zassert_equal(fs.state, FOC_ST_FAULT);
 	zassert_true(s.t_fault > 0.0f && trip <= REQ_EL_STOP_S, "trip %g", (double)trip);
+	zassert_true(s.min_rpm >= REQ_EL_STOP_MIN_RPM, "min rpm %g", (double)s.min_rpm);
 	zassert_true(s.t_open > 0.0f);
 	zassert_equal(foc_motor_clear_faults(), 0U);
 }

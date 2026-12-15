@@ -75,6 +75,8 @@ void foc_default_cfg(struct foc_cfg *cfg)
 	cfg->enc_fallback = true;
 	cfg->enc_frozen_s = 0.002f;
 	cfg->enc_frozen_counts = 16.0f;
+	cfg->enc_stuck_s = 0.010f;
+	cfg->enc_stuck_i = 20.0f;
 	cfg->enc_mismatch_rad = 0.6f;
 	cfg->enc_mismatch_s = 0.005f;
 	cfg->stall_time_s = 0.1f;
@@ -131,6 +133,7 @@ static void reset_loops(struct foc_ctrl *c)
 	c->v_dq.d = 0.0f;
 	c->v_dq.q = 0.0f;
 	c->stall_n = 0U;
+	c->stuck_n = 0U;
 }
 
 static void set_state(struct foc_ctrl *c, enum foc_state st)
@@ -647,6 +650,7 @@ void foc_ctrl_speed_step(struct foc_ctrl *c)
 
 	if (c->state != FOC_ST_RUN || c->mode != FOC_MODE_SPEED) {
 		c->stall_n = 0U;
+		c->stuck_n = 0U;
 		return;
 	}
 	const float w_e = (c->used == FOC_USED_OBSERVER) ? c->obs.omega : c->enc_pll.integ;
@@ -679,6 +683,26 @@ void foc_ctrl_speed_step(struct foc_ctrl *c)
 		c->stall_n++;
 	} else {
 		c->stall_n = 0U;
+	}
+	/* below the observer range a frozen encoder makes the speed loop push
+	 * torque current into a stationary angle and the rotor swings about
+	 * it. 20 A (0.19 N m) accelerates the unloaded rotor at 16000 rad/s^2,
+	 * about 5 counts in 1 ms and 520 in 10 ms, so no count for 10 ms at
+	 * that current means a lost encoder or a jammed rotor: stop either
+	 * way, without waiting for the stall time.
+	 */
+	if (c->used == FOC_USED_ENCODER && fabsf(c->iq_ref) >= cf->enc_stuck_i) {
+		if (c->stuck_n == 0U || c->enc_pos != c->stuck_pos) {
+			c->stuck_pos = c->enc_pos;
+			c->stuck_n = 0U;
+		}
+		c->stuck_n++;
+		if ((float)(c->stuck_n - 1U) * tw >= cf->enc_stuck_s) {
+			trip(c, FOC_FAULT_ENC);
+			return;
+		}
+	} else {
+		c->stuck_n = 0U;
 	}
 	if ((float)c->stall_n * tw >= cf->stall_time_s) {
 		const bool frozen = (float)c->enc_still * cf->ts >= cf->stall_time_s;

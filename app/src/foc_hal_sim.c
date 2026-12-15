@@ -112,6 +112,16 @@ void foc_sim_set_vbat(double v)
 	}
 }
 
+double foc_sim_vbat(void)
+{
+	double v = 0.0;
+
+	K_SPINLOCK(&lock) {
+		v = plant.p.vbat;
+	}
+	return v;
+}
+
 void foc_sim_set_encoder_frozen(bool frozen)
 {
 	K_SPINLOCK(&lock) {

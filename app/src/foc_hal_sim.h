@@ -27,6 +27,8 @@ void foc_sim_get_truth(struct foc_sim_truth *t);
 void foc_sim_set_load(double tau_nm);
 void foc_sim_set_locked(bool locked);
 void foc_sim_set_vbat(double v);
+/** Source (battery) voltage of the plant [V]. */
+double foc_sim_vbat(void);
 void foc_sim_set_encoder_frozen(bool frozen);
 
 /** Re-initialise the plant (NULL = defaults); call with the outputs off. */

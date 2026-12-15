@@ -134,6 +134,8 @@ struct foc_cfg {
 	bool enc_fallback;      /**< on encoder loss continue on the observer if valid */
 	float enc_frozen_s;     /**< encoder count unchanged while the observer sees speed */
 	float enc_frozen_counts; /**< counts the observer says the encoder missed: lost */
+	float enc_stuck_s;      /**< no count for this long while |iq_ref| >= enc_stuck_i: lost */
+	float enc_stuck_i;      /**< [A] torque current that must move the rotor within enc_stuck_s */
 	float enc_mismatch_rad; /**< |theta_enc - theta_obs| limit */
 	float enc_mismatch_s;
 	float stall_time_s;     /**< |iq_ref| at the limit with speed below stall_rpm */
@@ -212,6 +214,8 @@ struct foc_ctrl {
 	float theta_enc;
 	uint32_t enc_still;       /**< fast steps without a count change */
 	float enc_missed;         /**< counts expected from the observer speed since the last change */
+	uint32_t stuck_n;         /**< speed steps at high |iq_ref| without an encoder count */
+	int32_t stuck_pos;        /**< encoder position when that window started */
 	uint32_t mismatch_n;
 
 	/* references and outputs */

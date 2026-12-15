@@ -65,6 +65,11 @@
 #define REQ_EL_DETECT_S 0.010f      /* REQ FOC-10a enc_loss_fallback.detect_s le encoder loss at 6000 rpm detected */
 #define REQ_EL_DEV_PCT 5.0f         /* REQ FOC-10b enc_loss_fallback.max_dev_pct le speed deviation after the loss */
 #define REQ_EL_STOP_S 0.300f        /* REQ FOC-11a enc_loss_stop.trip_s le encoder loss at 500 rpm: stop with a fault */
+/* Added after the first SIL runs: with only the stall timer (0.1 s) the
+ * rotor swung between -1200 and +1200 rpm about the frozen angle before
+ * the trip (results/foc/plots/faults.png of that run, not kept).
+ */
+#define REQ_EL_STOP_MIN_RPM -100.0f /* REQ FOC-11b enc_loss_stop.min_rpm ge lowest speed before the stop (no swing about the frozen angle) */
 
 /* Observer out of range in sensorless mode */
 #define REQ_OL_STOP_S 0.500f        /* REQ FOC-12a observer_loss.trip_s le sensorless speed command below the observer range: stop */
