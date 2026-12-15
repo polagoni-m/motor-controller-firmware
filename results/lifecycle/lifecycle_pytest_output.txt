@@ -1,6 +1,6 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/mayank/ws/hil-uds/.venv/bin/python
-rootdir: /home/mayank/ws/mcf-62304
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- .venv/bin/python
+rootdir: /work/motor-controller-firmware
 collecting ... collected 17 items
 
 tests/lifecycle/test_trace.py::test_repository_trace_has_no_dangling_references PASSED [  5%]
