@@ -1,0 +1,12 @@
+common:
+  tags:
+    - motorctl
+    - foc
+    - sil
+  platform_allow:
+    - native_sim
+  integration_platforms:
+    - native_sim
+  timeout: 600
+tests:
+  motorctl.foc.sil: {}

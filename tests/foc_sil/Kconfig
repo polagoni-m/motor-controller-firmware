@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+rsource "../../app/Kconfig.motor"
+
+config FOC_SIL_CSV
+	bool "Print scenario logs as CSV lines on stdout (tools/run_foc_sil.sh)"
+	default n
+
+source "Kconfig.zephyr"
