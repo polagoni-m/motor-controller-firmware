@@ -9,6 +9,7 @@
  *   motor fault clear
  *   motor can                 (CAN statistics)
  *   motor uds                 (UDS server state and statistics)
+ *   motor j1939               (J1939 address, DM1 and transport statistics)
  *   motor log [n]             (last n stored events, default 20)
  *   motor log clear
  *   motor storage             (event log and parameter store status)
@@ -29,6 +30,9 @@
 #endif
 #ifdef CONFIG_MOTOR_CAN
 #include "can_if.h"
+#endif
+#ifdef CONFIG_MOTOR_J1939
+#include "j1939_if.h"
 #endif
 #ifdef CONFIG_MOTOR_STORAGE
 #include "storage.h"
@@ -186,6 +190,29 @@ static int cmd_uds(const struct shell *sh, size_t argc, char **argv)
 	shell_print(sh, "req %u, pos %u, neg %u, pending %u, s3 timeouts %u, isotp err rx %u tx %u",
 		    st.n_req, st.n_pos, st.n_neg, st.n_rcrrp, st.n_s3_timeouts, st.isotp_rx_err,
 		    st.isotp_tx_err);
+	return 0;
+}
+#endif
+
+#ifdef CONFIG_MOTOR_J1939
+static int cmd_j1939(const struct shell *sh, size_t argc, char **argv)
+{
+	ARG_UNUSED(argc);
+	ARG_UNUSED(argv);
+	struct j1939_if_stats st;
+
+	j1939_if_get_stats(&st);
+	shell_print(sh, "j1939 sa=0x%02x claimed=%u lost=%u active_dtcs=%u dm1_sent=%u dm1_changes=%u status_sent=%u",
+		    st.sa, st.claimed, st.lost_address, st.active_dtcs, st.dm1_sent, st.dm1_changes,
+		    st.status_sent);
+	shell_print(sh, "j1939 rx=%u tx_ok=%u tx_err=%u requests=%u acks=%u nacks=%u tp_busy=%u rts_refused=%u",
+		    st.rx, st.tx_ok, st.tx_err, st.requests, st.acks, st.nacks, st.tp_busy,
+		    st.rts_refused);
+	shell_print(sh, "j1939 bam sessions=%u completed=%u packets=%u", st.bam.sessions,
+		    st.bam.completed, st.bam.packets);
+	shell_print(sh, "j1939 cmdt sessions=%u completed=%u packets=%u retransmits=%u aborted_rx=%u timeouts=%u",
+		    st.cmdt.sessions, st.cmdt.completed, st.cmdt.packets, st.cmdt.retransmits,
+		    st.cmdt.aborted_rx, st.cmdt.timeouts);
 	return 0;
 }
 #endif
@@ -361,6 +388,9 @@ SHELL_STATIC_SUBCMD_SET_CREATE(sub_motor,
 #endif
 #ifdef CONFIG_MOTOR_UDS
 	SHELL_CMD(uds, NULL, "UDS server state", cmd_uds),
+#endif
+#ifdef CONFIG_MOTOR_J1939
+	SHELL_CMD(j1939, NULL, "J1939 statistics", cmd_j1939),
 #endif
 #ifdef CONFIG_MOTOR_STORAGE
 	SHELL_CMD_ARG(log, &sub_log, "[n] show the last n stored events", cmd_log, 1, 1),

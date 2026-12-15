@@ -14,6 +14,9 @@
 #ifdef CONFIG_MOTOR_UDS
 #include "uds_if.h"
 #endif
+#ifdef CONFIG_MOTOR_J1939
+#include "j1939_if.h"
+#endif
 #ifdef CONFIG_MOTOR_STORAGE
 #include "storage.h"
 #endif
@@ -73,6 +76,12 @@ int main(void)
 	ret = uds_if_init();
 	if (ret != 0) {
 		printk("UDS init failed: %d\n", ret);
+	}
+#endif
+#ifdef CONFIG_MOTOR_J1939
+	ret = j1939_if_init();
+	if (ret != 0) {
+		printk("J1939 init failed: %d\n", ret);
 	}
 #endif
 	printk("ready: type 'motor' for commands\n");

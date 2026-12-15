@@ -85,6 +85,44 @@ config MOTOR_UDS_ERASE_DELAY_MS
 
 endif # MOTOR_UDS
 
+config MOTOR_J1939
+	bool "SAE J1939 node: DM1/DM2, requests, transport protocol"
+	default y
+	depends on MOTOR_CAN
+	help
+	  29-bit J1939 messages on the same CAN controller: address claim,
+	  DM1 with the fault manager's active faults as DTCs, responses to
+	  requests (DM1, DM2, software / component identification, motor
+	  status), DM3 / DM11 clear, and BAM / RTS-CTS for messages over 8
+	  bytes. See lib/j1939 and app/src/j1939_if.c.
+
+if MOTOR_J1939
+
+config MOTOR_J1939_SA
+	int "J1939 source address"
+	range 0 253
+	default 128
+
+config MOTOR_J1939_IDENTITY
+	hex "Identity number in the NAME (21 bits)"
+	range 0 0x1fffff
+	default 0x1a4b
+
+config MOTOR_J1939_DM1_PERIOD_MS
+	int "DM1 broadcast period [ms]"
+	default 1000
+
+config MOTOR_J1939_STATUS_PERIOD_MS
+	int "Motor status PGN 65296 period [ms]"
+	default 100
+
+config MOTOR_J1939_BAM_GAP_MS
+	int "Time between BAM data packets [ms]"
+	range 50 200
+	default 50
+
+endif # MOTOR_J1939
+
 config MOTOR_STORAGE
 	bool "Persistent parameters and fault/event log in flash"
 	default y

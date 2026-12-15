@@ -24,6 +24,9 @@ void uds_app_fc_opts(uint8_t *bs, uint8_t *stmin);
 /** Perform an ECU reset requested with 0x11 (after its response was sent). */
 void uds_app_reset(enum uds_reset_type type);
 
+/** ECU serial number (DID 0xF18C; also the J1939 component identification). */
+const char *uds_app_serial(void);
+
 /** True while motion commands must be refused (programming session). */
 bool uds_app_motion_inhibited(void);
 

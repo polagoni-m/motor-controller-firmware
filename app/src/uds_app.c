@@ -67,6 +67,11 @@ static const char *serial_number(void)
 	return (opt.serial != NULL && opt.serial[0] != '\0') ? opt.serial : CONFIG_MOTOR_UDS_SERIAL;
 }
 
+const char *uds_app_serial(void)
+{
+	return serial_number();
+}
+
 void uds_app_fc_opts(uint8_t *bs, uint8_t *stmin)
 {
 	*bs = (opt.bs <= 255U) ? (uint8_t)opt.bs : (uint8_t)CONFIG_MOTOR_UDS_ISOTP_BS;
