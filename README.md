@@ -490,7 +490,8 @@ The firmware only sends multi-packet messages; it refuses an incoming RTS
 8 bytes. BAM packets are sent synchronously and the next one is timed
 from when the previous one left the controller: the HIL sequence found
 that timing them from the poll time let a packet delayed in the shared
-transmit slot leave 47.5-48 ms before the next one (fixed in `caa17b1`).
+transmit slot leave less than the 50 ms gap before the next one (fixed in
+`caa17b1`; `test_bam_gap_from_end_of_slow_send` covers it).
 The full receive side, loss and abort injection and the simulated
 vehicle ECUs are in the Python station (hil-test-framework, branch `j1939`),
 which runs this firmware on native_sim on a vcan bus and judges its J1939
