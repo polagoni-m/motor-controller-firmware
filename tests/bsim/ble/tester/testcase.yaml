@@ -1,0 +1,11 @@
+common:
+  tags:
+    - motorctl
+    - bluetooth
+  platform_allow:
+    - nrf52_bsim/native
+  integration_platforms:
+    - nrf52_bsim/native
+  build_only: true
+tests:
+  motorctl.ble.tester: {}
