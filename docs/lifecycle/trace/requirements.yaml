@@ -1,0 +1,963 @@
+# Software requirements of motor-controller-firmware, derived from the
+# behaviour that exists in the code at the lifecycle-docs baseline.
+#
+# Documentation exercise on a hobby/portfolio firmware, structured after
+# IEC 62304 (clause 5.2). Not a medical device; see docs/lifecycle/README.md.
+#
+# Fields
+#   id        SRS-<area>-NNN, never reused
+#   title     short name
+#   text      the requirement ("shall")
+#   source    where the behaviour lives (code or design note)
+#   safety    true if the requirement implements or supports a risk control
+#   arch      software items / units (architecture.yaml) that implement it
+#   tests     twister test-case identifiers (scenario.suite.case, "test_"
+#             prefix dropped, as twister reports them), twister scenario
+#             names for console / build-only scenarios, or pytest node ids
+#   evidence  result files under results/ that hold the measured outcome
+#   coverage  full | partial | none (none when tests is empty)
+#   note      why coverage is partial or none
+#
+# tools/lifecycle/trace.py checks every reference and generates the tables
+# in 03_requirements.md and 07_traceability.md from this file.
+
+requirements:
+
+  # ---------------------------------------------------------------- system
+  - id: SRS-SYS-001
+    title: Start-up sequence
+    text: >-
+      At start-up the firmware shall print its version banner, the storage
+      status, the result of the current-sense offset calibration with the
+      measured supply voltage, the CAN identifiers, the UDS identifiers and a
+      ready line, in that order.
+    source: app/src/main.c, app/sample.yaml
+    safety: false
+    arch: [SU-APP-MAIN, SU-APP-STORAGE, SU-CTRL]
+    tests: [motorctl.app.native_sim]
+    coverage: full
+
+  - id: SRS-SYS-002
+    title: Target build
+    text: >-
+      The firmware shall build for the NUCLEO-G474RE board from the same
+      sources as the native_sim build, with only the board backend replaced.
+    source: app/src/hal_stm32.c, app/boards/nucleo_g474re.overlay
+    safety: false
+    arch: [SU-HAL-STM32]
+    tests: [motorctl.app.nucleo_g474re]
+    coverage: partial
+    note: >-
+      Build only. The image has never been flashed or run on the board, so
+      PWM, ADC, encoder and FDCAN behaviour on hardware are unverified.
+
+  # --------------------------------------------------------------- control
+  - id: SRS-CTL-001
+    title: Loop rates
+    text: >-
+      The current loop shall run once per 10 kHz control tick and the speed
+      loop once every 10th tick, in cooperative threads that do not preempt
+      each other, and a control period shall not start before the previous
+      one has finished.
+    source: app/src/motor.c, docs/design.md section 5
+    safety: true
+    arch: [SU-APP-MOTOR, SU-CTRL]
+    tests: [motorctl.sil.sil.no_control_overruns]
+    coverage: partial
+    note: >-
+      Checked on native_sim only, where simulated time stops while code
+      runs. Execution time and jitter on the MCU are not measured.
+
+  - id: SRS-CTL-002
+    title: Current-loop design
+    text: >-
+      The current-loop PI shall place its zero on the R/L pole of the
+      nominal motor model for a 400 Hz bandwidth, with back-EMF feed-forward,
+      and the speed-loop PI shall be designed for a 10 Hz crossover with its
+      zero a factor 4 below it.
+    source: lib/motorctl/src/ctrl.c (mc_ctrl_design), docs/design.md section 4
+    safety: false
+    arch: [SU-CTRL, SU-PI]
+    tests:
+      - motorctl.unit.ctrl.design_gains
+      - motorctl.unit.pi.closed_loop_first_order_plant
+      - motorctl.sil.sil.current_step_locked_rotor
+    evidence: [results/metrics.md, results/sil/current_step.csv]
+    coverage: full
+
+  - id: SRS-CTL-003
+    title: Speed loop with setpoint weighting and anti-windup
+    text: >-
+      The speed loop shall use a two-degree-of-freedom PI (setpoint weight
+      b = 0.5 on the proportional path) with back-calculation anti-windup,
+      and shall reach the commanded speed without steady-state error.
+    source: lib/motorctl/src/pi.c, lib/motorctl/src/ctrl.c
+    safety: false
+    arch: [SU-PI, SU-CTRL]
+    tests:
+      - motorctl.unit.pi.proportional_step
+      - motorctl.unit.pi.integral_accumulates
+      - motorctl.unit.pi.setpoint_weighting
+      - motorctl.unit.pi.antiwindup_recovery
+      - motorctl.unit.pi.backcalc_integrator_bounded
+      - motorctl.unit.pi.reset
+      - motorctl.unit.pi.steady_state_with_weighting_and_saturation_limits
+      - motorctl.sil.sil.speed_step_large
+      - motorctl.sil.sil.speed_step_baselines
+      - motorctl.sil.sil.speed_step_small
+      - motorctl.sil.sil.load_step_rejection
+    evidence: [results/metrics.md, results/sil/speed_step.csv, results/sil/load_step.csv]
+    coverage: full
+
+  - id: SRS-CTL-004
+    title: Current and voltage limits
+    text: >-
+      The speed loop shall limit the current reference to plus or minus
+      1.5 A and the current loop shall limit its output voltage to plus or
+      minus 0.95 times the measured supply voltage.
+    source: lib/motorctl/src/ctrl.c (configure_loops, mc_ctrl_fast_step)
+    safety: true
+    arch: [SU-CTRL, SU-PI]
+    tests:
+      - motorctl.unit.pi.output_saturation
+      - motorctl.sil.sil.speed_step_large
+    evidence: [results/sil/speed_step.csv]
+    coverage: full
+
+  - id: SRS-CTL-005
+    title: Bridge mapping
+    text: >-
+      The bridge mapping shall implement the DRV8871 input truth table for
+      drive (slow decay by default), brake and coast, clamp the duty to
+      plus or minus 1, and map a duty that is not a number to coast.
+    source: lib/motorctl/src/drv8871.c
+    safety: true
+    arch: [SU-DRV8871]
+    tests:
+      - motorctl.unit.drv8871.static_truth_table
+      - motorctl.unit.drv8871.slow_decay_pwm
+      - motorctl.unit.drv8871.fast_decay_pwm
+      - motorctl.unit.drv8871.clamp_and_nan
+      - motorctl.unit.drv8871.average_voltage_linear_in_slow_decay
+      - motorctl.unit.ctrl.voltage_mode_maps_to_bridge
+    coverage: full
+
+  - id: SRS-CTL-006
+    title: Command validation
+    text: >-
+      A motion command shall be refused if its mode is unknown, its setpoint
+      is not a number or outside the mode's range (200 rpm, 1.5 A, duty
+      0.95), the controller has not finished its start-up calibration, or a
+      fault is latched. A disable command shall always be accepted.
+    source: lib/motorctl/src/ctrl.c (mc_ctrl_command)
+    safety: true
+    arch: [SU-CTRL]
+    tests:
+      - motorctl.unit.ctrl.command_validation
+      - motorctl.unit.ctrl.undervoltage_enters_safe_state
+    coverage: partial
+    note: >-
+      The refusal while the start-up calibration is still running
+      (MC_CMD_ERR_STATE) has no test of its own.
+
+  - id: SRS-CTL-007
+    title: Armature current observer
+    text: >-
+      The firmware shall estimate the armature current from the electrical
+      model, correct the estimate with the bus-current measurement only when
+      the duty magnitude is at least 0.08 and the bus current above 30 mA,
+      run on the model alone during regeneration, and force the estimate to
+      zero in coast.
+    source: lib/motorctl/src/iobserver.c, docs/design.md section 3
+    safety: true
+    arch: [SU-IOBSERVER]
+    tests:
+      - motorctl.unit.iobserver.matched_model_converges
+      - motorctl.unit.iobserver.resistance_mismatch_corrected_by_measurement
+      - motorctl.unit.iobserver.regeneration_uses_model
+      - motorctl.unit.iobserver.coast_forces_zero
+      - motorctl.unit.iobserver.low_duty_ignores_measurement
+    coverage: full
+
+  - id: SRS-CTL-008
+    title: Speed estimate
+    text: >-
+      The firmware shall estimate the motor speed from the quadrature
+      counter over a 10-sample window, handle counter wrap-around in both
+      directions, and convert to output-shaft rpm with the gear ratio.
+    source: lib/motorctl/src/encoder.c
+    safety: true
+    arch: [SU-ENCODER]
+    tests:
+      - motorctl.unit.encoder.delta_wraps
+      - motorctl.unit.encoder.constant_speed
+      - motorctl.unit.encoder.reverse_and_resolution
+      - motorctl.unit.encoder.partial_window
+      - motorctl.unit.encoder.position_and_units
+    coverage: full
+
+  - id: SRS-CTL-009
+    title: Measurement scaling
+    text: >-
+      The firmware shall convert ADC counts to the current-sense voltage
+      with the stored offset removed (1 V/A) and to the supply voltage
+      through the 100k/22k divider.
+    source: lib/motorctl/src/isense.c
+    safety: true
+    arch: [SU-ISENSE]
+    tests:
+      - motorctl.unit.isense.adc_to_volts
+      - motorctl.unit.isense.offset_calibration
+      - motorctl.unit.isense.vm_divider
+    coverage: full
+
+  # ------------------------------------------------------------ protection
+  - id: SRS-PRT-001
+    title: Over-current trip
+    text: >-
+      The fault manager shall latch OVERCURRENT when the absolute estimated
+      armature current exceeds 1.8 A for 5 consecutive control samples.
+    source: lib/motorctl/src/fault.c, docs/design.md section 6
+    safety: true
+    arch: [SU-FAULT, SU-CTRL]
+    tests:
+      - motorctl.unit.fault.healthy
+      - motorctl.unit.fault.overcurrent_needs_consecutive_samples
+      - motorctl.sil.sil.overcurrent_trips_to_safe_state
+    evidence: [results/sil/overcurrent.csv, results/metrics.md]
+    coverage: full
+
+  - id: SRS-PRT-002
+    title: Stall detection
+    text: >-
+      The fault manager shall latch STALL when, while the bridge is driven,
+      the absolute current exceeds 1.0 A and the output speed stays below
+      3 rpm for 500 ms.
+    source: lib/motorctl/src/fault.c
+    safety: true
+    arch: [SU-FAULT]
+    tests:
+      - motorctl.unit.fault.stall
+      - motorctl.sil.sil.stall_detection
+    evidence: [results/sil/stall.csv, results/metrics.md]
+    coverage: full
+
+  - id: SRS-PRT-003
+    title: Under-voltage trip
+    text: >-
+      The fault manager shall latch UNDERVOLTAGE when the filtered supply
+      voltage stays below 9.0 V for 5 ms; shorter dips shall be ignored.
+    source: lib/motorctl/src/fault.c
+    safety: true
+    arch: [SU-FAULT, SU-ISENSE]
+    tests:
+      - motorctl.unit.fault.supply_window_with_persistence_and_hysteresis
+      - motorctl.unit.ctrl.undervoltage_enters_safe_state
+      - motorctl.sil.sil.undervoltage_trips
+    evidence: [results/sil/undervoltage.csv, results/metrics.md]
+    coverage: full
+
+  - id: SRS-PRT-004
+    title: Over-voltage trip
+    text: >-
+      The fault manager shall latch OVERVOLTAGE when the filtered supply
+      voltage stays above 15.0 V for 5 ms.
+    source: lib/motorctl/src/fault.c
+    safety: true
+    arch: [SU-FAULT, SU-ISENSE]
+    tests:
+      - motorctl.unit.fault.supply_window_with_persistence_and_hysteresis
+    coverage: partial
+    note: >-
+      Unit level only; no closed-loop (SIL) over-voltage scenario.
+
+  - id: SRS-PRT-005
+    title: Remote command watchdog
+    text: >-
+      While a remote (CAN) command source is in control and the mode is not
+      disabled, the fault manager shall latch CMD_TIMEOUT when no new valid
+      command has arrived for 200 ms. Local (shell) commands shall not arm
+      the watchdog.
+    source: lib/motorctl/src/fault.c, lib/motorctl/src/ctrl.c
+    safety: true
+    arch: [SU-FAULT, SU-CTRL, SU-APP-CANIF]
+    tests:
+      - motorctl.unit.fault.command_timeout
+      - motorctl.unit.ctrl.remote_command_timeout
+      - motorctl.unit.ctrl.local_command_has_no_timeout
+      - motorctl.sil.sil.can_command_and_timeout
+    evidence: [results/sil/can_timeout.csv, results/metrics.md]
+    coverage: full
+
+  - id: SRS-PRT-006
+    title: Stale command frames
+    text: >-
+      A CAN command whose rolling counter equals the previous one shall be
+      ignored, counted, and shall not feed the command watchdog.
+    source: app/src/can_if.c
+    safety: true
+    arch: [SU-APP-CANIF]
+    tests: [motorctl.sil.sil.can_stuck_sender_does_not_feed_watchdog]
+    coverage: full
+
+  - id: SRS-PRT-007
+    title: Timer wrap-around
+    text: >-
+      All persistence and watchdog timers shall work across a wrap-around of
+      the 32-bit microsecond time base.
+    source: lib/motorctl/src/fault.c
+    safety: true
+    arch: [SU-FAULT]
+    tests: [motorctl.unit.fault.timer_wraparound]
+    coverage: full
+
+  - id: SRS-PRT-008
+    title: Safe state
+    text: >-
+      When any fault is latched the controller shall disable the mode,
+      reset both loop integrators and the current reference, put the bridge
+      in coast (both inputs low) and report state FAULT.
+    source: lib/motorctl/src/ctrl.c (enter_safe_state), docs/design.md section 6
+    safety: true
+    arch: [SU-CTRL, SU-DRV8871]
+    tests:
+      - motorctl.unit.ctrl.undervoltage_enters_safe_state
+      - motorctl.unit.ctrl.remote_command_timeout
+      - motorctl.sil.sil.overcurrent_trips_to_safe_state
+      - motorctl.sil.sil.can_command_and_timeout
+    evidence: [results/sil/overcurrent.csv, results/sil/can_timeout.csv]
+    coverage: full
+
+  - id: SRS-PRT-009
+    title: Fault latching and clearing
+    text: >-
+      Faults shall stay latched until an explicit clear request. A clear
+      shall leave a supply fault latched until the voltage is back inside
+      the window by 0.5 V, an over-current fault latched while the current
+      is still above the limit, and a sensor fault latched until a new
+      calibration succeeds.
+    source: lib/motorctl/src/fault.c (mc_fault_clear)
+    safety: true
+    arch: [SU-FAULT, SU-CTRL]
+    tests:
+      - motorctl.unit.fault.supply_window_with_persistence_and_hysteresis
+      - motorctl.unit.fault.sensor_fault_needs_recalibration
+      - motorctl.unit.ctrl.undervoltage_enters_safe_state
+      - motorctl.sil.sil.undervoltage_trips
+    coverage: partial
+    note: >-
+      The rule that keeps OVERCURRENT latched while the current is still
+      above the limit has no test of its own.
+
+  - id: SRS-PRT-010
+    title: Current-sense plausibility at start-up
+    text: >-
+      At start-up, with the bridge in coast, the firmware shall average the
+      current-sense offset and latch SENSOR if it exceeds 100 mV; the
+      controller shall stay out of READY until a calibration succeeds.
+    source: lib/motorctl/src/isense.c, lib/motorctl/src/ctrl.c
+    safety: true
+    arch: [SU-ISENSE, SU-CTRL, SU-FAULT]
+    tests:
+      - motorctl.unit.isense.calibration_rejects_large_offset
+      - motorctl.unit.ctrl.calibration_then_ready
+      - motorctl.unit.ctrl.bad_offset_is_sensor_fault
+      - motorctl.unit.fault.sensor_fault_needs_recalibration
+    coverage: full
+
+  - id: SRS-PRT-011
+    title: Fault events recorded
+    text: >-
+      Each new latched fault bit and each fault clear shall be written to
+      the event log with a snapshot of speed, current, supply voltage, mode
+      and state.
+    source: app/src/storage.c (fault monitor thread)
+    safety: true
+    arch: [SU-APP-STORAGE, SU-EVLOG]
+    tests: [motorctl.storage.params.e_monitor_logs_fault_edges]
+    coverage: full
+
+  # ------------------------------------------------------------------- CAN
+  - id: SRS-CAN-001
+    title: Command frame integrity
+    text: >-
+      A CAN command frame shall be accepted only with this node's
+      identifier, DLC 8, a correct CRC-8/SAE-J1850 over bytes 0 to 6, zero
+      reserved bits, a known mode and a setpoint inside the mode's range;
+      every rejected frame shall be counted.
+    source: lib/motorctl/src/canproto.c, app/src/can_if.c
+    safety: true
+    arch: [SU-CANPROTO, SU-APP-CANIF]
+    tests:
+      - motorctl.unit.canproto.crc8_check_value
+      - motorctl.unit.canproto.cmd_bounds
+      - motorctl.unit.canproto.cmd_rejects_bad_frames
+      - motorctl.sil.sil.can_rejects_out_of_range
+      - tests/dbc/test_dbc.py::test_firmware_rejects_a_dbc_frame_with_a_bad_crc
+    coverage: full
+
+  - id: SRS-CAN-002
+    title: Frame layout matches the DBC
+    text: >-
+      The packing of CMD, TELEM and HEARTBEAT shall match
+      dbc/motor_controller.dbc (identifiers, DLC, signal positions and
+      scalings) in both directions.
+    source: lib/motorctl/src/canproto.c, dbc/motor_controller.dbc
+    safety: false
+    arch: [SU-CANPROTO]
+    tests:
+      - motorctl.unit.canproto.cmd_roundtrip
+      - motorctl.unit.canproto.cmd_byte_layout
+      - tests/dbc/test_dbc.py::test_ids_dlc_and_scaling_match_the_header
+      - tests/dbc/test_dbc.py::test_no_overlapping_signals
+      - tests/dbc/test_dbc.py::test_firmware_cmd_frames_decode_and_reencode
+      - tests/dbc/test_dbc.py::test_firmware_telem_frames_decode_and_reencode
+      - tests/dbc/test_dbc.py::test_firmware_heartbeat_frames_decode_and_reencode
+      - tests/dbc/test_dbc.py::test_choices_name_the_modes_and_states
+      - tests/dbc/test_dbc.py::test_dbc_encoded_frames_decode_in_firmware
+    coverage: full
+
+  - id: SRS-CAN-003
+    title: Telemetry
+    text: >-
+      The node shall send TELEM at 100 Hz with output speed, estimated
+      armature current, supply voltage, mode and latched fault bits.
+    source: app/src/can_if.c (tx thread)
+    safety: true
+    arch: [SU-APP-CANIF, SU-CANPROTO]
+    tests:
+      - motorctl.unit.canproto.telem_roundtrip
+      - motorctl.sil.sil.can_command_and_timeout
+    evidence: [results/metrics.md]
+    coverage: full
+
+  - id: SRS-CAN-004
+    title: Heartbeat
+    text: >-
+      The node shall send HEARTBEAT at 10 Hz with node state, fault bits,
+      uptime, accepted-command count and a rolling counter.
+    source: app/src/can_if.c (tx thread)
+    safety: true
+    arch: [SU-APP-CANIF, SU-CANPROTO]
+    tests: [motorctl.unit.canproto.heartbeat_roundtrip]
+    coverage: partial
+    note: >-
+      Only the frame encoding is tested; the 10 Hz rate and the content
+      sent by the running node are not checked by any test.
+
+  # ------------------------------------------------------------------- UDS
+  - id: SRS-UDS-001
+    title: Diagnostic sessions
+    text: >-
+      The UDS server shall support the default, programming and extended
+      sessions; the programming session shall be entered only from the
+      extended session and only while the application reports the motor
+      idle.
+    source: lib/uds/src/uds_server.c, app/src/uds_app.c
+    safety: true
+    arch: [SU-UDS-SERVER, SU-APP-UDS]
+    tests:
+      - motorctl.uds.server.uds.session_transitions_and_timing_record
+      - motorctl.uds.server.uds.session_rules
+      - motorctl.uds.server.uds.session_format_errors
+      - motorctl.uds.server.uds.session_suppress_positive_response
+    coverage: full
+
+  - id: SRS-UDS-002
+    title: Session timeout
+    text: >-
+      A non-default session shall fall back to the default session after
+      5 s without a request (S3); TesterPresent shall keep it alive; there
+      is no S3 in the default session or while a long job runs.
+    source: lib/uds/src/uds_server.c
+    safety: false
+    arch: [SU-UDS-SERVER]
+    tests:
+      - motorctl.uds.server.uds.tester_present
+      - motorctl.uds.server.uds.s3_timeout_and_tester_present
+      - motorctl.uds.server.uds.no_s3_in_default_session
+      - motorctl.uds.server.uds.no_s3_timeout_while_job_runs
+      - motorctl.uds.isotp.uds_isotp.ecu_reset_and_s3_through_isotp
+    coverage: full
+
+  - id: SRS-UDS-003
+    title: Security access
+    text: >-
+      SecurityAccess level 1 shall be available only in the programming and
+      extended sessions; a seed shall be non-zero and valid for one key
+      attempt; a key without a seed shall be refused.
+    source: lib/uds/src/uds_server.c
+    safety: true
+    arch: [SU-UDS-SERVER]
+    tests:
+      - motorctl.uds.server.uds.security_key_vectors
+      - motorctl.uds.server.uds.security_not_in_default_session
+      - motorctl.uds.server.uds.security_seed_key
+      - motorctl.uds.server.uds.security_zero_seed_avoided
+      - motorctl.uds.server.uds.security_key_without_seed
+      - motorctl.uds.server.uds.security_format_errors
+      - motorctl.uds.server.uds.security_seed_single_use
+      - motorctl.uds.server.uds.security_suppress_positive
+    coverage: full
+
+  - id: SRS-UDS-004
+    title: Security access lockout
+    text: >-
+      After three invalid keys the server shall answer 0x36 and refuse
+      further seed requests with 0x37 for 10 s; the failed-key count and a
+      running lockout shall survive an ECUReset.
+    source: lib/uds/src/uds_server.c (lockout_update, reset handling)
+    safety: true
+    arch: [SU-UDS-SERVER]
+    tests:
+      - motorctl.uds.server.uds.security_invalid_key_lockout_and_delay
+      - motorctl.uds.server.uds.security_lockout_survives_reset
+      - motorctl.uds.server.uds.security_failed_keys_survive_reset
+      - motorctl.uds.isotp.uds_isotp.ecu_reset_keeps_security_lockout
+    evidence: [results/uds/sequence_summary.json]
+    coverage: full
+
+  - id: SRS-UDS-005
+    title: Relock on session change
+    text: >-
+      Any session change, including an S3 timeout, shall lock security
+      access again and abort an open download.
+    source: lib/uds/src/uds_server.c
+    safety: true
+    arch: [SU-UDS-SERVER]
+    tests:
+      - motorctl.uds.server.uds.session_change_aborts_download
+      - motorctl.uds.server.uds.s3_timeout_aborts_download
+    coverage: full
+
+  - id: SRS-UDS-006
+    title: Download preconditions
+    text: >-
+      Erase of slot 2 and RequestDownload shall be accepted only in the
+      programming session with security unlocked, and RequestDownload only
+      for the slot-2 start address with the supported format identifiers.
+    source: lib/uds/src/uds_server.c, app/src/uds_flash.c
+    safety: true
+    arch: [SU-UDS-SERVER, SU-APP-UDS]
+    tests:
+      - motorctl.uds.server.uds.erase_preconditions
+      - motorctl.uds.server.uds.download_preconditions
+      - motorctl.uds.server.uds.erase_whole_slot_with_response_pending
+      - motorctl.uds.server.uds.erase_failure
+    coverage: full
+
+  - id: SRS-UDS-007
+    title: Verified download
+    text: >-
+      RequestTransferExit shall read slot 2 back, compute its CRC-32 and
+      compare it with the CRC-32 sent by the tester; on a mismatch it shall
+      answer 0x72 and mark the slot invalid. The running image shall never
+      be written.
+    source: lib/uds/src/uds_server.c, app/src/uds_flash.c
+    safety: true
+    arch: [SU-UDS-SERVER, SU-APP-UDS]
+    tests:
+      - motorctl.uds.server.uds.crc32_check_value
+      - motorctl.uds.server.uds.download_and_verify
+      - motorctl.uds.server.uds.download_crc_mismatch
+      - motorctl.uds.server.uds.download_readback_corruption_detected
+      - motorctl.uds.server.uds.rdbi_slot_status_did
+      - motorctl.uds.isotp.uds_isotp.download_into_slot2_through_isotp
+    evidence: [results/uds/sequence_summary.json, results/uds/throughput.md]
+    coverage: full
+
+  - id: SRS-UDS-008
+    title: Transfer sequencing
+    text: >-
+      TransferData shall check the block sequence counter (with wrap from
+      0xFF to 0x00), acknowledge a repeated last block without writing it
+      again, and refuse blocks longer than the announced maximum.
+    source: lib/uds/src/uds_server.c
+    safety: true
+    arch: [SU-UDS-SERVER]
+    tests:
+      - motorctl.uds.server.uds.transfer_data_errors
+      - motorctl.uds.server.uds.block_sequence_counter_wraps
+      - motorctl.uds.server.uds.transfer_exit_errors
+    coverage: full
+
+  - id: SRS-UDS-009
+    title: Long jobs
+    text: >-
+      A long job (erase, read-back check) shall answer 0x78 before its first
+      step and again every P2*/2, and any other request during the job
+      shall get 0x21.
+    source: lib/uds/src/uds_server.c
+    safety: false
+    arch: [SU-UDS-SERVER, SU-APP-UDS]
+    tests:
+      - motorctl.uds.server.uds.response_pending_repeats_every_half_p2star
+      - motorctl.uds.server.uds.response_pending_after_first_delay
+      - motorctl.uds.server.uds.suppressed_erase_response_rules
+      - motorctl.uds.isotp.uds_isotp.request_during_a_job_gets_busy_repeat_request
+    coverage: full
+
+  - id: SRS-UDS-010
+    title: Calibration write limits
+    text: >-
+      WriteDataByIdentifier 0x0200 (speed-loop current limit) shall need a
+      non-default session and unlocked security, accept only 200 to
+      1500 mA, and change the value in RAM only.
+    source: lib/uds/src/uds_server.c, app/src/uds_app.c
+    safety: true
+    arch: [SU-UDS-SERVER, SU-APP-UDS]
+    tests:
+      - motorctl.uds.server.uds.wdbi_session_and_security
+      - motorctl.uds.server.uds.wdbi_errors
+    coverage: partial
+    note: >-
+      The server-side checks are tested with a stub application; the range
+      check and RAM-only write in app/src/uds_app.c are not covered by a
+      Ztest (the ISO-TP suite also uses a stub).
+
+  - id: SRS-UDS-011
+    title: Read data by identifier
+    text: >-
+      ReadDataByIdentifier shall return up to 8 DIDs per request, skip
+      unknown DIDs, and answer 0x31 when none is known and 0x14 when the
+      response would not fit.
+    source: lib/uds/src/uds_server.c
+    safety: false
+    arch: [SU-UDS-SERVER]
+    tests:
+      - motorctl.uds.server.uds.rdbi_single_and_multiple
+      - motorctl.uds.server.uds.rdbi_skips_unknown_dids
+      - motorctl.uds.server.uds.rdbi_format_errors
+      - motorctl.uds.server.uds.rdbi_response_too_long_and_app_nrc
+    coverage: full
+
+  - id: SRS-UDS-012
+    title: Malformed and unsupported requests
+    text: >-
+      An unsupported service shall get 0x11 and a malformed request 0x13;
+      the server shall count requests and negative responses.
+    source: lib/uds/src/uds_server.c
+    safety: false
+    arch: [SU-UDS-SERVER]
+    tests:
+      - motorctl.uds.server.uds.unknown_service_and_empty_request
+      - motorctl.uds.server.uds.nrc_names
+      - motorctl.uds.server.uds.routine_control_format_errors
+      - motorctl.uds.server.uds.counters
+    coverage: full
+
+  - id: SRS-UDS-013
+    title: ISO-TP transport
+    text: >-
+      UDS shall run over ISO-TP with requests on 0x7E0 and responses on
+      0x7E8, frames padded with 0xCC, server flow control BS 8 / STmin 0 by
+      default; a message with a wrong sequence number or a missing
+      consecutive frame shall be dropped.
+    source: app/src/uds_if.c
+    safety: false
+    arch: [SU-APP-UDS]
+    tests:
+      - motorctl.uds.isotp.uds_isotp.single_frame_padded_request_and_response
+      - motorctl.uds.isotp.uds_isotp.single_frame_unpadded_request
+      - motorctl.uds.isotp.uds_isotp.negative_response_single_frame
+      - motorctl.uds.isotp.uds_isotp.flow_control_and_block_size
+      - motorctl.uds.isotp.uds_isotp.segmented_request_and_response
+      - motorctl.uds.isotp.uds_isotp.server_honours_tester_block_size_and_stmin
+      - motorctl.uds.isotp.uds_isotp.wrong_sequence_number_drops_the_message
+      - motorctl.uds.isotp.uds_isotp.missing_consecutive_frame_times_out
+      - tests/dbc/test_dbc.py::test_uds_ids_match_kconfig
+    evidence: [results/uds/throughput.md]
+    coverage: full
+
+  - id: SRS-UDS-014
+    title: No motion in the programming session
+    text: >-
+      Entering the programming session shall disable the motor, and while
+      that session is active the CAN command handler shall refuse motion
+      commands and count them as refused.
+    source: app/src/uds_app.c (session_changed), app/src/can_if.c
+    safety: true
+    arch: [SU-APP-UDS, SU-APP-CANIF]
+    tests: []
+    coverage: none
+    note: >-
+      No test in this repository drives a CAN motion command during a
+      programming session. See PR-004 (the shell path is not inhibited at
+      all).
+
+  - id: SRS-UDS-015
+    title: ECU reset
+    text: >-
+      ECUReset hard and soft shall be answered before the reset; on
+      native_sim the application state is reset in place (motor disabled,
+      default configuration, faults cleared, server re-initialised).
+    source: lib/uds/src/uds_server.c, app/src/uds_app.c
+    safety: false
+    arch: [SU-UDS-SERVER, SU-APP-UDS]
+    tests:
+      - motorctl.uds.server.uds.ecu_reset
+      - motorctl.uds.isotp.uds_isotp.ecu_reset_and_s3_through_isotp
+    coverage: partial
+    note: >-
+      The server side is tested; the in-place application reset in
+      uds_app.c is not covered by a Ztest.
+
+  - id: SRS-UDS-016
+    title: Self-test routine
+    text: >-
+      RoutineControl 0x0201 (self-test) shall be available in the extended
+      session only and report its result through requestRoutineResults.
+    source: lib/uds/src/uds_server.c
+    safety: false
+    arch: [SU-UDS-SERVER]
+    tests:
+      - motorctl.uds.server.uds.self_test
+      - motorctl.uds.server.uds.self_test_only_in_extended
+    coverage: full
+
+  # --------------------------------------------------------------- storage
+  - id: SRS-STO-001
+    title: Parameter blob integrity
+    text: >-
+      Stored parameters shall carry a layout version, their size and a
+      CRC-32; at boot a blob with a wrong size, an unknown version or a bad
+      CRC shall be ignored, the defaults used and a params-default event
+      logged.
+    source: app/src/storage.c
+    safety: true
+    arch: [SU-APP-STORAGE]
+    tests:
+      - motorctl.storage.params.d1_stored_bit_error_is_caught_by_crc
+      - motorctl.storage.params.d3_unknown_layout_falls_back_to_defaults
+    coverage: full
+
+  - id: SRS-STO-002
+    title: Parameter ranges
+    text: >-
+      A parameter outside its range shall be refused when set, and a stored
+      blob with any value outside its range shall be ignored at boot.
+    source: app/src/storage.c
+    safety: true
+    arch: [SU-APP-STORAGE, SU-APP-SHELL]
+    tests:
+      - motorctl.storage.params.c_out_of_range_is_rejected
+      - motorctl.storage.params.d2_stored_out_of_range_values_are_rejected
+    coverage: partial
+    note: >-
+      The storage API is tested; parsing of `motor param set` in the shell
+      is not.
+
+  - id: SRS-STO-003
+    title: Parameters persist and apply at reset
+    text: >-
+      A saved parameter set shall be found after a reset, and new values
+      shall take effect only at the next reset, never in the running loop.
+    source: app/src/storage.c, app/src/main.c
+    safety: true
+    arch: [SU-APP-STORAGE]
+    tests:
+      - motorctl.storage.params.b_save_survives_reboot
+      - motorctl.storage.params.g_fresh_nvs_mount_finds_last_save
+      - motorctl.storage.params.f_save_flash_cost
+    evidence: [results/storage/summary.md]
+    coverage: full
+
+  - id: SRS-STO-004
+    title: Foreign settings data
+    text: >-
+      A settings partition that holds no valid NVS shall be erased and
+      started empty instead of failing later saves.
+    source: app/prj.conf (CONFIG_NVS_INIT_BAD_MEMORY_REGION), app/src/storage.c
+    safety: false
+    arch: [SU-APP-STORAGE]
+    tests: [motorctl.storage.params.a_garbage_settings_partition_is_recovered]
+    coverage: full
+
+  - id: SRS-STO-005
+    title: Event-log record integrity
+    text: >-
+      Every event-log record and sector header shall carry a CRC-32; records
+      or headers that fail it shall be skipped, and a torn head record shall
+      close its sector.
+    source: lib/evlog/src/evlog.c
+    safety: true
+    arch: [SU-EVLOG]
+    tests:
+      - motorctl.storage.evlog.crc32_check_value
+      - motorctl.storage.evlog.crc_detects_payload_bit_flip
+      - motorctl.storage.evlog.crc_detects_bit_flip_in_crc_field
+      - motorctl.storage.evlog.corrupt_header_closes_head_sector
+      - motorctl.storage.evlog.corrupt_sector_header_is_ignored
+      - motorctl.storage.evlog.blank_check_skips_dirty_free_space
+      - motorctl.storage.evlog.rejects_bad_arguments
+    coverage: full
+
+  - id: SRS-STO-006
+    title: Power-loss tolerance
+    text: >-
+      A power cut at any point of a record program, a sector-header program
+      or a sector erase shall not make any previously acknowledged record
+      unreadable after the next mount.
+    source: lib/evlog/src/evlog.c
+    safety: true
+    arch: [SU-EVLOG]
+    tests:
+      - motorctl.storage.power_loss.cut_at_every_byte_of_a_record
+      - motorctl.storage.power_loss.cut_while_writing_sector_header
+      - motorctl.storage.power_loss.cut_while_erasing_oldest_sector
+      - motorctl.storage.power_loss.random_power_cuts
+      - motorctl.storage.evlog.failed_format_does_not_lose_later_appends
+    evidence: [results/storage/summary.md, results/storage/ztest_output.txt]
+    coverage: partial
+    note: >-
+      Power cuts are injected in the flash simulator; nothing was
+      power-cycled on real flash, and torn double-words with a bad ECC code
+      are not modelled (PR-007).
+
+  - id: SRS-STO-007
+    title: Ring behaviour and wear
+    text: >-
+      The event log shall format a blank or unreadable partition, keep the
+      newest records when it wraps, recover its position after a remount and
+      spread erases evenly over its sectors.
+    source: lib/evlog/src/evlog.c, app/src/evlog_fa.c
+    safety: false
+    arch: [SU-EVLOG, SU-APP-STORAGE]
+    tests:
+      - motorctl.storage.evlog.geometry_from_devicetree
+      - motorctl.storage.evlog.blank_partition_is_formatted
+      - motorctl.storage.evlog.append_walk_roundtrip_variable_length
+      - motorctl.storage.evlog.remount_recovers_position_and_sequence
+      - motorctl.storage.evlog.wraparound_keeps_newest_records
+      - motorctl.storage.evlog.format_clears_and_keeps_counting
+      - motorctl.storage.evlog.random_partition_content_is_reformatted
+      - motorctl.storage.evlog.all_zero_partition_is_reformatted
+      - motorctl.storage.evlog.wear_is_uniform_round_robin
+      - motorctl.storage.metrics.event_log_flash_cost
+    evidence: [results/storage/summary.md]
+    coverage: full
+
+  - id: SRS-STO-008
+    title: No flash work on the control threads
+    text: >-
+      The current and speed control threads shall never call flash, NVS,
+      settings or event-log functions; flash work shall run only in main()
+      at boot, the shell thread, the fault-monitor thread and the UDS
+      thread.
+    source: app/src/motor.c, app/src/storage.c, README (Persistent parameters)
+    safety: true
+    arch: [SU-APP-MOTOR, SU-APP-STORAGE]
+    tests: []
+    coverage: none
+    note: >-
+      A design rule checked by reading the code only. No test or static
+      check enforces it, and erase/program times on the STM32 were never
+      measured (PR-008).
+
+  # ----------------------------------------------------------------- J1939
+  - id: SRS-J19-001
+    title: Faults as DM1 trouble codes
+    text: >-
+      Each latched fault bit shall map to a DM1 trouble code (SPN, FMI) and
+      lamp as listed in docs/j1939.md, with occurrence counts and the
+      previously active list kept for DM2.
+    source: lib/j1939/src/j1939_diag.c, docs/j1939.md
+    safety: true
+    arch: [SU-J1939-DIAG]
+    tests:
+      - motorctl.j1939.j1939_diag.healthy
+      - motorctl.j1939.j1939_diag.occurrence_and_previous
+      - motorctl.j1939.j1939_diag.multiple_needs_transport
+      - motorctl.j1939.j1939_diag.occurrence_saturates
+      - motorctl.j1939.j1939_codec.dtc_pack_layout
+      - motorctl.j1939.j1939_codec.dm1_no_dtc
+      - motorctl.j1939.j1939_codec.dm1_one_and_many
+    evidence: [results/j1939/twister_summary.md]
+    coverage: full
+
+  - id: SRS-J19-002
+    title: BAM timing
+    text: >-
+      A BAM transfer shall keep at least 50 ms between packets, measured
+      from when the previous packet left the controller, on a millisecond
+      clock rounded up.
+    source: lib/j1939/src/j1939.c
+    safety: false
+    arch: [SU-J1939-TP]
+    tests:
+      - motorctl.j1939.j1939_tp.size_and_busy
+      - motorctl.j1939.j1939_tp.bam_timing_and_payload
+      - motorctl.j1939.j1939_tp.bam_gap_from_end_of_slow_send
+      - motorctl.j1939.j1939_tp.bam_gap_at_sub_ms_resolution
+      - motorctl.j1939.j1939_tp.bam_gap_clamped
+    coverage: full
+
+  - id: SRS-J19-003
+    title: Connection-mode transfer
+    text: >-
+      The RTS/CTS sender shall honour CTS windows, retransmit on request,
+      handle hold and receiver abort, time out on T3/T4, and ignore frames
+      from other nodes or with a bad sequence.
+    source: lib/j1939/src/j1939.c
+    safety: false
+    arch: [SU-J1939-TP]
+    tests:
+      - motorctl.j1939.j1939_tp.cmdt_windows_and_eoma
+      - motorctl.j1939.j1939_tp.cmdt_retransmit_after_loss
+      - motorctl.j1939.j1939_tp.cmdt_t3_timeout
+      - motorctl.j1939.j1939_tp.t3_at_sub_ms_resolution
+      - motorctl.j1939.j1939_tp.cmdt_hold_then_t4
+      - motorctl.j1939.j1939_tp.cmdt_abort_from_receiver
+      - motorctl.j1939.j1939_tp.cmdt_ignores_foreign_and_bad_seq
+      - motorctl.j1939.j1939_tp.abort_payload
+    coverage: full
+
+  - id: SRS-J19-004
+    title: DM11 clears faults through the normal clear path
+    text: >-
+      A DM11 request shall clear latched faults through the same clear rules
+      as the shell and CAN clear (SRS-PRT-009); DM3 shall clear the
+      previously active list.
+    source: app/src/j1939_if.c, lib/j1939/src/j1939_diag.c
+    safety: true
+    arch: [SU-APP-J1939, SU-J1939-DIAG]
+    tests: [motorctl.j1939.j1939_diag.dm3_clear_previous]
+    coverage: partial
+    note: >-
+      DM3 is unit-tested. The DM11 handler in app/src/j1939_if.c has no
+      Ztest in this repository; the station repository judges it, but those
+      results are not part of this trace.
+
+  - id: SRS-J19-005
+    title: Address claim
+    text: >-
+      The node shall claim source address 0x80 with its NAME, defend it
+      against a lower-priority claimant, and answer Cannot Claim when it
+      has lost its address.
+    source: app/src/j1939_if.c, lib/j1939/src/j1939.c
+    safety: false
+    arch: [SU-APP-J1939, SU-J1939-TP]
+    tests:
+      - motorctl.j1939.j1939_codec.name_fields
+      - motorctl.j1939.j1939_codec.id_pdu2_eec1
+      - motorctl.j1939.j1939_codec.id_pdu1_request
+      - motorctl.j1939.j1939_codec.id_data_page_roundtrip
+    coverage: partial
+    note: >-
+      Identifier and NAME packing are tested; the claim / defend / Cannot
+      Claim logic in app/src/j1939_if.c is not covered by a Ztest.
+
+  - id: SRS-J19-006
+    title: Request handling
+    text: >-
+      An unsupported destination-specific request shall be answered with a
+      NACK, and an incoming RTS shall be refused with Connection Abort
+      reason 2.
+    source: app/src/j1939_if.c
+    safety: false
+    arch: [SU-APP-J1939]
+    tests: []
+    coverage: none
+    note: >-
+      No Ztest in this repository; only the station repository exercises
+      these paths.

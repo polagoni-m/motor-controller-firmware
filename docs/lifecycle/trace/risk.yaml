@@ -1,0 +1,330 @@
+# Risk analysis data, structured after ISO 14971 (clauses 5 to 7) for an
+# IMAGINED use of this firmware as one joint actuator of a surgical-robot
+# arm. Documentation exercise on a hobby/portfolio firmware; not a medical
+# device. See docs/lifecycle/02_safety_classification.md for the assumed
+# context and docs/lifecycle/05_risk_management.md for the method.
+#
+# The scales and the acceptability matrix below are this project's own
+# choices for the exercise. tools/lifecycle/trace.py evaluates every hazard
+# against them, and refuses a probability reduction that credits a risk
+# control without at least one linked, passing test.
+
+scales:
+  severity:
+    1: {name: Negligible, meaning: inconvenience or temporary discomfort, no injury}
+    2: {name: Minor, meaning: injury that needs no medical intervention, or delayed procedure}
+    3: {name: Serious, meaning: injury that needs medical intervention}
+    4: {name: Critical, meaning: permanent impairment or life-threatening injury}
+    5: {name: Catastrophic, meaning: death}
+  probability:
+    1: {name: Improbable, meaning: not expected over the life of the imagined fleet}
+    2: {name: Remote, meaning: could happen a few times over the life of the fleet}
+    3: {name: Occasional, meaning: could happen once in the life of one unit}
+    4: {name: Probable, meaning: expected several times in the life of one unit}
+    5: {name: Frequent, meaning: expected in normal use}
+  # region per [severity][probability]: A acceptable, R reduce further
+  # (accept only after a benefit-risk review), U unacceptable
+  matrix:
+    1: [A, A, A, A, R]
+    2: [A, A, A, R, R]
+    3: [A, A, R, R, U]
+    4: [A, R, R, U, U]
+    5: [R, R, U, U, U]
+
+# type follows the order of preference for risk control options:
+#   design       inherently safe design (the hazard cannot arise)
+#   protective   protective measure in the software (detect and react)
+#   external     protective measure outside this software (hardware, system)
+#   information  information for safety (labels, manuals, this package)
+controls:
+  - id: RC-01
+    title: Software over-current trip
+    type: protective
+    text: Latch OVERCURRENT at 1.8 A for 5 samples and enter the safe state.
+    requirements: [SRS-PRT-001, SRS-PRT-008, SRS-CTL-007]
+
+  - id: RC-02
+    title: Current, voltage and setpoint limits
+    text: >-
+      Current reference limited to 1.5 A, output voltage to 0.95 VM,
+      setpoints range-checked, non-numbers rejected, duty clamped.
+    type: design
+    requirements: [SRS-CTL-004, SRS-CTL-005, SRS-CTL-006]
+
+  - id: RC-03
+    title: Stall detection
+    type: protective
+    text: Latch STALL after 500 ms of high current without motion while driving.
+    requirements: [SRS-PRT-002, SRS-CTL-008]
+
+  - id: RC-04
+    title: Supply window monitor
+    type: protective
+    text: Latch UNDERVOLTAGE / OVERVOLTAGE after 5 ms outside 9.0 to 15.0 V.
+    requirements: [SRS-PRT-003, SRS-PRT-004, SRS-CTL-009]
+
+  - id: RC-05
+    title: Remote command watchdog
+    type: protective
+    text: >-
+      Latch CMD_TIMEOUT 200 ms after the last valid remote command; a
+      repeated rolling counter does not feed the watchdog; wrap-safe timers.
+    requirements: [SRS-PRT-005, SRS-PRT-006, SRS-PRT-007]
+
+  - id: RC-06
+    title: Command frame integrity checks
+    type: protective
+    text: >-
+      CRC-8, DLC, reserved bits, mode and range checks on every command
+      frame; rejected frames counted.
+    requirements: [SRS-CAN-001, SRS-CAN-002]
+
+  - id: RC-07
+    title: Safe state with latched faults
+    type: protective
+    text: >-
+      On any fault: mode disabled, loops reset, bridge in coast; faults stay
+      latched and a clear is refused while the cause persists.
+    requirements: [SRS-PRT-008, SRS-PRT-009]
+
+  - id: RC-08
+    title: Current-sense plausibility at start-up
+    type: protective
+    text: Offset above 100 mV latches SENSOR; no READY state without calibration.
+    requirements: [SRS-PRT-010, SRS-CTL-009]
+
+  - id: RC-09
+    title: Parameter integrity and range checks
+    type: protective
+    text: >-
+      Version, size, CRC-32 and range checks on the stored parameter blob;
+      defaults on any failure; values applied only at reset.
+    requirements: [SRS-STO-001, SRS-STO-002, SRS-STO-003, SRS-STO-004]
+
+  - id: RC-10
+    title: Security access with attempt limit and lockout
+    type: protective
+    text: >-
+      Seed/key needed for writes and download; 3 wrong keys give a 10 s
+      lockout that survives ECUReset; a session change relocks. The seed/key
+      is a demonstration, not cryptographic (PR-003).
+    requirements: [SRS-UDS-003, SRS-UDS-004, SRS-UDS-005]
+
+  - id: RC-11
+    title: Verified download into a separate slot
+    type: design
+    text: >-
+      Downloads go to slot 2 only; the running image is never written; the
+      slot is read back and its CRC-32 compared before it is marked valid.
+    requirements: [SRS-UDS-006, SRS-UDS-007, SRS-UDS-008]
+
+  - id: RC-12
+    title: Motion inhibit during programming
+    type: protective
+    text: >-
+      Programming session only with the motor idle; entering it disables the
+      motor; CAN motion commands refused while it is active.
+    requirements: [SRS-UDS-001, SRS-UDS-014]
+
+  - id: RC-13
+    title: Calibration write limits
+    type: protective
+    text: Current-limit write needs unlocked security and stays within 200 to 1500 mA, RAM only.
+    requirements: [SRS-UDS-010]
+
+  - id: RC-14
+    title: Event-log integrity
+    type: protective
+    text: >-
+      CRC-32 per record and sector header, power-loss tolerant append, fault
+      trips and clears recorded with a snapshot.
+    requirements: [SRS-STO-005, SRS-STO-006, SRS-PRT-011]
+
+  - id: RC-15
+    title: Fault reporting to the host
+    type: protective
+    text: Fault bits in TELEM (100 Hz) and HEARTBEAT (10 Hz), DM1 trouble codes with lamps.
+    requirements: [SRS-CAN-003, SRS-CAN-004, SRS-J19-001, SRS-J19-004]
+
+  - id: RC-16
+    title: No flash work on the control threads
+    type: design
+    text: Flash, NVS and event-log work runs only outside the control threads.
+    requirements: [SRS-STO-008]
+
+  - id: RC-17
+    title: Driver current regulation (hardware, outside this software)
+    type: external
+    text: >-
+      The DRV8871 limits the bridge current at about 2.1 A on its own. Only
+      the plant model of this behaviour is tested; the chip itself was never
+      tested in this project.
+    requirements: []
+    tests: [motorctl.unit.plant.itrip_limits_current]
+
+  - id: RC-18
+    title: Information for safety
+    type: information
+    text: >-
+      The README limitations and this package state that the firmware has
+      not run on hardware, that coast is the safe state (no holding torque),
+      that there is no hardware watchdog and that the seed/key is a
+      demonstration.
+    requirements: []
+    review: [README.md, docs/lifecycle/08_anomalies.md]
+
+hazards:
+  - id: HAZ-01
+    hazard: Joint keeps moving after the commanding host stops
+    sequence: >-
+      The host crashes, the bus is cut or the host sends the same frame
+      over and over while the joint runs in speed mode.
+    situation: The joint keeps moving at the last setpoint with an instrument near tissue.
+    harm: Laceration or puncture of tissue.
+    severity: 4
+    p_before: 4
+    controls: [RC-05, RC-07, RC-15]
+    p_after: 2
+
+  - id: HAZ-02
+    hazard: Motion from a corrupted or malformed command
+    sequence: >-
+      A bit error, a wrong DLC or a host bug delivers a frame with a
+      different mode or setpoint than intended.
+    situation: The joint moves in a direction or at a speed nobody commanded.
+    harm: Tissue injury from unintended instrument motion.
+    severity: 4
+    p_before: 3
+    controls: [RC-06, RC-02]
+    p_after: 2
+
+  - id: HAZ-03
+    hazard: Excessive joint torque
+    sequence: >-
+      A control fault, a wrong current estimate or a joint pressed against
+      tissue or a fixed obstacle makes the motor current rise.
+    situation: The instrument presses on tissue with more force than intended.
+    harm: Crush or tearing injury.
+    severity: 4
+    p_before: 4
+    controls: [RC-01, RC-02, RC-03, RC-17]
+    p_after: 2
+
+  - id: HAZ-04
+    hazard: Excessive joint speed
+    sequence: >-
+      A setpoint error or a speed-estimate fault drives the joint faster than
+      the procedure needs; there is no independent over-speed monitor.
+    situation: The instrument moves too fast for the surgeon to react.
+    harm: Tissue injury from unintended instrument motion.
+    severity: 4
+    p_before: 3
+    controls: [RC-02, RC-06]
+    p_after: 2
+
+  - id: HAZ-05
+    hazard: Loss of holding torque after a fault trip
+    sequence: >-
+      Any fault puts the bridge in coast; a joint loaded by gravity or by
+      the tissue back-drives.
+    situation: The arm sags or the instrument drifts while inside the patient.
+    harm: Tissue injury from uncontrolled instrument drift.
+    severity: 4
+    p_before: 4
+    controls: [RC-18]
+    p_after: 4
+
+  - id: HAZ-06
+    hazard: Supply voltage out of range
+    sequence: A supply fault or a regenerating load drives VM below 9 V or above 15 V.
+    situation: Control and sensing work outside their design range.
+    harm: Unintended motion or force, as for HAZ-03 and HAZ-04.
+    severity: 3
+    p_before: 3
+    controls: [RC-04, RC-07]
+    p_after: 2
+
+  - id: HAZ-07
+    hazard: Wrong current measurement
+    sequence: >-
+      A sense-amplifier offset or fault makes the current reading (and the
+      estimate built on it) wrong, so the current loop and the over-current
+      trip work on bad data.
+    situation: More torque than intended without a trip.
+    harm: Crush or tearing injury.
+    severity: 4
+    p_before: 3
+    controls: [RC-08, RC-01]
+    p_after: 2
+
+  - id: HAZ-08
+    hazard: Corrupted stored parameters
+    sequence: >-
+      A flash bit error, a torn write or data from another application
+      changes the stored current limit, bandwidth or setpoint weight.
+    situation: The joint runs with a higher current limit or an unstable loop.
+    harm: Crush or tearing injury, or unintended oscillation.
+    severity: 4
+    p_before: 3
+    controls: [RC-09]
+    p_after: 1
+
+  - id: HAZ-09
+    hazard: Unauthorised diagnostic change
+    sequence: >-
+      Someone on the bus raises the current limit or downloads an image
+      without authorisation, or a download is corrupted in transfer.
+    situation: The joint runs with wrong limits or, once a bootloader exists, wrong code.
+    harm: Any of the harms above.
+    severity: 4
+    p_before: 4
+    controls: [RC-10, RC-11, RC-13]
+    p_after: 3
+
+  - id: HAZ-10
+    hazard: Motion during reprogramming
+    sequence: >-
+      A motion command arrives (CAN or shell) while a download erases or
+      writes flash.
+    situation: The joint moves while the operator expects it to be idle.
+    harm: Tissue injury from unintended instrument motion.
+    severity: 4
+    p_before: 3
+    controls: [RC-12]
+    p_after: 3
+
+  - id: HAZ-11
+    hazard: Control task hangs without detection
+    sequence: >-
+      A software defect or stack overflow stops the control threads while
+      the PWM keeps its last duty; there is no hardware watchdog.
+    situation: The bridge keeps driving with no control or protection active.
+    harm: Unintended motion or force.
+    severity: 4
+    p_before: 4
+    controls: [RC-18]
+    p_after: 4
+
+  - id: HAZ-12
+    hazard: Fault not reported or not recorded
+    sequence: >-
+      A trip is not visible to the host, or the event log loses the record
+      after a power cut.
+    situation: The operator restarts without knowing the cause; later analysis is not possible.
+    harm: Delayed procedure; repeat of the original fault.
+    severity: 2
+    p_before: 3
+    controls: [RC-15, RC-14]
+    p_after: 2
+
+  - id: HAZ-13
+    hazard: Flash work delays the control loop
+    sequence: >-
+      A page erase or a parameter save stalls the CPU or the flash bus
+      while the control threads need to run.
+    situation: Control and protection run late during a save or a download.
+    harm: Unintended motion or force.
+    severity: 3
+    p_before: 3
+    controls: [RC-16]
+    p_after: 3

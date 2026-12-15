@@ -1,0 +1,110 @@
+{
+ "summary": {
+  "requirements": 56,
+  "requirements_safety_related": 38,
+  "requirements_by_coverage": {
+   "full": 41,
+   "none": 3,
+   "partial": 12
+  },
+  "requirements_with_passing_test": 52,
+  "architecture_items": 6,
+  "architecture_units": 21,
+  "soup_items": 4,
+  "risk_controls": 18,
+  "risk_controls_by_status": {
+   "by review": 1,
+   "model only": 1,
+   "partial": 8,
+   "unverified": 1,
+   "verified": 7
+  },
+  "hazards": 13,
+  "hazards_by_region_before": {
+   "A": 1,
+   "R": 7,
+   "U": 5
+  },
+  "hazards_by_region_after": {
+   "A": 3,
+   "R": 8,
+   "U": 2
+  },
+  "tests_linked": 191,
+  "tests_linked_twister": 182,
+  "tests_linked_pytest": 9,
+  "tests_linked_passed": 190,
+  "twister_cases_in_record": 187,
+  "twister_cases_by_status": {
+   "not run": 1,
+   "passed": 186
+  },
+  "twister_cases_not_linked": 5,
+  "pytest_cases_in_log": 9,
+  "run": {
+   "zephyr_version": "v4.5.0-7787-g1b0463223f6d",
+   "run_date": "2026-12-15T13:33:22+00:00",
+   "os": "Linux",
+   "platforms": [
+    "native_sim/native",
+    "nucleo_g474re/stm32g474xx"
+   ],
+   "firmware_commit": "b90297c"
+  }
+ },
+ "gaps": {
+  "requirements_without_tests": [
+   "SRS-UDS-014",
+   "SRS-STO-008",
+   "SRS-J19-006"
+  ],
+  "requirements_partial": [
+   "SRS-SYS-002",
+   "SRS-CTL-001",
+   "SRS-CTL-006",
+   "SRS-PRT-004",
+   "SRS-PRT-009",
+   "SRS-CAN-004",
+   "SRS-UDS-010",
+   "SRS-UDS-015",
+   "SRS-STO-002",
+   "SRS-STO-006",
+   "SRS-J19-004",
+   "SRS-J19-005"
+  ],
+  "controls_not_fully_verified": [
+   "RC-02",
+   "RC-04",
+   "RC-07",
+   "RC-09",
+   "RC-12",
+   "RC-13",
+   "RC-14",
+   "RC-15",
+   "RC-16",
+   "RC-17"
+  ],
+  "hazards_not_acceptable_after_controls": [
+   "HAZ-01",
+   "HAZ-02",
+   "HAZ-03",
+   "HAZ-04",
+   "HAZ-05",
+   "HAZ-07",
+   "HAZ-09",
+   "HAZ-10",
+   "HAZ-11",
+   "HAZ-13"
+  ],
+  "units_without_requirements": [
+   "SU-HAL-SIM"
+  ],
+  "twister_cases_not_linked": [
+   "motorctl.unit.plant.actuation_delay_and_encoder",
+   "motorctl.unit.plant.coast_current_decays_to_zero",
+   "motorctl.unit.plant.locked_rotor_current_and_sensor",
+   "motorctl.unit.plant.no_load_speed_matches_closed_form",
+   "motorctl.unit.plant.regeneration_reads_zero"
+  ]
+ }
+}

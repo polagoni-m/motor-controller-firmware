@@ -1,0 +1,216 @@
+# Software items and units of motor-controller-firmware (IEC 62304 clause
+# 5.3 / 5.4 vocabulary). Documentation exercise on a hobby/portfolio
+# firmware; see docs/lifecycle/README.md.
+#
+# kind
+#   system        the whole software system
+#   item          a software item that groups units
+#   unit          a software unit: the smallest piece that is tested on its own
+#   soup          software of unknown provenance (details in 06_soup.md)
+#   test-support  built and run only by the tests, never part of the firmware
+#
+# paths are checked to exist by tools/lifecycle/trace.py (soup items have
+# none: they live outside this repository, see 06_soup.md).
+
+system:
+  id: SS-MCF
+  name: motor-controller-firmware (Zephyr application)
+  class: C
+
+items:
+  # ------------------------------------------------------ portable libraries
+  - id: SI-MOTORCTL
+    kind: item
+    parent: SS-MCF
+    name: Motor-control library (portable C11, no RTOS calls)
+    paths: [lib/motorctl]
+
+  - id: SU-CTRL
+    kind: unit
+    parent: SI-MOTORCTL
+    name: Cascaded controller, state machine, command validation, safe state
+    paths: [lib/motorctl/src/ctrl.c, lib/motorctl/include/motorctl/ctrl.h]
+
+  - id: SU-PI
+    kind: unit
+    parent: SI-MOTORCTL
+    name: PI with setpoint weighting and anti-windup
+    paths: [lib/motorctl/src/pi.c, lib/motorctl/include/motorctl/pi.h]
+
+  - id: SU-FAULT
+    kind: unit
+    parent: SI-MOTORCTL
+    name: Fault manager (detect, latch, clear rules)
+    paths: [lib/motorctl/src/fault.c, lib/motorctl/include/motorctl/fault.h]
+
+  - id: SU-IOBSERVER
+    kind: unit
+    parent: SI-MOTORCTL
+    name: Armature current observer
+    paths: [lib/motorctl/src/iobserver.c, lib/motorctl/include/motorctl/iobserver.h]
+
+  - id: SU-ISENSE
+    kind: unit
+    parent: SI-MOTORCTL
+    name: Current / voltage sense scaling and offset calibration
+    paths: [lib/motorctl/src/isense.c, lib/motorctl/include/motorctl/isense.h]
+
+  - id: SU-ENCODER
+    kind: unit
+    parent: SI-MOTORCTL
+    name: Encoder speed and position estimate
+    paths: [lib/motorctl/src/encoder.c, lib/motorctl/include/motorctl/encoder.h]
+
+  - id: SU-DRV8871
+    kind: unit
+    parent: SI-MOTORCTL
+    name: H-bridge input mapping (DRV8871 truth table)
+    paths: [lib/motorctl/src/drv8871.c, lib/motorctl/include/motorctl/drv8871.h]
+
+  - id: SU-CANPROTO
+    kind: unit
+    parent: SI-MOTORCTL
+    name: CAN frame packing, CRC-8 and validation
+    paths: [lib/motorctl/src/canproto.c, lib/motorctl/include/motorctl/canproto.h]
+
+  - id: SI-UDS
+    kind: item
+    parent: SS-MCF
+    name: UDS server library (portable C11, callback interface)
+    paths: [lib/uds]
+
+  - id: SU-UDS-SERVER
+    kind: unit
+    parent: SI-UDS
+    name: UDS session, security, DID, routine and download state machine
+    paths: [lib/uds/src/uds_server.c, lib/uds/include/uds/uds_server.h]
+
+  - id: SI-EVLOG
+    kind: item
+    parent: SS-MCF
+    name: Flash event-log library (portable C11)
+    paths: [lib/evlog]
+
+  - id: SU-EVLOG
+    kind: unit
+    parent: SI-EVLOG
+    name: Log-structured ring with CRC-32 records and sector headers
+    paths: [lib/evlog/src/evlog.c, lib/evlog/include/evlog/evlog.h]
+
+  - id: SI-J1939
+    kind: item
+    parent: SS-MCF
+    name: J1939 library (portable C11)
+    paths: [lib/j1939]
+
+  - id: SU-J1939-TP
+    kind: unit
+    parent: SI-J1939
+    name: Identifier codec, NAME, BAM and RTS/CTS sender
+    paths: [lib/j1939/src/j1939.c, lib/j1939/include/j1939/j1939.h]
+
+  - id: SU-J1939-DIAG
+    kind: unit
+    parent: SI-J1939
+    name: Fault-to-DTC map, DM1/DM2 state, DM3 clear
+    paths: [lib/j1939/src/j1939_diag.c, lib/j1939/include/j1939/j1939_diag.h]
+
+  # ------------------------------------------------------- Zephyr application
+  - id: SI-APP
+    kind: item
+    parent: SS-MCF
+    name: Zephyr application (threads, drivers, glue)
+    paths: [app/src]
+
+  - id: SU-APP-MAIN
+    kind: unit
+    parent: SI-APP
+    name: Start-up sequence
+    paths: [app/src/main.c, app/src/fw_version.h]
+
+  - id: SU-APP-MOTOR
+    kind: unit
+    parent: SI-APP
+    name: Control tick, current and speed threads, locking, loop statistics
+    paths: [app/src/motor.c, app/src/motor.h]
+
+  - id: SU-APP-CANIF
+    kind: unit
+    parent: SI-APP
+    name: CAN receive / transmit threads, stale-counter check, motion inhibit
+    paths: [app/src/can_if.c, app/src/can_if.h]
+
+  - id: SU-APP-SHELL
+    kind: unit
+    parent: SI-APP
+    name: Shell commands (motor ...)
+    paths: [app/src/shell_cmds.c]
+
+  - id: SU-APP-STORAGE
+    kind: unit
+    parent: SI-APP
+    name: Parameter store, fault-monitor thread, event-log flash binding
+    paths: [app/src/storage.c, app/src/storage.h, app/src/evlog_fa.c, app/src/evlog_fa.h]
+
+  - id: SU-APP-UDS
+    kind: unit
+    parent: SI-APP
+    name: ISO-TP transport, application DIDs / routines, slot-2 flash backend
+    paths: [app/src/uds_if.c, app/src/uds_if.h, app/src/uds_app.c, app/src/uds_app.h,
+            app/src/uds_flash.c, app/src/uds_flash.h]
+
+  - id: SU-APP-J1939
+    kind: unit
+    parent: SI-APP
+    name: J1939 node (address claim, requests, DM1 timing, DM11)
+    paths: [app/src/j1939_if.c, app/src/j1939_if.h]
+
+  - id: SI-HAL
+    kind: item
+    parent: SS-MCF
+    name: Board backend (selected at build time)
+    paths: [app/src/hal.h]
+
+  - id: SU-HAL-SIM
+    kind: unit
+    parent: SI-HAL
+    name: native_sim backend (plant model, simulated ADC / encoder / PWM)
+    paths: [app/src/hal_sim.c, app/src/hal_sim.h]
+
+  - id: SU-HAL-STM32
+    kind: unit
+    parent: SI-HAL
+    name: NUCLEO-G474RE backend (TIM1 PWM, ADC1, TIM3 QDEC, TIM6 tick)
+    paths: [app/src/hal_stm32.c, app/boards/nucleo_g474re.overlay]
+
+  # ------------------------------------------------------------- test support
+  - id: TS-PLANT
+    kind: test-support
+    parent: SS-MCF
+    name: DC motor, bridge and sense-chain model (SIL only)
+    paths: [sim/plant]
+
+  # --------------------------------------------------------------------- SOUP
+  - id: SOUP-01
+    kind: soup
+    parent: SS-MCF
+    name: Zephyr RTOS (kernel, drivers, CAN, ISO-TP, flash map, NVS, settings, shell, logging)
+    paths: []
+
+  - id: SOUP-02
+    kind: soup
+    parent: SS-MCF
+    name: picolibc (C library)
+    paths: []
+
+  - id: SOUP-03
+    kind: soup
+    parent: SS-MCF
+    name: hal_stm32 (STM32Cube HAL / LL as packaged for Zephyr)
+    paths: []
+
+  - id: SOUP-04
+    kind: soup
+    parent: SS-MCF
+    name: CMSIS and CMSIS 6 (Arm core headers)
+    paths: []

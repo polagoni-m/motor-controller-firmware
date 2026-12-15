@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/mayank/ws/hil-uds/.venv/bin/python
+rootdir: /home/mayank/ws/mcf-62304
+collecting ... collected 17 items
+
+tests/lifecycle/test_trace.py::test_repository_trace_has_no_dangling_references PASSED [  5%]
+tests/lifecycle/test_trace.py::test_generated_documents_are_up_to_date PASSED [ 11%]
+tests/lifecycle/test_trace.py::test_discovery_matches_twister_identifiers PASSED [ 17%]
+tests/lifecycle/test_trace.py::test_gaps_are_reported_not_hidden PASSED  [ 23%]
+tests/lifecycle/test_trace.py::test_unknown_architecture_item_fails PASSED [ 29%]
+tests/lifecycle/test_trace.py::test_test_missing_from_sources_fails PASSED [ 35%]
+tests/lifecycle/test_trace.py::test_test_missing_from_run_record_fails PASSED [ 41%]
+tests/lifecycle/test_trace.py::test_failed_test_fails PASSED             [ 47%]
+tests/lifecycle/test_trace.py::test_pytest_missing_from_log_fails PASSED [ 52%]
+tests/lifecycle/test_trace.py::test_missing_evidence_file_fails PASSED   [ 58%]
+tests/lifecycle/test_trace.py::test_missing_item_path_fails PASSED       [ 64%]
+tests/lifecycle/test_trace.py::test_control_with_unknown_requirement_fails PASSED [ 70%]
+tests/lifecycle/test_trace.py::test_hazard_with_unknown_control_fails PASSED [ 76%]
+tests/lifecycle/test_trace.py::test_duplicate_id_fails PASSED            [ 82%]
+tests/lifecycle/test_trace.py::test_credit_for_unverified_control_fails PASSED [ 88%]
+tests/lifecycle/test_trace.py::test_coverage_none_with_tests_fails PASSED [ 94%]
+tests/lifecycle/test_trace.py::test_cli_exits_nonzero_on_dangling_reference PASSED [100%]
+
+============================== 17 passed in 0.54s ==============================
