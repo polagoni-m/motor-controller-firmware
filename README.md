@@ -10,7 +10,8 @@ parameters and a power-loss-tolerant flash event log, a SAE J1939 node
 (address claim, requests, DM1/DM2 from the fault manager, BAM and RTS/CTS),
 and a
 software-in-the-loop (SIL) test harness that runs the real firmware threads
-against a motor model on `native_sim`.
+against a motor model on `native_sim`. Branch `foc` adds field-oriented
+control of a PMSM against a simulated PMSM plant (see below).
 
 ![SIL speed step](results/speed_step.gif)
 
@@ -513,6 +514,57 @@ behaviour against written requirements.
 | NUCLEO build footprint (build only) | 141,384 B flash, 49,936 B RAM (uds-can-nvs: 135,380 B / 46,096 B) |
 | DBC check ([dbc_pytest_output.txt](results/j1939/dbc_pytest_output.txt)) | 9 passed |
 
+## Field-oriented control of a PMSM (branch `foc`)
+
+Branch `foc` adds field-oriented control for a three-phase PMSM/BLDC motor
+beside the brushed-DC controller, tested against a **simulated PMSM plant
+(SIL on native_sim)**. No motor, inverter or current-sense hardware was
+used, the FOC build has not run on the STM32 (NUCLEO-G474RE FOC build is
+build-only), and the motor parameters are generic typical values for a
+small 4-pole motor on an 18 V bus, not a product's data. Design, tuning
+and limits: [docs/foc.md](docs/foc.md).
+
+* `lib/foc` (single-precision float for the Cortex-M4F FPU): Clarke/Park,
+  min-max-injection SVPWM with hexagon clipping and a d-priority voltage
+  limit, d/q PI current loops at 20 kHz tuned by pole-zero cancellation with
+  decoupling, anti-windup and delay compensation, a 2 kHz 2-DOF speed PI,
+  encoder angle with a two-step alignment, an extended back-EMF observer
+  with a PLL, sensorless I-f start-up with handover, hybrid
+  encoder/observer switching, encoder-loss fallback, and over-current,
+  bus-voltage, stall, encoder and observer faults.
+* `sim/plant/src/pmsm.c`: dq PMSM (Rs, Ld != Lq, flux linkage, pole pairs),
+  J/B/load torque, inverter with dead time and a bus with source
+  resistance, 12-bit current and voltage ADC with noise and offsets,
+  4096-count encoder.
+* Selected with `-DFILE_SUFFIX=foc` (`CONFIG_MOTOR_FOC`); the DC build is
+  unchanged.
+
+```bash
+west build -b native_sim app -d build/foc -- -DFILE_SUFFIX=foc   # FOC app on the plant
+tools/run_foc_sil.sh                                              # -> results/foc/
+python3 -m pytest tests/foc_py -v -p no:cacheprovider             # offline checks
+```
+
+| foc branch, SIL on native_sim ([`results/foc/`](results/foc/requirements.md)) | Value |
+|---|---|
+| Requirements (`tests/foc_sil/src/foc_requirements.h`) | 33 / 33 PASS |
+| FOC Ztest cases: unit / SIL | 29 / 29, 12 / 12 passed |
+| pytest (offline analysis) | 11 passed |
+| d-axis current step 0 -> 10 A: rise, overshoot, settling | 0.15 ms, 2.11 %, 0.45 ms (1 kHz design; sampled-loop prediction 0.15 ms, 2.53 %) |
+| Speed step 3000 -> 3500 rpm: rise, overshoot | 8.5 ms, 0.093 % |
+| 0.15 N m load step at 5000 rpm: dip, recovery to 1 % | 8.78 %, 31.55 ms |
+| Observer angle error vs true angle, 2000-14000 rpm: worst RMS / peak | 0.18 / 0.63 deg el (same nominal parameters in plant and observer) |
+| Sensorless start to 6000 rpm: handover angle error, time to speed | 0.19 deg at 0.80 s, 1.24 s |
+| Over-current (45 A) trip / encoder freeze at 6000 rpm detected | same period / 50 us, speed within 0.051 % on the observer |
+| Encoder freeze at 500 rpm (below the observer range) | ENC fault after 15.3 ms |
+| All twister test cases, native_sim ([twister_summary.md](results/foc/twister_summary.md)) | 228 / 228 passed (j1939: 186; +29 FOC unit, +12 FOC SIL, +1 FOC app console) |
+| NUCLEO-G474RE FOC build (build only, never run) | 101,172 B flash, 19,405 B RAM; DC build unchanged at 141,384 B / 49,936 B |
+
+Two requirement limits changed after the first SIL run: the load-dip limit
+(5 % -> 12 %, replaced by a bound derived from the design) and a new
+FOC-11b (stuck-encoder trip); see docs/foc.md. Field weakening is
+not implemented.
+
 ## NUCLEO-G474RE pin mapping
 
 | Signal | Pin | Arduino | Peripheral |
@@ -634,8 +686,11 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
 6. On hardware: power-cycle the board during event-log appends and
    parameter saves, measure page-erase time, and handle flash ECC errors
    (NMI) when reading a torn record.
-7. Position loop on top of the speed loop. (Field-oriented control is out of
-   scope: this is a brushed DC motor.)
+7. Position loop on top of the speed loop.
+8. FOC (branch `foc`): field weakening, MTPA for the salient motor, observer
+   tests with parameter mismatch, ADC injected conversions triggered by TIM1
+   with the current loop in the ADC interrupt, and a run on a motor and
+   inverter.
 
 ## License
 
