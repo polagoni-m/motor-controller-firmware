@@ -1,0 +1,36 @@
+/*
+ * nrf52_bsim flash layout (4 KiB pages). The board's single 512 KiB
+ * storage_partition is cut down to make room for the parameter store
+ * (settings/NVS, also holding the Bluetooth bonds) and the event log.
+ *
+ *   storage_partition  0x00000  256 KiB  (unused)
+ *   params_partition   0x40000   16 KiB  settings / NVS
+ *   evlog_partition    0x44000   32 KiB  event log ring
+ *
+ * Copyright (c) 2026 polagoni-m
+ * SPDX-License-Identifier: MIT
+ */
+
+/ {
+	chosen {
+		zephyr,settings-partition = &params_partition;
+	};
+};
+
+&storage_partition {
+	reg = <0x00000000 DT_SIZE_K(256)>;
+};
+
+&flash0 {
+	partitions {
+		params_partition: partition@40000 {
+			reg = <0x00040000 DT_SIZE_K(16)>;
+			label = "params";
+		};
+
+		evlog_partition: partition@44000 {
+			reg = <0x00044000 DT_SIZE_K(32)>;
+			label = "evlog";
+		};
+	};
+};

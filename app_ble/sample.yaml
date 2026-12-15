@@ -1,0 +1,16 @@
+sample:
+  name: motor-controller-firmware-ble
+  description: >
+    Bluetooth LE build of the motor controller on nrf52_bsim (BabbleSim).
+    The bsim test scripts in tests/bsim/ble run it against a tester.
+common:
+  tags:
+    - motorctl
+    - bluetooth
+  platform_allow:
+    - nrf52_bsim/native
+  integration_platforms:
+    - nrf52_bsim/native
+  build_only: true
+tests:
+  motorctl.ble.app: {}
