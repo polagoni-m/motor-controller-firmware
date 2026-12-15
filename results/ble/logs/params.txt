@@ -1,0 +1,83 @@
+# params: tester RESULT/CHECK lines, then firmware events
+d_01: @00:00:03.350325  CHECK test=params PASS read_default node_id=1 err=0
+d_01: @00:00:03.380332  CHECK test=params PASS read_default i_max_ma=1500 err=0
+d_01: @00:00:03.410332  CHECK test=params PASS read_default speed_bw_chz=1000 err=0
+d_01: @00:00:03.440332  CHECK test=params PASS read_default sp_weight_milli=500 err=0
+d_01: @00:00:03.470873  CHECK test=params PASS write_valid node_id=5 err=0x00 write_ms=30.541
+d_01: @00:00:03.500880  CHECK test=params PASS write_valid i_max_ma=1200 err=0x00 write_ms=30.007
+d_01: @00:00:03.530880  CHECK test=params PASS write_valid speed_bw_chz=800 err=0x00 write_ms=30.000
+d_01: @00:00:03.560880  CHECK test=params PASS write_valid sp_weight_milli=600 err=0x00 write_ms=30.000
+d_01: @00:00:03.590324  CHECK test=params PASS read_back node_id=5 expected=5
+d_01: @00:00:03.620333  CHECK test=params PASS read_back i_max_ma=1200 expected=1200
+d_01: @00:00:03.650332  CHECK test=params PASS read_back speed_bw_chz=800 expected=800
+d_01: @00:00:03.680332  CHECK test=params PASS read_back sp_weight_milli=600 expected=600
+d_01: @00:00:03.770332  CHECK test=params PASS i_max_min_100 att_err=0x00 expected=0x00 stored=100
+d_01: @00:00:03.860332  CHECK test=params PASS i_max_max_1500 att_err=0x00 expected=0x00 stored=1500
+d_01: @00:00:03.950332  CHECK test=params PASS i_max_99 att_err=0xff expected=0xff stored=1500
+d_01: @00:00:04.040332  CHECK test=params PASS i_max_1501 att_err=0xff expected=0xff stored=1500
+d_01: @00:00:04.130332  CHECK test=params PASS i_max_0 att_err=0xff expected=0xff stored=1500
+d_01: @00:00:04.220333  CHECK test=params PASS i_max_65535 att_err=0xff expected=0xff stored=1500
+d_01: @00:00:04.310332  CHECK test=params PASS speed_bw_min_200 att_err=0x00 expected=0x00 stored=200
+d_01: @00:00:04.400332  CHECK test=params PASS speed_bw_max_1500 att_err=0x00 expected=0x00 stored=1500
+d_01: @00:00:04.490333  CHECK test=params PASS speed_bw_199 att_err=0xff expected=0xff stored=1500
+d_01: @00:00:04.580332  CHECK test=params PASS speed_bw_1501 att_err=0xff expected=0xff stored=1500
+d_01: @00:00:04.670332  CHECK test=params PASS sp_weight_min_0 att_err=0x00 expected=0x00 stored=0
+d_01: @00:00:04.760333  CHECK test=params PASS sp_weight_max_1000 att_err=0x00 expected=0x00 stored=1000
+d_01: @00:00:04.850333  CHECK test=params PASS sp_weight_1001 att_err=0xff expected=0xff stored=1000
+d_01: @00:00:04.940324  CHECK test=params PASS node_min_1 att_err=0x00 expected=0x00 stored=1
+d_01: @00:00:05.030324  CHECK test=params PASS node_max_127 att_err=0x00 expected=0x00 stored=127
+d_01: @00:00:05.120325  CHECK test=params PASS node_0 att_err=0xff expected=0xff stored=127
+d_01: @00:00:05.210324  CHECK test=params PASS node_128 att_err=0xff expected=0xff stored=127
+d_01: @00:00:05.300324  CHECK test=params PASS node_255 att_err=0xff expected=0xff stored=127
+d_01: @00:00:05.330348  CHECK test=params PASS i_max_len_1 att_err=0x0d
+d_01: @00:00:05.360348  CHECK test=params PASS i_max_len_3 att_err=0x0d
+d_01: @00:00:05.390349  CHECK test=params PASS node_len_2 att_err=0x0d
+d_01: @00:00:05.420348  CHECK test=params PASS ctl_unknown_opcode att_err=0x80
+d_01: @00:00:05.450348  CHECK test=params PASS ctl_speed_250rpm_rejected att_err=0xff
+d_01: @00:00:05.480348  CHECK test=params PASS ctl_speed_short att_err=0x0d
+d_01: @00:00:05.510349  CHECK test=params PASS ctl_period_5ms_rejected att_err=0xff
+d_01: @00:00:05.540348  CHECK test=params PASS ctl_period_2000ms_rejected att_err=0xff
+d_01: @00:00:05.570316  CHECK test=params PASS ctl_period_20ms att_err=0x00
+d_01: @00:00:05.600317  CHECK test=params PASS ctl_speed_60rpm att_err=0x00
+d_01: @00:00:05.630316  CHECK test=params PASS ctl_stop att_err=0x00
+d_01: @00:00:05.630316  RESULT test=params param_writes=12 write_rsp_mean_ms=30.411 write_rsp_max_ms=30.549
+d_01: @00:00:05.630316  RESULT test=params interval_us=15000 latency=0 supervision_timeout_ms=1000 att_mtu=23 tx_phy=1 rx_phy=1 tx_max_len=27 rx_max_len=27
+d_01: @00:00:05.630316  RESULT test=params checks=41 failed=0
+# firmware
+d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
+d_00: @00:00:00.000086  [00:00:00.000,061] <wrn> bt_id: No static addresses stored in controller
+d_00: @00:00:00.221798  storage: params defaults, event log 2 records in 8 x 4096 B sectors
+d_00: @00:00:00.221798  params: node 1, i_max 1500 mA, speed bw 1000 x 0.01 Hz, b 500 x 0.001
+d_00: @00:00:00.253052  current-sense offset calibrated, state ready, VM 12.00 V
+d_00: @00:00:00.253052  [00:00:00.253,051] <inf> ble_svc: advertising
+d_00: @00:00:00.253052  BLE: advertising as "MCF-BLE", telemetry every 20 ms
+d_00: @00:00:00.253052  ready
+d_00: @00:00:01.068688  [00:00:01.068,664] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:02.016487  [00:00:02.016,479] <inf> ble_svc: pairing: passkey requested from the central
+d_00: @00:00:03.308222  [00:00:03.308,197] <inf> ble_svc: pairing complete, bonded 1
+d_00: @00:00:03.308222  [00:00:03.308,197] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:03.458096  [00:00:03.458,068] <inf> ble_svc: param node_id saved (applied at the next reset)
+d_00: @00:00:03.486599  [00:00:03.486,572] <inf> ble_svc: param i_max saved (applied at the next reset)
+d_00: @00:00:03.516598  [00:00:03.516,571] <inf> ble_svc: param speed_bw saved (applied at the next reset)
+d_00: @00:00:03.546597  [00:00:03.546,569] <inf> ble_svc: param sp_weight saved (applied at the next reset)
+d_00: @00:00:03.726589  [00:00:03.726,562] <inf> ble_svc: param i_max saved (applied at the next reset)
+d_00: @00:00:03.816586  [00:00:03.816,558] <inf> ble_svc: param i_max saved (applied at the next reset)
+d_00: @00:00:03.905118  [00:00:03.905,090] <wrn> ble_svc: param i_max: out of range
+d_00: @00:00:03.995119  [00:00:03.995,117] <wrn> ble_svc: param i_max: out of range
+d_00: @00:00:04.085118  [00:00:04.085,113] <wrn> ble_svc: param i_max: out of range
+d_00: @00:00:04.175118  [00:00:04.175,109] <wrn> ble_svc: param i_max: out of range
+d_00: @00:00:04.266598  [00:00:04.266,571] <inf> ble_svc: param speed_bw saved (applied at the next reset)
+d_00: @00:00:04.356594  [00:00:04.356,567] <inf> ble_svc: param speed_bw saved (applied at the next reset)
+d_00: @00:00:04.445118  [00:00:04.445,098] <wrn> ble_svc: param speed_bw: out of range
+d_00: @00:00:04.535118  [00:00:04.535,095] <wrn> ble_svc: param speed_bw: out of range
+d_00: @00:00:04.626583  [00:00:04.626,556] <inf> ble_svc: param sp_weight saved (applied at the next reset)
+d_00: @00:00:04.716580  [00:00:04.716,552] <inf> ble_svc: param sp_weight saved (applied at the next reset)
+d_00: @00:00:04.805118  [00:00:04.805,114] <wrn> ble_svc: param sp_weight: out of range
+d_00: @00:00:04.896572  [00:00:04.896,545] <inf> ble_svc: param node_id saved (applied at the next reset)
+d_00: @00:00:04.986599  [00:00:04.986,572] <inf> ble_svc: param node_id saved (applied at the next reset)
+d_00: @00:00:05.075110  [00:00:05.075,103] <wrn> ble_svc: param node_id: out of range
+d_00: @00:00:05.165110  [00:00:05.165,100] <wrn> ble_svc: param node_id: out of range
+d_00: @00:00:05.255110  [00:00:05.255,096] <wrn> ble_svc: param node_id: out of range
+d_00: @00:00:05.555126  [00:00:05.555,114] <inf> ble_svc: control op 0x04 arg 20
+d_00: @00:00:05.585126  [00:00:05.585,113] <inf> ble_svc: control op 0x01 arg 600
+d_00: @00:00:05.615111  [00:00:05.615,081] <inf> ble_svc: control op 0x02 arg 0

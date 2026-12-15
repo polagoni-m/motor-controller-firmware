@@ -1,0 +1,20 @@
+# throughput_phy1_dle0_mtu23_ci12: tester RESULT/CHECK lines, then firmware events
+d_01: @00:00:01.970357  RESULT test=throughput interval_us=15000 latency=0 supervision_timeout_ms=1000 att_mtu=23 tx_phy=1 rx_phy=1 tx_max_len=27 rx_max_len=27
+d_01: @00:00:02.000284  CHECK test=throughput PASS subscribe_stream err=0
+d_01: @00:00:08.012524  RESULT test=throughput phy=1 dle=0 mtu_req=23 ci_units=12 payload_bytes=20 window_ms=5000.030 pdus=6999 bytes=139980 throughput_bps=223966 notifications_per_s=1399.791 missing=0 bad=0
+d_01: @00:00:08.012524  CHECK test=throughput PASS stream_data pdus=6999
+d_01: @00:00:08.012524  CHECK test=throughput PASS stream_in_order missing=0
+d_01: @00:00:08.012524  CHECK test=throughput PASS stream_pattern bad=0
+d_01: @00:00:08.012524  RESULT test=throughput checks=4 failed=0
+# firmware
+d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
+d_00: @00:00:00.000086  [00:00:00.000,061] <wrn> bt_id: No static addresses stored in controller
+d_00: @00:00:00.221798  storage: params defaults, event log 2 records in 8 x 4096 B sectors
+d_00: @00:00:00.221798  params: node 1, i_max 1500 mA, speed bw 1000 x 0.01 Hz, b 500 x 0.001
+d_00: @00:00:00.253052  current-sense offset calibrated, state ready, VM 12.00 V
+d_00: @00:00:00.253052  [00:00:00.253,051] <inf> ble_svc: advertising
+d_00: @00:00:00.253052  BLE: advertising as "MCF-BLE", telemetry every 20 ms
+d_00: @00:00:00.253052  ready
+d_00: @00:00:01.068688  [00:00:01.068,664] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:01.985086  [00:00:01.985,076] <inf> ble_svc: stream notifications on
+d_00: @00:00:08.000762  [00:00:08.000,732] <inf> ble_svc: stream notifications off

@@ -1,0 +1,41 @@
+# unauth: tester RESULT/CHECK lines, then firmware events
+d_01: @00:00:02.000316  CHECK test=unauth PASS plain_param_write_rejected att_err=0x05
+d_01: @00:00:02.030316  CHECK test=unauth PASS plain_control_write_rejected att_err=0x05
+d_01: @00:00:02.060300  CHECK test=unauth PASS plain_read_allowed att_err=0x00 value=1500
+d_01: @00:00:02.105452  CHECK test=unauth PASS plain_subscribe_allowed err=0
+d_01: @00:00:02.315284  CHECK test=unauth PASS just_works_pairing err=0 level=2
+d_01: @00:00:02.345349  CHECK test=unauth PASS just_works_param_write_rejected att_err=0x05
+d_01: @00:00:02.375348  CHECK test=unauth PASS just_works_control_write_rejected att_err=0x05
+d_01: @00:00:02.665913  CHECK test=unauth PASS wrong_passkey_pairing_fails security_err=1
+d_01: @00:00:02.665913  RESULT test=unauth wrong_passkey_security_err=1
+d_01: @00:00:02.695937  CHECK test=unauth PASS wrong_passkey_param_write_rejected att_err=0x05
+d_01: @00:00:04.251025  CHECK test=unauth PASS authenticated_param_write_accepted att_err=0x00
+d_01: @00:00:04.280478  CHECK test=unauth PASS authenticated_value_stored value=1200
+d_01: @00:00:04.280478  RESULT test=unauth checks=11 failed=0
+# firmware
+d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
+d_00: @00:00:00.000086  [00:00:00.000,061] <wrn> bt_id: No static addresses stored in controller
+d_00: @00:00:00.221798  storage: params defaults, event log 2 records in 8 x 4096 B sectors
+d_00: @00:00:00.221798  params: node 1, i_max 1500 mA, speed bw 1000 x 0.01 Hz, b 500 x 0.001
+d_00: @00:00:00.253052  current-sense offset calibrated, state ready, VM 12.00 V
+d_00: @00:00:00.253052  [00:00:00.253,051] <inf> ble_svc: advertising
+d_00: @00:00:00.253052  BLE: advertising as "MCF-BLE", telemetry every 20 ms
+d_00: @00:00:00.253052  ready
+d_00: @00:00:01.068688  [00:00:01.068,664] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:02.075086  [00:00:02.075,073] <inf> ble_svc: telemetry notifications on
+d_00: @00:00:02.120087  [00:00:02.120,086] <inf> ble_svc: telemetry notifications off
+d_00: @00:00:02.300054  [00:00:02.300,048] <inf> ble_svc: pairing complete, bonded 0
+d_00: @00:00:02.300054  [00:00:02.300,048] <inf> ble_svc: security level 2 (LE Secure Connections)
+d_00: @00:00:02.390290  [00:00:02.390,289] <inf> ble_svc: disconnected: reason 0x13; telem sent 2 dropped 0, stream 0, param writes 0 rejected 0, control 0 rejected 0
+d_00: @00:00:02.390290  [00:00:02.390,289] <inf> ble_svc: advertising
+d_00: @00:00:02.424309  [00:00:02.424,285] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:02.592107  [00:00:02.592,102] <inf> ble_svc: pairing: passkey requested from the central
+d_00: @00:00:02.650804  [00:00:02.650,787] <wrn> ble_svc: security failed: level 1 err 1
+d_00: @00:00:02.650804  [00:00:02.650,787] <wrn> ble_svc: pairing failed: 1
+d_00: @00:00:02.710878  [00:00:02.710,876] <inf> ble_svc: disconnected: reason 0x13; telem sent 2 dropped 0, stream 0, param writes 0 rejected 0, control 0 rejected 0
+d_00: @00:00:02.710878  [00:00:02.710,876] <inf> ble_svc: advertising
+d_00: @00:00:02.748833  [00:00:02.748,809] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:02.916631  [00:00:02.916,625] <inf> ble_svc: pairing: passkey requested from the central
+d_00: @00:00:04.208338  [00:00:04.208,312] <inf> ble_svc: pairing complete, bonded 1
+d_00: @00:00:04.208338  [00:00:04.208,312] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:04.238247  [00:00:04.238,220] <inf> ble_svc: param i_max saved (applied at the next reset)

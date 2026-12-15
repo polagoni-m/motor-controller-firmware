@@ -1,0 +1,24 @@
+# persist_a: tester RESULT/CHECK lines, then firmware events
+d_01: @00:00:03.323939  CHECK test=persist_a PASS bonded 
+d_01: @00:00:03.350873  CHECK test=persist_a PASS write param=0 value=9 err=0x00
+d_01: @00:00:03.380880  CHECK test=persist_a PASS write param=1 value=1100 err=0x00
+d_01: @00:00:03.410880  CHECK test=persist_a PASS write param=2 value=650 err=0x00
+d_01: @00:00:03.440880  CHECK test=persist_a PASS write param=3 value=400 err=0x00
+d_01: @00:00:03.455292  RESULT test=persist_a checks=5 failed=0
+# firmware
+d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
+d_00: @00:00:00.000086  [00:00:00.000,061] <wrn> bt_id: No static addresses stored in controller
+d_00: @00:00:00.221798  storage: params defaults, event log 2 records in 8 x 4096 B sectors
+d_00: @00:00:00.221798  params: node 1, i_max 1500 mA, speed bw 1000 x 0.01 Hz, b 500 x 0.001
+d_00: @00:00:00.253052  current-sense offset calibrated, state ready, VM 12.00 V
+d_00: @00:00:00.253052  [00:00:00.253,051] <inf> ble_svc: advertising
+d_00: @00:00:00.253052  BLE: advertising as "MCF-BLE", telemetry every 20 ms
+d_00: @00:00:00.253052  ready
+d_00: @00:00:01.068688  [00:00:01.068,664] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:02.016487  [00:00:02.016,479] <inf> ble_svc: pairing: passkey requested from the central
+d_00: @00:00:03.308222  [00:00:03.308,197] <inf> ble_svc: pairing complete, bonded 1
+d_00: @00:00:03.308222  [00:00:03.308,197] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:03.338070  [00:00:03.338,043] <inf> ble_svc: param node_id saved (applied at the next reset)
+d_00: @00:00:03.366604  [00:00:03.366,577] <inf> ble_svc: param i_max saved (applied at the next reset)
+d_00: @00:00:03.396603  [00:00:03.396,575] <inf> ble_svc: param speed_bw saved (applied at the next reset)
+d_00: @00:00:03.426602  [00:00:03.426,574] <inf> ble_svc: param sp_weight saved (applied at the next reset)

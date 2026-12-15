@@ -1,0 +1,1260 @@
+{
+ "connect_pair": {
+  "checks_failed": 0,
+  "checks_passed": 9,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 166
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 166
+   }
+  },
+  "results": {
+   "att_mtu": 23,
+   "bonded": 1,
+   "checks": 9,
+   "connect_ms": 68.593,
+   "discovery_ms": 771.657,
+   "enc_key_size": 16,
+   "failed": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "lesc": 1,
+   "mcs_characteristics": 7,
+   "mcs_handles": 24,
+   "pairing_ms": 1353.498,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "security_level": 4,
+   "services": 4,
+   "supervision_timeout_ms": 1000,
+   "tx_max_len": 27,
+   "tx_phy": 1
+  },
+  "status": "PASS"
+ },
+ "linkloss_hold_to4000": {
+  "checks_failed": 0,
+  "checks_passed": 4,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 200,
+    "per": 0.3247,
+    "received_ok": 416
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 416
+   }
+  },
+  "results": {
+   "checks": 4,
+   "dropped_at_source": 138,
+   "failed": 0,
+   "last_notification_before_ms": 5990.485,
+   "loss_at_ms": 6000,
+   "missing": 138,
+   "notification_gap_ms": 3014.999,
+   "notifications_after_restore_ms": 5.484,
+   "produced": 333,
+   "received": 195,
+   "restore_at_ms": 9000,
+   "supervision_timeout_ms": 4000
+  },
+  "status": "PASS"
+ },
+ "linkloss_to1000": {
+  "checks_failed": 0,
+  "checks_passed": 6,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 67,
+    "per": 0.1595,
+    "received_ok": 353
+   },
+   "rx_dev1": {
+    "errors": 33,
+    "per": 0.0853,
+    "received_ok": 354
+   }
+  },
+  "results": {
+   "checks": 6,
+   "detect_after_loss_ms": 995.213,
+   "disconnect_ms": 6995.213,
+   "failed": 0,
+   "last_notification_ms": 5990.485,
+   "loss_at_ms": 6000,
+   "notification_gap_ms": 3195.681,
+   "notifications_after_restore_ms": 186.166,
+   "reconnect_after_restore_ms": 49.214,
+   "reencrypt_ms": 51.584,
+   "restore_at_ms": 9000,
+   "supervision_timeout_ms": 1000
+  },
+  "status": "PASS"
+ },
+ "linkloss_to4000": {
+  "checks_failed": 0,
+  "checks_passed": 6,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 267,
+    "per": 0.43,
+    "received_ok": 354
+   },
+   "rx_dev1": {
+    "errors": 33,
+    "per": 0.0851,
+    "received_ok": 355
+   }
+  },
+  "results": {
+   "checks": 6,
+   "detect_after_loss_ms": 3995.213,
+   "disconnect_ms": 9995.213,
+   "failed": 0,
+   "last_notification_ms": 5990.485,
+   "loss_at_ms": 6000,
+   "notification_gap_ms": 6221.712,
+   "notifications_after_restore_ms": 212.197,
+   "reconnect_after_restore_ms": 75.246,
+   "reencrypt_ms": 51.584,
+   "restore_at_ms": 12000,
+   "supervision_timeout_ms": 4000
+  },
+  "status": "PASS"
+ },
+ "loss_att60": {
+  "checks_failed": 0,
+  "checks_passed": 6,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 846
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 846
+   }
+  },
+  "results": {
+   "att_db": 60,
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 6,
+   "current_final_ma": 163,
+   "dropped_at_source": 0,
+   "duration_ms": 10000,
+   "establish_retries": 0,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "latency_max_ms": 15.459,
+   "latency_mean_ms": 7.935,
+   "latency_min_ms": 0.498,
+   "latency_p50_ms": 7.921,
+   "latency_p99_ms": 15.342,
+   "latency_samples": 500,
+   "missing": 0,
+   "period_ms": 20,
+   "produced": 500,
+   "rate_hz": 49.95,
+   "received": 500,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1197,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 115.129,
+   "temp_cdeg": 2500,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 12001
+  },
+  "status": "PASS"
+ },
+ "loss_att98": {
+  "checks_failed": 0,
+  "checks_passed": 6,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 64,
+    "per": 0.0572,
+    "received_ok": 1054
+   },
+   "rx_dev1": {
+    "errors": 251,
+    "per": 0.2245,
+    "received_ok": 867
+   }
+  },
+  "results": {
+   "att_db": 98,
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 6,
+   "current_final_ma": 163,
+   "dropped_at_source": 0,
+   "duration_ms": 10000,
+   "establish_retries": 0,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "latency_max_ms": 57.197,
+   "latency_mean_ms": 9.662,
+   "latency_min_ms": 0.498,
+   "latency_p50_ms": 9.034,
+   "latency_p99_ms": 30.983,
+   "latency_samples": 500,
+   "missing": 0,
+   "period_ms": 20,
+   "produced": 500,
+   "rate_hz": 49.951,
+   "received": 500,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1197,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 114.616,
+   "temp_cdeg": 2500,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 12000
+  },
+  "status": "PASS"
+ },
+ "loss_att98.5": {
+  "checks_failed": 0,
+  "checks_passed": 6,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 133,
+    "per": 0.0964,
+    "received_ok": 1246
+   },
+   "rx_dev1": {
+    "errors": 518,
+    "per": 0.3756,
+    "received_ok": 861
+   }
+  },
+  "results": {
+   "att_db": 98.5,
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 6,
+   "current_final_ma": 79,
+   "dropped_at_source": 0,
+   "duration_ms": 10000,
+   "establish_retries": 0,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "latency_max_ms": 73.405,
+   "latency_mean_ms": 12.956,
+   "latency_min_ms": 0.498,
+   "latency_p50_ms": 10.651,
+   "latency_p99_ms": 53.112,
+   "latency_samples": 501,
+   "missing": 0,
+   "period_ms": 20,
+   "produced": 501,
+   "rate_hz": 49.978,
+   "received": 501,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1223,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 144.683,
+   "temp_cdeg": 2500,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 12001
+  },
+  "status": "PASS"
+ },
+ "loss_att99": {
+  "checks_failed": 0,
+  "checks_passed": 6,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 332,
+    "per": 0.1734,
+    "received_ok": 1583
+   },
+   "rx_dev1": {
+    "errors": 1098,
+    "per": 0.5651,
+    "received_ok": 845
+   }
+  },
+  "results": {
+   "att_db": 99,
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 6,
+   "current_final_ma": 158,
+   "dropped_at_source": 0,
+   "duration_ms": 10000,
+   "establish_retries": 8,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "latency_max_ms": 184.042,
+   "latency_mean_ms": 28.627,
+   "latency_min_ms": 0.646,
+   "latency_p50_ms": 19.979,
+   "latency_p99_ms": 138.223,
+   "latency_samples": 505,
+   "missing": 0,
+   "period_ms": 20,
+   "produced": 505,
+   "rate_hz": 50.224,
+   "received": 505,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1197,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 175.154,
+   "temp_cdeg": 2525,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 12001
+  },
+  "status": "PASS"
+ },
+ "loss_att99.5": {
+  "checks_failed": 0,
+  "checks_passed": 6,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 606,
+    "per": 0.2399,
+    "received_ok": 1920
+   },
+   "rx_dev1": {
+    "errors": 1888,
+    "per": 0.7468,
+    "received_ok": 640
+   }
+  },
+  "results": {
+   "att_db": 99.5,
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 6,
+   "current_final_ma": 164,
+   "dropped_at_source": 115,
+   "duration_ms": 10000,
+   "establish_retries": 0,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "latency_max_ms": 655.83,
+   "latency_mean_ms": 307.21,
+   "latency_min_ms": 51.108,
+   "latency_p50_ms": 290.522,
+   "latency_p99_ms": 620.169,
+   "latency_samples": 376,
+   "missing": 115,
+   "period_ms": 20,
+   "produced": 491,
+   "rate_hz": 37.199,
+   "received": 376,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1197,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 340.851,
+   "temp_cdeg": 2500,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 12001
+  },
+  "status": "PASS"
+ },
+ "params": {
+  "checks_failed": 0,
+  "checks_passed": 41,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 324
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 312
+   }
+  },
+  "results": {
+   "att_mtu": 23,
+   "checks": 41,
+   "failed": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "param_writes": 12,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "supervision_timeout_ms": 1000,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "write_rsp_max_ms": 30.549,
+   "write_rsp_mean_ms": 30.411
+  },
+  "status": "PASS"
+ },
+ "persist_a": {
+  "checks_failed": 0,
+  "checks_passed": 5,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 171
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 167
+   }
+  },
+  "results": {
+   "checks": 5,
+   "failed": 0
+  },
+  "status": "PASS"
+ },
+ "persist_b": {
+  "checks_failed": 0,
+  "checks_passed": 7,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 78
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 78
+   }
+  },
+  "results": {
+   "checks": 7,
+   "failed": 0,
+   "reencrypt_ms": 59.928
+  },
+  "status": "PASS"
+ },
+ "telemetry_ci15_p10": {
+  "checks_failed": 0,
+  "checks_passed": 9,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 1188
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 1188
+   }
+  },
+  "results": {
+   "att_db": "-",
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 9,
+   "current_final_ma": 163,
+   "dropped_at_source": 0,
+   "duration_ms": 10000,
+   "establish_retries": 0,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "latency_max_ms": 15.459,
+   "latency_mean_ms": 8.164,
+   "latency_min_ms": 1.17,
+   "latency_p50_ms": 7.91,
+   "latency_p99_ms": 15.322,
+   "latency_samples": 1000,
+   "missing": 0,
+   "period_ms": 10,
+   "produced": 1000,
+   "rate_hz": 99.994,
+   "received": 1000,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1197,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 115.131,
+   "temp_cdeg": 2500,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 12000
+  },
+  "status": "PASS"
+ },
+ "telemetry_ci15_p20": {
+  "checks_failed": 0,
+  "checks_passed": 8,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 846
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 846
+   }
+  },
+  "results": {
+   "att_db": "-",
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 8,
+   "current_final_ma": 163,
+   "dropped_at_source": 0,
+   "duration_ms": 10000,
+   "establish_retries": 0,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "latency_max_ms": 15.459,
+   "latency_mean_ms": 7.935,
+   "latency_min_ms": 0.498,
+   "latency_p50_ms": 7.921,
+   "latency_p99_ms": 15.342,
+   "latency_samples": 500,
+   "missing": 0,
+   "period_ms": 20,
+   "produced": 500,
+   "rate_hz": 49.95,
+   "received": 500,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1197,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 115.129,
+   "temp_cdeg": 2500,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 12001
+  },
+  "status": "PASS"
+ },
+ "telemetry_ci30_p20": {
+  "checks_failed": 0,
+  "checks_passed": 8,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 676
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 676
+   }
+  },
+  "results": {
+   "att_db": "-",
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 8,
+   "current_final_ma": 164,
+   "dropped_at_source": 0,
+   "duration_ms": 10000,
+   "establish_retries": 0,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 30000,
+   "latency": 0,
+   "latency_max_ms": 30.459,
+   "latency_mean_ms": 15.795,
+   "latency_min_ms": 1.218,
+   "latency_p50_ms": 15.615,
+   "latency_p99_ms": 30.166,
+   "latency_samples": 501,
+   "missing": 0,
+   "period_ms": 20,
+   "produced": 501,
+   "rate_hz": 50.047,
+   "received": 501,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1197,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 130.831,
+   "temp_cdeg": 2475,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 12000
+  },
+  "status": "PASS"
+ },
+ "telemetry_ci50_p10": {
+  "checks_failed": 0,
+  "checks_passed": 9,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 1196
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 1195
+   }
+  },
+  "results": {
+   "att_db": "-",
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 9,
+   "current_final_ma": 165,
+   "dropped_at_source": 0,
+   "duration_ms": 10000,
+   "establish_retries": 0,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 50000,
+   "latency": 0,
+   "latency_max_ms": 98.242,
+   "latency_mean_ms": 24.824,
+   "latency_min_ms": 1.189,
+   "latency_p50_ms": 24.691,
+   "latency_p99_ms": 47.803,
+   "latency_samples": 1004,
+   "missing": 0,
+   "period_ms": 10,
+   "produced": 1004,
+   "rate_hz": 100.271,
+   "received": 1004,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1197,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 102.947,
+   "temp_cdeg": 2475,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 11999
+  },
+  "status": "PASS"
+ },
+ "telemetry_ci50_p20": {
+  "checks_failed": 0,
+  "checks_passed": 8,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 680
+   },
+   "rx_dev1": {
+    "errors": 1,
+    "per": 0.0015,
+    "received_ok": 679
+   }
+  },
+  "results": {
+   "att_db": "-",
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 8,
+   "current_final_ma": 128,
+   "dropped_at_source": 0,
+   "duration_ms": 10000,
+   "establish_retries": 0,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 50000,
+   "latency": 0,
+   "latency_max_ms": 88.33,
+   "latency_mean_ms": 25.483,
+   "latency_min_ms": 1.254,
+   "latency_p50_ms": 25.554,
+   "latency_p99_ms": 49.562,
+   "latency_samples": 502,
+   "missing": 0,
+   "period_ms": 20,
+   "produced": 502,
+   "rate_hz": 50.096,
+   "received": 502,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1197,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 101.554,
+   "temp_cdeg": 2475,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 12001
+  },
+  "status": "PASS"
+ },
+ "telemetry_ci7p5_p20": {
+  "checks_failed": 0,
+  "checks_passed": 8,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 1527
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 1527
+   }
+  },
+  "results": {
+   "att_db": "-",
+   "att_mtu": 23,
+   "bad": 0,
+   "checks": 8,
+   "current_final_ma": 167,
+   "dropped_at_source": 0,
+   "duration_ms": 10000,
+   "establish_retries": 0,
+   "failed": 0,
+   "faults": 0,
+   "interval_us": 7500,
+   "latency": 0,
+   "latency_max_ms": 7.96,
+   "latency_mean_ms": 4.211,
+   "latency_min_ms": 0.479,
+   "latency_p50_ms": 4.209,
+   "latency_p99_ms": 7.861,
+   "latency_samples": 501,
+   "missing": 0,
+   "period_ms": 20,
+   "produced": 501,
+   "rate_hz": 49.975,
+   "received": 501,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "speed_final_drpm": 1197,
+   "supervision_timeout_ms": 1000,
+   "t90_after_command_ms": 100.137,
+   "temp_cdeg": 2475,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "vm_mv": 12000
+  },
+  "status": "PASS"
+ },
+ "throughput_phy1_dle0_mtu23_ci12": {
+  "checks_failed": 0,
+  "checks_passed": 4,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 8882
+   },
+   "rx_dev1": {
+    "errors": 399,
+    "per": 0.0449,
+    "received_ok": 8484
+   }
+  },
+  "results": {
+   "att_mtu": 23,
+   "bad": 0,
+   "bytes": 139980,
+   "checks": 4,
+   "ci_units": 12,
+   "dle": 0,
+   "failed": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "missing": 0,
+   "mtu_req": 23,
+   "notifications_per_s": 1399.791,
+   "payload_bytes": 20,
+   "pdus": 6999,
+   "phy": 1,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "supervision_timeout_ms": 1000,
+   "throughput_bps": 223966,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "window_ms": 5000.03
+  },
+  "status": "PASS"
+ },
+ "throughput_phy1_dle0_mtu23_ci24": {
+  "checks_failed": 0,
+  "checks_passed": 4,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 1,
+    "per": 0.0001,
+    "received_ok": 8882
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 8883
+   }
+  },
+  "results": {
+   "att_mtu": 23,
+   "bad": 0,
+   "bytes": 146660,
+   "checks": 4,
+   "ci_units": 24,
+   "dle": 0,
+   "failed": 0,
+   "interval_us": 30000,
+   "latency": 0,
+   "missing": 0,
+   "mtu_req": 23,
+   "notifications_per_s": 1466.59,
+   "payload_bytes": 20,
+   "pdus": 7333,
+   "phy": 1,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "supervision_timeout_ms": 1000,
+   "throughput_bps": 234654,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "window_ms": 5000.031
+  },
+  "status": "PASS"
+ },
+ "throughput_phy1_dle0_mtu23_ci6": {
+  "checks_failed": 0,
+  "checks_passed": 4,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 8884
+   },
+   "rx_dev1": {
+    "errors": 800,
+    "per": 0.09,
+    "received_ok": 8085
+   }
+  },
+  "results": {
+   "att_mtu": 23,
+   "bad": 0,
+   "bytes": 133320,
+   "checks": 4,
+   "ci_units": 6,
+   "dle": 0,
+   "failed": 0,
+   "interval_us": 7500,
+   "latency": 0,
+   "missing": 0,
+   "mtu_req": 23,
+   "notifications_per_s": 1333.191,
+   "payload_bytes": 20,
+   "pdus": 6666,
+   "phy": 1,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "supervision_timeout_ms": 1000,
+   "throughput_bps": 213310,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "window_ms": 5000.031
+  },
+  "status": "PASS"
+ },
+ "throughput_phy1_dle0_mtu247_ci12": {
+  "checks_failed": 0,
+  "checks_passed": 5,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 115,
+    "per": 0.0122,
+    "received_ok": 9333
+   },
+   "rx_dev1": {
+    "errors": 56,
+    "per": 0.0062,
+    "received_ok": 9041
+   }
+  },
+  "results": {
+   "att_mtu": 247,
+   "bad": 0,
+   "bytes": 179096,
+   "checks": 5,
+   "ci_units": 12,
+   "dle": 0,
+   "failed": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "missing": 0,
+   "mtu_req": 247,
+   "notifications_per_s": 146.799,
+   "payload_bytes": 244,
+   "pdus": 734,
+   "phy": 1,
+   "rx_max_len": 27,
+   "rx_phy": 1,
+   "supervision_timeout_ms": 1000,
+   "throughput_bps": 286551,
+   "tx_max_len": 27,
+   "tx_phy": 1,
+   "window_ms": 5000.03
+  },
+  "status": "PASS"
+ },
+ "throughput_phy1_dle1_mtu247_ci12": {
+  "checks_failed": 0,
+  "checks_passed": 6,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 2479
+   },
+   "rx_dev1": {
+    "errors": 240,
+    "per": 0.0968,
+    "received_ok": 2240
+   }
+  },
+  "results": {
+   "att_mtu": 247,
+   "bad": 0,
+   "bytes": 439444,
+   "checks": 6,
+   "ci_units": 12,
+   "dle": 1,
+   "failed": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "missing": 0,
+   "mtu_req": 247,
+   "notifications_per_s": 360.197,
+   "payload_bytes": 244,
+   "pdus": 1801,
+   "phy": 1,
+   "rx_max_len": 251,
+   "rx_phy": 1,
+   "supervision_timeout_ms": 1000,
+   "throughput_bps": 703106,
+   "tx_max_len": 251,
+   "tx_phy": 1,
+   "window_ms": 5000.03
+  },
+  "status": "PASS"
+ },
+ "throughput_phy1_dle1_mtu247_ci24": {
+  "checks_failed": 0,
+  "checks_passed": 6,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 199,
+    "per": 0.0744,
+    "received_ok": 2477
+   },
+   "rx_dev1": {
+    "errors": 1,
+    "per": 0.0004,
+    "received_ok": 2477
+   }
+  },
+  "results": {
+   "att_mtu": 247,
+   "bad": 0,
+   "bytes": 488000,
+   "checks": 6,
+   "ci_units": 24,
+   "dle": 1,
+   "failed": 0,
+   "interval_us": 30000,
+   "latency": 0,
+   "missing": 0,
+   "mtu_req": 247,
+   "notifications_per_s": 399.997,
+   "payload_bytes": 244,
+   "pdus": 2000,
+   "phy": 1,
+   "rx_max_len": 251,
+   "rx_phy": 1,
+   "supervision_timeout_ms": 1000,
+   "throughput_bps": 780795,
+   "tx_max_len": 251,
+   "tx_phy": 1,
+   "window_ms": 5000.031
+  },
+  "status": "PASS"
+ },
+ "throughput_phy2_dle1_mtu247_ci12": {
+  "checks_failed": 0,
+  "checks_passed": 7,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 4486
+   },
+   "rx_dev1": {
+    "errors": 401,
+    "per": 0.0894,
+    "received_ok": 4086
+   }
+  },
+  "results": {
+   "att_mtu": 247,
+   "bad": 0,
+   "bytes": 813252,
+   "checks": 7,
+   "ci_units": 12,
+   "dle": 1,
+   "failed": 0,
+   "interval_us": 15000,
+   "latency": 0,
+   "missing": 0,
+   "mtu_req": 247,
+   "notifications_per_s": 666.595,
+   "payload_bytes": 244,
+   "pdus": 3333,
+   "phy": 2,
+   "rx_max_len": 251,
+   "rx_phy": 2,
+   "supervision_timeout_ms": 1000,
+   "throughput_bps": 1301195,
+   "tx_max_len": 251,
+   "tx_phy": 2,
+   "window_ms": 5000.031
+  },
+  "status": "PASS"
+ },
+ "throughput_phy2_dle1_mtu247_ci24": {
+  "checks_failed": 0,
+  "checks_passed": 7,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 4484
+   },
+   "rx_dev1": {
+    "errors": 199,
+    "per": 0.0444,
+    "received_ok": 4286
+   }
+  },
+  "results": {
+   "att_mtu": 247,
+   "bad": 0,
+   "bytes": 854000,
+   "checks": 7,
+   "ci_units": 24,
+   "dle": 1,
+   "failed": 0,
+   "interval_us": 30000,
+   "latency": 0,
+   "missing": 0,
+   "mtu_req": 247,
+   "notifications_per_s": 699.995,
+   "payload_bytes": 244,
+   "pdus": 3500,
+   "phy": 2,
+   "rx_max_len": 251,
+   "rx_phy": 2,
+   "supervision_timeout_ms": 1000,
+   "throughput_bps": 1366391,
+   "tx_max_len": 251,
+   "tx_phy": 2,
+   "window_ms": 5000.03
+  },
+  "status": "PASS"
+ },
+ "throughput_phy2_dle1_mtu247_ci40": {
+  "checks_failed": 0,
+  "checks_passed": 7,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 4405
+   },
+   "rx_dev1": {
+    "errors": 120,
+    "per": 0.0272,
+    "received_ok": 4286
+   }
+  },
+  "results": {
+   "att_mtu": 247,
+   "bad": 0,
+   "bytes": 854000,
+   "checks": 7,
+   "ci_units": 40,
+   "dle": 1,
+   "failed": 0,
+   "interval_us": 50000,
+   "latency": 0,
+   "missing": 0,
+   "mtu_req": 247,
+   "notifications_per_s": 699.995,
+   "payload_bytes": 244,
+   "pdus": 3500,
+   "phy": 2,
+   "rx_max_len": 251,
+   "rx_phy": 2,
+   "supervision_timeout_ms": 1000,
+   "throughput_bps": 1366391,
+   "tx_max_len": 251,
+   "tx_phy": 2,
+   "window_ms": 5000.031
+  },
+  "status": "PASS"
+ },
+ "throughput_phy2_dle1_mtu247_ci6": {
+  "checks_failed": 0,
+  "checks_passed": 7,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 4888
+   },
+   "rx_dev1": {
+    "errors": 70,
+    "per": 0.0168,
+    "received_ok": 4086
+   }
+  },
+  "results": {
+   "att_mtu": 247,
+   "bad": 0,
+   "bytes": 813252,
+   "checks": 7,
+   "ci_units": 6,
+   "dle": 1,
+   "failed": 0,
+   "interval_us": 7500,
+   "latency": 0,
+   "missing": 0,
+   "mtu_req": 247,
+   "notifications_per_s": 666.596,
+   "payload_bytes": 244,
+   "pdus": 3333,
+   "phy": 2,
+   "rx_max_len": 251,
+   "rx_phy": 2,
+   "supervision_timeout_ms": 1000,
+   "throughput_bps": 1301195,
+   "tx_max_len": 251,
+   "tx_phy": 2,
+   "window_ms": 5000.03
+  },
+  "status": "PASS"
+ },
+ "unauth": {
+  "checks_failed": 0,
+  "checks_passed": 11,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 232
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 233
+   }
+  },
+  "results": {
+   "checks": 11,
+   "failed": 0,
+   "wrong_passkey_security_err": 1
+  },
+  "status": "PASS"
+ },
+ "write_disc": {
+  "checks_failed": 0,
+  "checks_passed": 7,
+  "failed_checks": [],
+  "phy_packet_errors": {
+   "rx_dev0": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 277
+   },
+   "rx_dev1": {
+    "errors": 0,
+    "per": 0.0,
+    "received_ok": 277
+   }
+  },
+  "results": {
+   "applied": 6,
+   "checks": 7,
+   "cycle_ms": 295.166,
+   "disconnect_after_us": 40000,
+   "failed": 0,
+   "iter": 5,
+   "iterations": 6,
+   "outcome": "applied",
+   "write_acked": 1
+  },
+  "status": "PASS"
+ }
+}

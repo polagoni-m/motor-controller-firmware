@@ -1,0 +1,26 @@
+# throughput_phy2_dle1_mtu247_ci6: tester RESULT/CHECK lines, then firmware events
+d_01: @00:00:01.152800  CHECK test=throughput PASS mtu_exchange err=0
+d_01: @00:00:01.167816  CHECK test=throughput PASS data_length_update err=0
+d_01: @00:00:01.227668  CHECK test=throughput PASS phy_2m err=0
+d_01: @00:00:01.527724  RESULT test=throughput interval_us=7500 latency=0 supervision_timeout_ms=1000 att_mtu=247 tx_phy=2 rx_phy=2 tx_max_len=251 rx_max_len=251
+d_01: @00:00:01.542688  CHECK test=throughput PASS subscribe_stream err=0
+d_01: @00:00:07.569364  RESULT test=throughput phy=2 dle=1 mtu_req=247 ci_units=6 payload_bytes=244 window_ms=5000.030 pdus=3333 bytes=813252 throughput_bps=1301195 notifications_per_s=666.596 missing=0 bad=0
+d_01: @00:00:07.569364  CHECK test=throughput PASS stream_data pdus=3333
+d_01: @00:00:07.569364  CHECK test=throughput PASS stream_in_order missing=0
+d_01: @00:00:07.569364  CHECK test=throughput PASS stream_pattern bad=0
+d_01: @00:00:07.569364  RESULT test=throughput checks=7 failed=0
+# firmware
+d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
+d_00: @00:00:00.000086  [00:00:00.000,061] <wrn> bt_id: No static addresses stored in controller
+d_00: @00:00:00.221798  storage: params defaults, event log 2 records in 8 x 4096 B sectors
+d_00: @00:00:00.221798  params: node 1, i_max 1500 mA, speed bw 1000 x 0.01 Hz, b 500 x 0.001
+d_00: @00:00:00.253052  current-sense offset calibrated, state ready, VM 12.00 V
+d_00: @00:00:00.253052  [00:00:00.253,051] <inf> ble_svc: advertising
+d_00: @00:00:00.253052  BLE: advertising as "MCF-BLE", telemetry every 20 ms
+d_00: @00:00:00.253052  ready
+d_00: @00:00:01.068688  [00:00:01.068,664] <inf> ble_svc: connected: interval 7500 us, latency 0, timeout 1000 ms
+d_00: @00:00:01.175038  [00:00:01.175,018] <inf> ble_svc: data length tx 27 B / 328 us, rx 251 B / 2120 us
+d_00: @00:00:01.190586  [00:00:01.190,582] <inf> ble_svc: data length tx 251 B / 2120 us, rx 251 B / 2120 us
+d_00: @00:00:01.227669  [00:00:01.227,661] <inf> ble_svc: PHY tx 2 rx 2
+d_00: @00:00:01.535010  [00:00:01.535,003] <inf> ble_svc: stream notifications on
+d_00: @00:00:07.543902  [00:00:07.543,884] <inf> ble_svc: stream notifications off

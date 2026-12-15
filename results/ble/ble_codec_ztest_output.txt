@@ -1,0 +1,39 @@
+*** Booting Zephyr OS build v4.5.0-7787-g1b0463223f6d ***
+RunID started: 3b3273e2bba5ea957de8243f032fc143
+Running TESTSUITE ble_codec
+===================================================================
+START - test_control_decode
+ PASS - test_control_decode in 0.000 seconds
+===================================================================
+START - test_param_boundaries_match_storage
+ PASS - test_param_boundaries_match_storage in 0.000 seconds
+===================================================================
+START - test_param_decode_errors
+ PASS - test_param_decode_errors in 0.000 seconds
+===================================================================
+START - test_param_encode_defaults
+ PASS - test_param_encode_defaults in 0.000 seconds
+===================================================================
+START - test_saturation
+ PASS - test_saturation in 0.000 seconds
+===================================================================
+START - test_stream_pattern
+ PASS - test_stream_pattern in 0.000 seconds
+===================================================================
+START - test_telem_layout
+ PASS - test_telem_layout in 0.000 seconds
+===================================================================
+TESTSUITE ble_codec succeeded
+------ TESTSUITE SUMMARY START ------
+SUITE PASS - 100.00% [ble_codec]: pass = 7, fail = 0, skip = 0, total = 7 duration = 0.000 seconds
+ - PASS - [ble_codec.test_control_decode] duration = 0.000 seconds
+ - PASS - [ble_codec.test_param_boundaries_match_storage] duration = 0.000 seconds
+ - PASS - [ble_codec.test_param_decode_errors] duration = 0.000 seconds
+ - PASS - [ble_codec.test_param_encode_defaults] duration = 0.000 seconds
+ - PASS - [ble_codec.test_saturation] duration = 0.000 seconds
+ - PASS - [ble_codec.test_stream_pattern] duration = 0.000 seconds
+ - PASS - [ble_codec.test_telem_layout] duration = 0.000 seconds
+------ TESTSUITE SUMMARY END ------
+===================================================================
+RunID: 3b3273e2bba5ea957de8243f032fc143
+PROJECT EXECUTION SUCCESSFUL

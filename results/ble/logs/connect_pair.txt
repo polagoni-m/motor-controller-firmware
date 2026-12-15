@@ -1,0 +1,28 @@
+# connect_pair: tester RESULT/CHECK lines, then firmware events
+d_01: @00:00:01.198700  RESULT test=connect_pair connect_ms=68.593
+d_01: @00:00:01.198700  RESULT test=connect_pair interval_us=15000 latency=0 supervision_timeout_ms=1000 att_mtu=23 tx_phy=1 rx_phy=1 tx_max_len=27 rx_max_len=27
+d_01: @00:00:01.970357  RESULT test=connect_pair discovery_ms=771.657 services=4 mcs_characteristics=7 mcs_handles=24
+d_01: @00:00:01.970357  CHECK test=connect_pair PASS discover_motor_service chars=7
+d_01: @00:00:02.000388  CHECK test=connect_pair PASS dis_manufacturer value="polagoni-m"
+d_01: @00:00:02.030452  CHECK test=connect_pair PASS dis_model value="MCF-BLE nrf52_bsim"
+d_01: @00:00:02.060348  CHECK test=connect_pair PASS dis_fw_rev value="0.1.0"
+d_01: @00:00:02.090436  CHECK test=connect_pair PASS read_telemetry_unpaired err=0 len=19 state=1 vm_mv=11999 temp_cdeg=2500
+d_01: @00:00:03.443934  CHECK test=connect_pair PASS pair_lesc_passkey err=0 level=4
+d_01: @00:00:03.443934  CHECK test=connect_pair PASS lesc_flag flags=0x1
+d_01: @00:00:03.443934  CHECK test=connect_pair PASS passkey_entered_once requests=1
+d_01: @00:00:03.443934  CHECK test=connect_pair PASS bonded bonded=1
+d_01: @00:00:03.443934  RESULT test=connect_pair pairing_ms=1353.498 security_level=4 lesc=1 enc_key_size=16 bonded=1
+d_01: @00:00:03.443934  RESULT test=connect_pair checks=9 failed=0
+# firmware
+d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
+d_00: @00:00:00.000086  [00:00:00.000,061] <wrn> bt_id: No static addresses stored in controller
+d_00: @00:00:00.221798  storage: params defaults, event log 2 records in 8 x 4096 B sectors
+d_00: @00:00:00.221798  params: node 1, i_max 1500 mA, speed bw 1000 x 0.01 Hz, b 500 x 0.001
+d_00: @00:00:00.253052  current-sense offset calibrated, state ready, VM 12.00 V
+d_00: @00:00:00.253052  [00:00:00.253,051] <inf> ble_svc: advertising
+d_00: @00:00:00.253052  BLE: advertising as "MCF-BLE", telemetry every 20 ms
+d_00: @00:00:00.253052  ready
+d_00: @00:00:01.068688  [00:00:01.068,664] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:02.136487  [00:00:02.136,474] <inf> ble_svc: pairing: passkey requested from the central
+d_00: @00:00:03.428218  [00:00:03.428,192] <inf> ble_svc: pairing complete, bonded 1
+d_00: @00:00:03.428218  [00:00:03.428,192] <inf> ble_svc: security level 4 (LE Secure Connections)

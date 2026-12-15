@@ -1,0 +1,59 @@
+# write_disc: tester RESULT/CHECK lines, then firmware events
+d_01: @00:00:03.644376  CHECK test=write_disc PASS old_or_new iter=0 delay_us=0 stored=1050 old=1500 new=1050
+d_01: @00:00:03.644376  RESULT test=write_disc iter=0 disconnect_after_us=0 write_acked=0 outcome=applied cycle_ms=294.043
+d_01: @00:00:03.913725  CHECK test=write_disc PASS old_or_new iter=1 delay_us=2000 stored=1100 old=1050 new=1100
+d_01: @00:00:03.913725  RESULT test=write_disc iter=1 disconnect_after_us=2000 write_acked=0 outcome=applied cycle_ms=269.349
+d_01: @00:00:04.189420  CHECK test=write_disc PASS old_or_new iter=2 delay_us=5000 stored=1150 old=1100 new=1150
+d_01: @00:00:04.189420  RESULT test=write_disc iter=2 disconnect_after_us=5000 write_acked=0 outcome=applied cycle_ms=275.695
+d_01: @00:00:04.460111  CHECK test=write_disc PASS old_or_new iter=3 delay_us=10000 stored=1200 old=1150 new=1200
+d_01: @00:00:04.460111  RESULT test=write_disc iter=3 disconnect_after_us=10000 write_acked=0 outcome=applied cycle_ms=270.691
+d_01: @00:00:04.737852  CHECK test=write_disc PASS old_or_new iter=4 delay_us=20000 stored=1250 old=1200 new=1250
+d_01: @00:00:04.737852  RESULT test=write_disc iter=4 disconnect_after_us=20000 write_acked=0 outcome=applied cycle_ms=277.741
+d_01: @00:00:05.033018  CHECK test=write_disc PASS old_or_new iter=5 delay_us=40000 stored=1300 old=1250 new=1300
+d_01: @00:00:05.033018  CHECK test=write_disc PASS acked_write_applied iter=5
+d_01: @00:00:05.033018  RESULT test=write_disc iter=5 disconnect_after_us=40000 write_acked=1 outcome=applied cycle_ms=295.166
+d_01: @00:00:05.033018  RESULT test=write_disc iterations=6 applied=6
+d_01: @00:00:05.033018  RESULT test=write_disc checks=7 failed=0
+# firmware
+d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
+d_00: @00:00:00.000086  [00:00:00.000,061] <wrn> bt_id: No static addresses stored in controller
+d_00: @00:00:00.221798  storage: params defaults, event log 2 records in 8 x 4096 B sectors
+d_00: @00:00:00.221798  params: node 1, i_max 1500 mA, speed bw 1000 x 0.01 Hz, b 500 x 0.001
+d_00: @00:00:00.253052  current-sense offset calibrated, state ready, VM 12.00 V
+d_00: @00:00:00.253052  [00:00:00.253,051] <inf> ble_svc: advertising
+d_00: @00:00:00.253052  BLE: advertising as "MCF-BLE", telemetry every 20 ms
+d_00: @00:00:00.253052  ready
+d_00: @00:00:01.068688  [00:00:01.068,664] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:02.016487  [00:00:02.016,479] <inf> ble_svc: pairing: passkey requested from the central
+d_00: @00:00:03.308222  [00:00:03.308,197] <inf> ble_svc: pairing complete, bonded 1
+d_00: @00:00:03.308222  [00:00:03.308,197] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:03.391018  [00:00:03.390,991] <inf> ble_svc: param i_max saved (applied at the next reset)
+d_00: @00:00:03.391018  [00:00:03.390,991] <inf> ble_svc: disconnected: reason 0x13; telem sent 0 dropped 0, stream 0, param writes 1 rejected 0, control 0 rejected 0
+d_00: @00:00:03.391018  [00:00:03.390,991] <inf> ble_svc: advertising
+d_00: @00:00:03.432732  [00:00:03.432,708] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:03.599098  [00:00:03.599,090] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:03.668636  [00:00:03.668,609] <inf> ble_svc: param i_max saved (applied at the next reset)
+d_00: @00:00:03.668636  [00:00:03.668,609] <inf> ble_svc: disconnected: reason 0x13; telem sent 0 dropped 0, stream 0, param writes 2 rejected 0, control 0 rejected 0
+d_00: @00:00:03.668636  [00:00:03.668,609] <inf> ble_svc: advertising
+d_00: @00:00:03.702080  [00:00:03.702,056] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:03.868446  [00:00:03.868,438] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:03.937985  [00:00:03.937,957] <inf> ble_svc: param i_max saved (applied at the next reset)
+d_00: @00:00:03.937985  [00:00:03.937,957] <inf> ble_svc: disconnected: reason 0x13; telem sent 0 dropped 0, stream 0, param writes 3 rejected 0, control 0 rejected 0
+d_00: @00:00:03.937985  [00:00:03.937,957] <inf> ble_svc: advertising
+d_00: @00:00:03.977776  [00:00:03.977,752] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:04.144142  [00:00:04.144,134] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:04.213680  [00:00:04.213,653] <inf> ble_svc: param i_max saved (applied at the next reset)
+d_00: @00:00:04.213680  [00:00:04.213,653] <inf> ble_svc: disconnected: reason 0x13; telem sent 0 dropped 0, stream 0, param writes 4 rejected 0, control 0 rejected 0
+d_00: @00:00:04.213680  [00:00:04.213,653] <inf> ble_svc: advertising
+d_00: @00:00:04.248467  [00:00:04.248,443] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:04.414833  [00:00:04.414,825] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:04.476376  [00:00:04.476,348] <inf> ble_svc: param i_max saved (applied at the next reset)
+d_00: @00:00:04.490905  [00:00:04.490,875] <inf> ble_svc: disconnected: reason 0x13; telem sent 0 dropped 0, stream 0, param writes 5 rejected 0, control 0 rejected 0
+d_00: @00:00:04.490905  [00:00:04.490,875] <inf> ble_svc: advertising
+d_00: @00:00:04.526207  [00:00:04.526,184] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:04.692573  [00:00:04.692,565] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:04.754116  [00:00:04.754,089] <inf> ble_svc: param i_max saved (applied at the next reset)
+d_00: @00:00:04.782809  [00:00:04.782,806] <inf> ble_svc: disconnected: reason 0x13; telem sent 0 dropped 0, stream 0, param writes 6 rejected 0, control 0 rejected 0
+d_00: @00:00:04.782809  [00:00:04.782,806] <inf> ble_svc: advertising
+d_00: @00:00:04.821373  [00:00:04.821,350] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:04.987739  [00:00:04.987,731] <inf> ble_svc: security level 4 (LE Secure Connections)

@@ -1,0 +1,29 @@
+# loss_att99: tester RESULT/CHECK lines, then firmware events
+d_01: @00:00:06.177886  CHECK test=telemetry PASS subscribe err=0
+d_01: @00:00:06.462885  CHECK test=telemetry PASS speed_command_120rpm att_err=0x00
+d_01: @00:00:16.462983  CHECK test=telemetry PASS link_held disconnect reason 0x3e
+d_01: @00:00:16.462983  RESULT test=telemetry interval_us=15000 latency=0 supervision_timeout_ms=1000 att_mtu=23 tx_phy=1 rx_phy=1 tx_max_len=27 rx_max_len=27
+d_01: @00:00:16.528418  RESULT test=telemetry period_ms=20 att_db=99 duration_ms=10000 received=505 produced=505 missing=0 dropped_at_source=0 bad=0 rate_hz=50.224 establish_retries=8
+d_01: @00:00:16.528418  RESULT test=telemetry latency_samples=505 latency_min_ms=0.646 latency_mean_ms=28.627 latency_p50_ms=19.979 latency_p99_ms=138.223 latency_max_ms=184.042
+d_01: @00:00:16.528418  RESULT test=telemetry speed_final_drpm=1197 current_final_ma=158 vm_mv=12001 temp_cdeg=2525 faults=0 t90_after_command_ms=175.154
+d_01: @00:00:16.528418  CHECK test=telemetry PASS notifications_received n=505
+d_01: @00:00:16.528418  CHECK test=telemetry PASS no_corrupt_pdu bad=0
+d_01: @00:00:16.528418  CHECK test=telemetry PASS gaps_accounted_for missing=0 dropped=0
+d_01: @00:00:16.528418  RESULT test=telemetry checks=6 failed=0
+# firmware
+d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
+d_00: @00:00:00.000086  [00:00:00.000,061] <wrn> bt_id: No static addresses stored in controller
+d_00: @00:00:00.221798  storage: params defaults, event log 2 records in 8 x 4096 B sectors
+d_00: @00:00:00.221798  params: node 1, i_max 1500 mA, speed bw 1000 x 0.01 Hz, b 500 x 0.001
+d_00: @00:00:00.253052  current-sense offset calibrated, state ready, VM 12.00 V
+d_00: @00:00:00.253052  [00:00:00.253,051] <inf> ble_svc: advertising
+d_00: @00:00:00.253052  BLE: advertising as "MCF-BLE", telemetry every 20 ms
+d_00: @00:00:00.253052  ready
+d_00: @00:00:02.921284  [00:00:02.921,264] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:04.228960  [00:00:04.228,942] <inf> ble_svc: pairing: passkey requested from the central
+d_00: @00:00:06.135768  [00:00:06.135,742] <inf> ble_svc: pairing complete, bonded 1
+d_00: @00:00:06.135768  [00:00:06.135,742] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:06.163292  [00:00:06.163,269] <inf> ble_svc: telemetry notifications on
+d_00: @00:00:06.419907  [00:00:06.419,891] <inf> ble_svc: control op 0x01 arg 1200
+d_00: @00:00:16.483492  [00:00:16.483,489] <inf> ble_svc: telemetry notifications off
+d_00: @00:00:16.512680  [00:00:16.512,664] <inf> ble_svc: control op 0x02 arg 0

@@ -1,0 +1,22 @@
+# persist_b: tester RESULT/CHECK lines, then firmware events
+d_01: @00:00:02.027782  CHECK test=persist_b PASS reencrypt_with_bond err=0 level=4
+d_01: @00:00:02.027782  CHECK test=persist_b PASS no_passkey_needed requests=0
+d_01: @00:00:02.027782  RESULT test=persist_b reencrypt_ms=59.928
+d_01: @00:00:02.057822  CHECK test=persist_b PASS value_after_reset param=0 value=9 expected=9
+d_01: @00:00:02.087829  CHECK test=persist_b PASS value_after_reset param=1 value=1100 expected=1100
+d_01: @00:00:02.117830  CHECK test=persist_b PASS value_after_reset param=2 value=650 expected=650
+d_01: @00:00:02.147830  CHECK test=persist_b PASS value_after_reset param=3 value=400 expected=400
+d_01: @00:00:02.178378  CHECK test=persist_b PASS write_after_reset att_err=0x00
+d_01: @00:00:02.178378  RESULT test=persist_b checks=7 failed=0
+# firmware
+d_00: @00:00:00.000000  motor-controller-firmware 0.1.0 on nrf52_bsim/native (plant model)
+d_00: @00:00:00.000000  [00:00:00.000,000] <wrn> bt_id: No static addresses stored in controller
+d_00: @00:00:00.010739  storage: params loaded, event log 7 records in 8 x 4096 B sectors
+d_00: @00:00:00.010739  params: node 9, i_max 1100 mA, speed bw 650 x 0.01 Hz, b 400 x 0.001
+d_00: @00:00:00.041993  current-sense offset calibrated, state ready, VM 12.00 V
+d_00: @00:00:00.041993  [00:00:00.041,992] <inf> ble_svc: advertising
+d_00: @00:00:00.041993  BLE: advertising as "MCF-BLE", telemetry every 20 ms
+d_00: @00:00:00.041993  ready
+d_00: @00:00:01.066185  [00:00:01.066,162] <inf> ble_svc: connected: interval 15000 us, latency 0, timeout 1000 ms
+d_00: @00:00:02.012552  [00:00:02.012,542] <inf> ble_svc: security level 4 (LE Secure Connections)
+d_00: @00:00:02.164089  [00:00:02.164,062] <inf> ble_svc: param i_max saved (applied at the next reset)
