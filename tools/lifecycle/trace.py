@@ -581,7 +581,8 @@ def render_report(model: Model, res: Result, run: RunRecord) -> str:
         "",
         "Chain: requirement -> architecture item -> risk control -> test -> result. Every "
         "reference below was checked by `tools/lifecycle/trace.py`: the test exists in the "
-        "sources and passed in the recorded run.",
+        "sources and passed in the recorded run (a build-only scenario counts as built, "
+        "not run).",
         "",
         "Recorded run: twister on "
         f"{', '.join(meta.get('platforms', []))}, Zephyr {meta.get('zephyr_version', '?')}, "

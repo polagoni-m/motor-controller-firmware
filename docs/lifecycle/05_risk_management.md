@@ -171,10 +171,12 @@ in [07_traceability.md](07_traceability.md).
 
 ## 5.6 Verification of the risk controls
 
-Every software control is verified by existing tests in this repository; the
-generated table in 5.5 shows how many of its tests passed in the recorded
-run, and [07_traceability.md](07_traceability.md) lists them by name. The
-measured outcomes of the closed-loop checks are in `results/`:
+Every software control except RC-16 has at least one test in this
+repository; RC-16 has none and is marked *unverified*, and several others
+are only *partial* because one of their requirements is only partly covered
+or not at all. The generated table in 5.5 shows how many of each control's
+tests passed in the recorded run, and [07_traceability.md](07_traceability.md)
+lists them by name. The measured outcomes of the closed-loop checks are in `results/`:
 
 | Control | Closed-loop evidence (from SIL logs) |
 |---|---|
