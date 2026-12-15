@@ -243,7 +243,7 @@ Accuracy in SIL against the true rotor angle (metrics.json, `observer`;
 plot [observer_error.png](../results/foc/plots/observer_error.png)), speed
 held by the encoder loop, RMS / peak in electrical degrees:
 
-| rpm | 1000 | 2000 | 4000 | 8000 | 12000 | 14000 | 6000, 0.15 N m |
+| rpm | 1000 | 2000 | 4000 | 8000 | 12000 | 14000 | 6000, 0.1 N m |
 |---|---|---|---|---|---|---|---|
 | RMS | 0.283 | 0.183 | 0.123 | 0.164 | 0.172 | 0.183 | 0.037 |
 | peak | 0.816 | 0.627 | 0.347 | 0.312 | 0.229 | 0.256 | 0.107 |
