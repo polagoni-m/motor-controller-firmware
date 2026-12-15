@@ -216,6 +216,17 @@ static void abort_session(struct j1939_tp_tx *tx, uint8_t reason, enum j1939_tp_
 	finish(tx, r);
 }
 
+/* Reference time for the next BAM packet: when the last send returned. */
+static uint32_t bam_sent_at(const struct j1939_tp_tx *tx, uint32_t now_ms)
+{
+	if (tx->clock == NULL) {
+		return now_ms;
+	}
+	const uint32_t t = tx->clock();
+
+	return ((int32_t)(t - now_ms) > 0) ? t : now_ms;
+}
+
 void j1939_tp_tx_init(struct j1939_tp_tx *tx, j1939_send_fn send, void *ctx,
 		      uint16_t bam_gap_ms)
 {
@@ -266,7 +277,7 @@ int j1939_tp_tx_start(struct j1939_tp_tx *tx, uint32_t pgn, uint8_t sa, uint8_t 
 	}
 	if (da == J1939_ADDR_GLOBAL) {
 		tx->state = J1939_TP_BAM_SENDING;
-		tx->deadline = now_ms + tx->bam_gap_ms;
+		tx->deadline = bam_sent_at(tx, now_ms) + tx->bam_gap_ms;
 	} else {
 		tx->state = J1939_TP_WAIT_CTS;
 		tx->deadline = now_ms + J1939_TP_T3_MS;
@@ -331,7 +342,7 @@ enum j1939_tp_result j1939_tp_tx_poll(struct j1939_tp_tx *tx, uint32_t now_ms)
 			if (tx->next_seq > tx->npk) {
 				finish(tx, J1939_TP_DONE);
 			} else {
-				tx->deadline = now_ms + tx->bam_gap_ms;
+				tx->deadline = bam_sent_at(tx, now_ms) + tx->bam_gap_ms;
 			}
 		}
 		break;

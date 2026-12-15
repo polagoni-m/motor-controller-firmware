@@ -202,12 +202,24 @@ struct j1939_tp_tx {
 	uint8_t window_end; /**< last packet of the current CTS window */
 	uint8_t highest_sent;
 	uint32_t deadline; /**< ms: next BAM packet or CTS / EOMA timeout */
+	uint32_t (*clock)(void); /**< optional: ms after a send returned */
 	struct j1939_tp_stats stats;
 	uint8_t buf[J1939_TP_TX_BUF];
 };
 
 void j1939_tp_tx_init(struct j1939_tp_tx *tx, j1939_send_fn send, void *ctx,
 		      uint16_t bam_gap_ms);
+
+/**
+ * Time BAM packets from the moment the previous send returned instead of
+ * from the poll time. With a send function that returns once the frame
+ * has left the controller, this keeps the packets at least bam_gap_ms
+ * apart on the bus even when a send was delayed (shared transmit slot).
+ */
+static inline void j1939_tp_tx_set_clock(struct j1939_tp_tx *tx, uint32_t (*clock)(void))
+{
+	tx->clock = clock;
+}
 
 static inline bool j1939_tp_tx_busy(const struct j1939_tp_tx *tx)
 {

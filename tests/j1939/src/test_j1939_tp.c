@@ -136,6 +136,53 @@ ZTEST(j1939_tp, test_bam_timing_and_payload)
 	zassert_equal(tx.stats.packets, 5U);
 }
 
+static uint32_t fake_now;
+
+static uint32_t fake_clock(void)
+{
+	return fake_now;
+}
+
+static int slow_send(void *ctx, uint32_t can_id, const uint8_t data[8])
+{
+	const int ret = fake_send(ctx, can_id, data);
+
+	if (nf == 2U) {
+		fake_now += 3U; /* the first data packet waits 3 ms for the controller */
+	}
+	return ret;
+}
+
+ZTEST(j1939_tp, test_bam_gap_from_end_of_slow_send)
+{
+	uint32_t sent_at[6]; /* when each send returned */
+
+	j1939_tp_tx_init(&tx, slow_send, NULL, 50U);
+	j1939_tp_tx_set_clock(&tx, fake_clock);
+	fake_now = 1000U;
+	sent_at[0] = fake_now;
+	zassert_equal(j1939_tp_tx_start(&tx, PGN, SA, J1939_ADDR_GLOBAL, msg, 33U, fake_now), 0);
+	while (j1939_tp_tx_busy(&tx)) {
+		const size_t before = nf;
+
+		fake_now++;
+		(void)j1939_tp_tx_poll(&tx, fake_now);
+		if (nf > before) {
+			sent_at[nf - 1U] = fake_now;
+		}
+	}
+	zassert_equal(nf, 6U);
+	/* packet 1 left at 1053 (3 ms in the controller); packet 2 is timed from
+	 * then (1103), not from the poll that sent packet 1 (1100 = 47 ms gap)
+	 */
+	zassert_equal(sent_at[1], 1053U);
+	zassert_equal(sent_at[2], 1103U);
+	for (size_t i = 1; i < 6U; i++) {
+		zassert_true(sent_at[i] - sent_at[i - 1U] >= 50U, "gap %u", (unsigned)i);
+	}
+	check_payload(33U);
+}
+
 ZTEST(j1939_tp, test_bam_gap_clamped)
 {
 	j1939_tp_tx_init(&tx, fake_send, NULL, 10U);

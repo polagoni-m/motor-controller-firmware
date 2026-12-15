@@ -106,6 +106,28 @@ static int send_frame(void *ctx, uint32_t can_id, const uint8_t data[8])
 	return ret;
 }
 
+/* Synchronous send for BAM packets: returns once the frame has left the
+ * controller, so the next packet is timed from the real transmit time
+ * (j1939_tp_tx_set_clock) and stays >= the BAM gap apart on the bus.
+ */
+static int send_frame_sync(void *ctx, uint32_t can_id, const uint8_t data[8])
+{
+	ARG_UNUSED(ctx);
+	struct can_frame f = {.id = can_id, .dlc = 8U, .flags = CAN_FRAME_IDE};
+
+	memcpy(f.data, data, 8);
+	const int ret = can_send(can_dev, &f, K_MSEC(20), NULL, NULL);
+
+	K_SPINLOCK(&stats_lock) {
+		if (ret == 0) {
+			stats.tx_ok++;
+		} else {
+			stats.tx_err++;
+		}
+	}
+	return ret;
+}
+
 static void send_single(uint32_t pgn, uint8_t prio, uint8_t src, uint8_t da,
 			const uint8_t *data, size_t len)
 {
@@ -476,7 +498,8 @@ int j1939_if_init(void)
 		return -ENODEV;
 	}
 	j1939_diag_init(&diag, fault_map, ARRAY_SIZE(fault_map));
-	j1939_tp_tx_init(&bam_tx, send_frame, NULL, CONFIG_MOTOR_J1939_BAM_GAP_MS);
+	j1939_tp_tx_init(&bam_tx, send_frame_sync, NULL, CONFIG_MOTOR_J1939_BAM_GAP_MS);
+	j1939_tp_tx_set_clock(&bam_tx, now_ms);
 	j1939_tp_tx_init(&cmdt_tx, send_frame, NULL, CONFIG_MOTOR_J1939_BAM_GAP_MS);
 
 	ret = add_filter(J1939_PGN_REQUEST | sa);
