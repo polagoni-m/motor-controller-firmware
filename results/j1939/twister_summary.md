@@ -1,22 +1,22 @@
 # Twister run (j1939 branch)
 
-Firmware: branch `j1939` at `8053aee` (J1939 library, tests and app
+Firmware: branch `j1939` at `caa17b1` (J1939 library, tests and app
 node on top of `uds-can-nvs` `5634a05`), measured on that tree before the
 commit that records these results. The NUCLEO-G474RE row is a build only
 (no board attached); compare with 135,380 B flash / 46,096 B RAM for
 `uds-can-nvs` in [../tests/footprint.md](../tests/footprint.md).
 
-Zephyr v4.5.0-7787-g1b0463223f6d, toolchain zephyr/gnu, run 2026-12-15T03:33:53+00:00 on Linux.
+Zephyr v4.5.0-7787-g1b0463223f6d, toolchain zephyr/gnu, run 2026-12-15T04:19:06+00:00 on Linux.
 
 | Test suite | Platform | Status | Test cases passed | Footprint |
 |---|---|---|---|---|
 | `motorctl.app.native_sim` | native_sim/native | passed | 1 / 1 |  |
-| `motorctl.j1939` | native_sim/native | passed | 22 / 22 |  |
+| `motorctl.j1939` | native_sim/native | passed | 23 / 23 |  |
 | `motorctl.sil` | native_sim/native | passed | 12 / 12 |  |
 | `motorctl.storage` | native_sim/native | passed | 31 / 31 |  |
 | `motorctl.uds.isotp` | native_sim/native | passed | 12 / 12 |  |
 | `motorctl.uds.server` | native_sim/native | passed | 49 / 49 |  |
 | `motorctl.unit` | native_sim/native | passed | 56 / 56 |  |
-| `motorctl.app.nucleo_g474re` | nucleo_g474re/stm32g474xx | not run | 0 / 1 | 140,644 B flash, 49,936 B RAM |
+| `motorctl.app.nucleo_g474re` | nucleo_g474re/stm32g474xx | not run | 0 / 1 | 140,780 B flash, 49,936 B RAM |
 
-Test cases by status: 1 not run, 183 passed ("not run" = built only, no hardware attached).
+Test cases by status: 1 not run, 184 passed ("not run" = built only, no hardware attached).

@@ -487,16 +487,20 @@ tables: [docs/j1939.md](docs/j1939.md).
 
 The firmware only sends multi-packet messages; it refuses an incoming RTS
 (Connection Abort, reason 2), because nothing it accepts is longer than
-8 bytes. The full receive side, loss and abort injection and the simulated
+8 bytes. BAM packets are sent synchronously and the next one is timed
+from when the previous one left the controller: the HIL sequence found
+that timing them from the poll time let a packet delayed in the shared
+transmit slot leave 47.5-48 ms before the next one (fixed in `caa17b1`).
+The full receive side, loss and abort injection and the simulated
 vehicle ECUs are in the Python station (hil-test-framework, branch `j1939`),
 which runs this firmware on native_sim on a vcan bus and judges its J1939
 behaviour against written requirements.
 
 | j1939 branch, native_sim ([`results/j1939/`](results/j1939/twister_summary.md)) | Value |
 |---|---|
-| J1939 Ztest cases (`motorctl.j1939`: codec, transport sender, DTC map) | 22 / 22 passed |
-| All twister test cases (unit, UDS, ISO-TP, storage, SIL, app, J1939) | 183 / 183 passed |
-| NUCLEO build footprint (build only) | 140,644 B flash, 49,936 B RAM (uds-can-nvs: 135,380 B / 46,096 B) |
+| J1939 Ztest cases (`motorctl.j1939`: codec, transport sender, DTC map) | 23 / 23 passed |
+| All twister test cases (unit, UDS, ISO-TP, storage, SIL, app, J1939) | 184 / 184 passed |
+| NUCLEO build footprint (build only) | 140,780 B flash, 49,936 B RAM (uds-can-nvs: 135,380 B / 46,096 B) |
 | DBC check ([dbc_pytest_output.txt](results/j1939/dbc_pytest_output.txt)) | 9 passed |
 
 ## NUCLEO-G474RE pin mapping
