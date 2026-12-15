@@ -6,7 +6,9 @@ Zephyr RTOS firmware for cascaded current/speed control of a 12 V brushed DC
 gearmotor through a DRV8871 H-bridge, with a CAN command/telemetry protocol, a
 fault manager, a UDS (ISO 14229) diagnostic server over ISO-TP
 (ISO 15765-2) with firmware download into a second image slot, persistent
-parameters and a power-loss-tolerant flash event log, and a
+parameters and a power-loss-tolerant flash event log, a SAE J1939 node
+(address claim, requests, DM1/DM2 from the fault manager, BAM and RTS/CTS),
+and a
 software-in-the-loop (SIL) test harness that runs the real firmware threads
 against a motor model on `native_sim`.
 
@@ -457,6 +459,45 @@ error in a stored parameter that stayed within range was loaded as valid (no
 data CRC); and an event-log format whose erase failed part-way left the RAM
 state pointing at an erased sector, so the next append reported success for
 a record that was gone after a reset. Each has a regression test.
+
+## SAE J1939 node
+
+Branch `j1939` adds a J1939 node on the same CAN controller (29-bit
+identifiers beside the 11-bit protocol and UDS). Design, PGN and scaling
+tables: [docs/j1939.md](docs/j1939.md).
+
+* `lib/j1939`: identifier encode/decode (PDU1/PDU2), DTC and lamp packing
+  for DM1/DM2, NAME packing, and a BAM / RTS-CTS transport sender with
+  retransmission on CTS, hold, receiver abort and T3/T4 timeouts. No Zephyr
+  dependency.
+* `app/src/j1939_if.c`: claims SA 0x80, answers requests (Address Claimed,
+  DM1, DM2, software and component identification, motor status PGN 65296),
+  DM11 clears the latched faults and DM3 the previously active DTCs,
+  unsupported destination-specific requests get a NACK. DM1 goes out every
+  second and on a change, by BAM when more than one DTC is active; the motor
+  status every 100 ms. `motor j1939` shows counters.
+
+| Fault | SPN | FMI | Lamp |
+|---|---|---|---|
+| over-current | 520192 (proprietary) | 6 | red stop |
+| stall | 520193 (proprietary) | 7 | amber |
+| under-voltage / over-voltage | 168 battery potential | 1 / 0 | amber |
+| command timeout | 520194 (proprietary) | 9 | amber |
+| current-sense fault | 520195 (proprietary) | 13 | amber |
+
+The firmware only sends multi-packet messages; it refuses an incoming RTS
+(Connection Abort, reason 2), because nothing it accepts is longer than
+8 bytes. The full receive side, loss and abort injection and the simulated
+vehicle ECUs are in the Python station (hil-test-framework, branch `j1939`),
+which runs this firmware on native_sim on a vcan bus and judges its J1939
+behaviour against written requirements.
+
+| j1939 branch, native_sim ([`results/j1939/`](results/j1939/twister_summary.md)) | Value |
+|---|---|
+| J1939 Ztest cases (`motorctl.j1939`: codec, transport sender, DTC map) | 22 / 22 passed |
+| All twister test cases (unit, UDS, ISO-TP, storage, SIL, app, J1939) | 183 / 183 passed |
+| NUCLEO build footprint (build only) | 140,644 B flash, 49,936 B RAM (uds-can-nvs: 135,380 B / 46,096 B) |
+| DBC check ([dbc_pytest_output.txt](results/j1939/dbc_pytest_output.txt)) | 9 passed |
 
 ## NUCLEO-G474RE pin mapping
 

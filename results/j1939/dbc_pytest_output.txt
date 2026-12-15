@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/mayank/ws/hil-uds/.venv/bin/python
+rootdir: /home/mayank/ws/mcf-nvs
+collecting ... collected 9 items
+
+tests/dbc/test_dbc.py::test_ids_dlc_and_scaling_match_the_header PASSED  [ 11%]
+tests/dbc/test_dbc.py::test_uds_ids_match_kconfig PASSED                 [ 22%]
+tests/dbc/test_dbc.py::test_no_overlapping_signals PASSED                [ 33%]
+tests/dbc/test_dbc.py::test_firmware_cmd_frames_decode_and_reencode PASSED [ 44%]
+tests/dbc/test_dbc.py::test_firmware_telem_frames_decode_and_reencode PASSED [ 55%]
+tests/dbc/test_dbc.py::test_firmware_heartbeat_frames_decode_and_reencode PASSED [ 66%]
+tests/dbc/test_dbc.py::test_choices_name_the_modes_and_states PASSED     [ 77%]
+tests/dbc/test_dbc.py::test_dbc_encoded_frames_decode_in_firmware PASSED [ 88%]
+tests/dbc/test_dbc.py::test_firmware_rejects_a_dbc_frame_with_a_bad_crc PASSED [100%]
+
+============================== 9 passed in 0.21s ===============================
