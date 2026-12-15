@@ -79,6 +79,7 @@ flowchart LR
 | `tools/` | `run_sil.sh`, `analyze_sil.py` (metrics, plots), `design.py` (gains, margins), `compare_metrics.py` |
 | `results/` | Logs (`sil/*.csv`, `raw/sil_stdout.txt`), `metrics.md`, `metrics.json`, plots; `coverage/`, `tests/`, `uds/` |
 | `docs/design.md` | Plant parameters, decay mode, current sensing, loop design, timing, protection |
+| `docs/lifecycle/` | Lifecycle documentation exercise structured after IEC 62304 / ISO 14971 (plan, safety class, requirements, architecture, risk file, SOUP, trace, anomalies); `tools/lifecycle/trace.py` generates the trace, `tests/lifecycle/` tests it |
 
 ## Build, run, test
 
@@ -512,6 +513,55 @@ behaviour against written requirements.
 | All twister test cases (unit, UDS, ISO-TP, storage, SIL, app, J1939) | 186 / 186 passed |
 | NUCLEO build footprint (build only) | 141,384 B flash, 49,936 B RAM (uds-can-nvs: 135,380 B / 46,096 B) |
 | DBC check ([dbc_pytest_output.txt](results/j1939/dbc_pytest_output.txt)) | 9 passed |
+
+## Lifecycle documentation (IEC 62304 / ISO 14971 exercise)
+
+> **Disclaimer.** [docs/lifecycle/](docs/lifecycle/README.md) is a
+> documentation exercise on this hobby/portfolio firmware: lifecycle
+> documentation structured after IEC 62304 and ISO 14971, written as if the
+> firmware were one joint actuator of an imagined surgical-robot arm. It is
+> not a medical device, it is not intended for clinical or production use,
+> nobody has reviewed it against either standard, and the firmware has only
+> run in simulation. No text of the standards is reproduced; clause numbers
+> are for orientation only.
+
+The package derives requirements with IDs from the behaviour the firmware
+has today, classifies the software (class C for the imagined use, because
+nothing outside the software stops unintended motion and the items are not
+segregated), lists hazards, hazardous situations and harms with the risk
+controls that already exist in the code (fault manager, over-current,
+command watchdog, frame CRC, parameter CRC, UDS security-access lockout,
+verified download), lists the SOUP with versions and checked anomaly
+sources, and traces requirement -> software item -> risk control -> test
+-> result. `tools/lifecycle/trace.py` generates the trace from YAML and
+fails on any dangling reference (an unknown item, a test that does not
+exist in the sources or did not pass in the recorded run, a missing
+evidence file, or risk credit for an untested control); CI runs it and its
+pytest suite.
+
+| | |
+|---|---|
+| Documents | [plan](docs/lifecycle/01_development_plan.md), [safety class](docs/lifecycle/02_safety_classification.md), [requirements](docs/lifecycle/03_requirements.md), [architecture](docs/lifecycle/04_architecture.md), [risk file](docs/lifecycle/05_risk_management.md), [SOUP](docs/lifecycle/06_soup.md), [traceability](docs/lifecycle/07_traceability.md), [anomalies](docs/lifecycle/08_anomalies.md), [release checklist](docs/lifecycle/09_release_checklist.md) |
+| Recorded run | [results/lifecycle/twister_summary.md](results/lifecycle/twister_summary.md) |
+
+Trace summary, copied from the generated
+[results/lifecycle/trace_summary.json](results/lifecycle/trace_summary.json):
+
+| Quantity | Value |
+|---|---|
+| Requirements | 56 (38 safety-related): 41 fully covered, 12 partly, 3 without any test |
+| Software items / units / SOUP items | 6 / 21 / 4 |
+| Risk controls | 18: 7 verified, 8 partly verified, 1 unverified, 1 hardware control tested only on the plant model, 1 information for safety |
+| Hazards | 13; after the controls 3 acceptable, 8 "reduce further", 2 unacceptable (no holding torque after a trip, no hardware watchdog) |
+| Tests linked | 191 (182 twister, 9 pytest), 190 passed in the recorded run; the other one is the NUCLEO build-only scenario |
+| Twister cases in the recorded run | 187 (186 passed, 1 build only); 5 not linked to a requirement |
+
+Requirements without any test: SRS-UDS-014, SRS-STO-008, SRS-J19-006.
+The package's own conclusion is that the residual risk would not be
+acceptable for any real use; the open problems that matter most (coast
+gives no holding torque, no hardware watchdog, demonstration seed/key,
+shell commands not blocked during programming, no hardware runs) are in
+[docs/lifecycle/08_anomalies.md](docs/lifecycle/08_anomalies.md).
 
 ## NUCLEO-G474RE pin mapping
 
