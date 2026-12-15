@@ -37,7 +37,7 @@ tests:
       type: multi_line
       ordered: true
       regex:
-        - "motor-controller-firmware .* on native_sim .*, FOC"
+        - "motor-controller-firmware .* on native_sim.*, FOC"
         - "FOC: current-sense offsets calibrated, state ready, VDC 1[78]\\.[0-9]+ V"
         - "FOC: current loop 50 us, speed loop every 10, 2 pole pairs"
         - "ready: type 'foc' for commands"
