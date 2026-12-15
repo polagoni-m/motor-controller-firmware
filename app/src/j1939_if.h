@@ -40,6 +40,18 @@ struct j1939_if_stats {
 	uint32_t rts_refused; /**< incoming RTS answered with Abort */
 	struct j1939_tp_stats bam;
 	struct j1939_tp_stats cmdt;
+	/* Timing on the firmware's own clock [us], taken when a send returned
+	 * (for BAM packets: when the frame had left the controller). Lets a
+	 * test judge timing without mapping host time to firmware time.
+	 */
+	uint32_t status_periods; /**< motor status periods measured */
+	uint32_t status_period_min_us;
+	uint32_t status_period_max_us;
+	uint32_t bam_gaps; /**< gaps between frames of one BAM */
+	uint32_t bam_gap_min_us;
+	uint32_t bam_gap_max_us;
+	uint32_t t3_aborts;  /**< RTS -> Abort (timeout) measured */
+	uint32_t t3_last_us; /**< last RTS -> Abort (timeout) */
 };
 
 /** Install the receive filters and start the J1939 thread. */

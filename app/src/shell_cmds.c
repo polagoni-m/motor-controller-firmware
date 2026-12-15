@@ -213,6 +213,11 @@ static int cmd_j1939(const struct shell *sh, size_t argc, char **argv)
 	shell_print(sh, "j1939 cmdt sessions=%u completed=%u packets=%u retransmits=%u aborted_rx=%u timeouts=%u",
 		    st.cmdt.sessions, st.cmdt.completed, st.cmdt.packets, st.cmdt.retransmits,
 		    st.cmdt.aborted_rx, st.cmdt.timeouts);
+	shell_print(sh, "j1939 timing status_periods=%u status_period_min_us=%u status_period_max_us=%u",
+		    st.status_periods, st.status_period_min_us, st.status_period_max_us);
+	shell_print(sh, "j1939 timing bam_gaps=%u bam_gap_min_us=%u bam_gap_max_us=%u t3_aborts=%u t3_last_us=%u",
+		    st.bam_gaps, st.bam_gap_min_us, st.bam_gap_max_us, st.t3_aborts,
+		    st.t3_last_us);
 	return 0;
 }
 #endif

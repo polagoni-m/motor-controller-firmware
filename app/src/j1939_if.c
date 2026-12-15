@@ -74,6 +74,66 @@ static uint32_t now_ms(void)
 	return k_uptime_get_32();
 }
 
+/* Transport reference clock: uptime rounded up to the next millisecond.
+ * now_ms() truncates, so a BAM gap or T3 counted from a truncated send
+ * time could be up to 1 ms short (j1939_tp_tx_set_clock()).
+ */
+static uint32_t now_ms_ceil(void)
+{
+	return (uint32_t)k_ticks_to_ms_ceil64(k_uptime_ticks());
+}
+
+static uint64_t now_us(void)
+{
+	return k_ticks_to_us_floor64(k_uptime_ticks());
+}
+
+static void minmax(uint32_t v, uint32_t *n, uint32_t *lo, uint32_t *hi)
+{
+	if (*n == 0U || v < *lo) {
+		*lo = v;
+	}
+	if (*n == 0U || v > *hi) {
+		*hi = v;
+	}
+	(*n)++;
+}
+
+/* Timing record on the firmware clock (struct j1939_if_stats), taken after
+ * a send returned: motor status periods, gaps between the frames of a BAM,
+ * and RTS -> Abort (timeout).
+ */
+static void note_tx(uint32_t can_id, const uint8_t data[8])
+{
+	static uint64_t last_status_us, last_bam_us, rts_us;
+	struct j1939_id id;
+	const uint64_t t = now_us();
+
+	j1939_id_decode(can_id, &id);
+	K_SPINLOCK(&stats_lock) {
+		if (id.pgn == J1939_PGN_MC_STATUS) {
+			if (last_status_us != 0U) {
+				minmax((uint32_t)(t - last_status_us), &stats.status_periods,
+				       &stats.status_period_min_us, &stats.status_period_max_us);
+			}
+			last_status_us = t;
+		} else if (id.da == J1939_ADDR_GLOBAL &&
+			   (id.pgn == J1939_PGN_TP_CM || id.pgn == J1939_PGN_TP_DT)) {
+			if (id.pgn == J1939_PGN_TP_DT) {
+				minmax((uint32_t)(t - last_bam_us), &stats.bam_gaps,
+				       &stats.bam_gap_min_us, &stats.bam_gap_max_us);
+			}
+			last_bam_us = t;
+		} else if (id.pgn == J1939_PGN_TP_CM && data[0] == J1939_TP_RTS) {
+			rts_us = t;
+		} else if (id.pgn == J1939_PGN_TP_CM && data[0] == J1939_TP_ABORT &&
+			   data[1] == J1939_ABORT_TIMEOUT && rts_us != 0U) {
+			stats.t3_last_us = (uint32_t)(t - rts_us);
+			stats.t3_aborts++;
+		}
+	}
+}
+
 static void tx_done(const struct device *dev, int error, void *user_data)
 {
 	ARG_UNUSED(dev);
@@ -102,6 +162,8 @@ static int send_frame(void *ctx, uint32_t can_id, const uint8_t data[8])
 		K_SPINLOCK(&stats_lock) {
 			stats.tx_err++;
 		}
+	} else {
+		note_tx(can_id, data);
 	}
 	return ret;
 }
@@ -124,6 +186,9 @@ static int send_frame_sync(void *ctx, uint32_t can_id, const uint8_t data[8])
 		} else {
 			stats.tx_err++;
 		}
+	}
+	if (ret == 0) {
+		note_tx(can_id, data);
 	}
 	return ret;
 }
@@ -320,14 +385,19 @@ static void handle_frame(const struct can_frame *f, uint32_t now)
 		stats.rx++;
 	}
 	switch (id.pgn) {
-	case J1939_PGN_REQUEST:
-		if ((id.da == sa || id.da == J1939_ADDR_GLOBAL) && (claimed || !lost)) {
-			const uint32_t pgn = (uint32_t)f->data[0] | ((uint32_t)f->data[1] << 8) |
-					     ((uint32_t)f->data[2] << 16);
+	case J1939_PGN_REQUEST: {
+		const uint32_t pgn = (uint32_t)f->data[0] | ((uint32_t)f->data[1] << 8) |
+				     ((uint32_t)f->data[2] << 16);
 
+		if ((id.da == sa || id.da == J1939_ADDR_GLOBAL) && (claimed || !lost)) {
 			handle_request(pgn, id.sa, id.da == J1939_ADDR_GLOBAL);
+		} else if (lost && id.da == J1939_ADDR_GLOBAL &&
+			   pgn == J1939_PGN_ADDRESS_CLAIMED) {
+			/* without an address, still answer with Cannot Claim */
+			handle_request(pgn, id.sa, true);
 		}
 		break;
+	}
 	case J1939_PGN_TP_CM:
 		if (id.da != sa || f->dlc < 8U || !claimed) {
 			break;
@@ -499,8 +569,9 @@ int j1939_if_init(void)
 	}
 	j1939_diag_init(&diag, fault_map, ARRAY_SIZE(fault_map));
 	j1939_tp_tx_init(&bam_tx, send_frame_sync, NULL, CONFIG_MOTOR_J1939_BAM_GAP_MS);
-	j1939_tp_tx_set_clock(&bam_tx, now_ms);
+	j1939_tp_tx_set_clock(&bam_tx, now_ms_ceil);
 	j1939_tp_tx_init(&cmdt_tx, send_frame, NULL, CONFIG_MOTOR_J1939_BAM_GAP_MS);
+	j1939_tp_tx_set_clock(&cmdt_tx, now_ms_ceil);
 
 	ret = add_filter(J1939_PGN_REQUEST | sa);
 	if (ret >= 0) {
