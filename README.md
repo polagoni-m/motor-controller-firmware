@@ -283,6 +283,10 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
 5. Position loop on top of the speed loop. (Field-oriented control is out of
    scope: this is a brushed DC motor.)
 
+## Docs
+
+- [Design notes](docs/DESIGN_NOTES.md): firmware structure, key equations, design choices and where each result comes from.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
