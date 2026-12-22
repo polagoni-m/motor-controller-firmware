@@ -1,0 +1,37 @@
+# twister run: unit tests, SIL tests and app console test
+# Host: Ubuntu 24.04 (WSL2), Zephyr v4.5.0-7787-g1b0463223f6d (west.yml pin), Zephyr SDK 1.0.1
+# native_sim host compiler: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0 (-m32)
+# Command:
+#   $ZEPHYR_BASE/scripts/twister -T app -T tests -p native_sim -p nucleo_g474re \
+#     -O build/twister-out --inline-logs -v -x ZEPHYR_MODULES="<cmsis;cmsis_6;hal_stm32;picolibc>"
+# (same test roots and platforms as the CI step `west twister ...`)
+# The 32-bit native_sim build needs the /usr/include/asm link that Ubuntu's
+# gcc-multilib package provides; it was supplied as <shim>/include/asm ->
+# /usr/include/x86_64-linux-gnu/asm through C_INCLUDE_PATH.
+# native_sim tests run on the build host (POSIX), not on target hardware;
+# motorctl.app.nucleo_g474re is build-only.
+
+INFO    - Using Ninja..
+INFO    - Zephyr version: v4.5.0-7787-g1b0463223f6d
+INFO    - Using 'zephyr/gnu' toolchain variant.
+INFO    - Building initial testsuite list...
+INFO    - Built testsuite list in 0.01 seconds
+INFO    - Writing JSON report build/twister-out/testplan.json
+INFO    - JOBS: 12
+INFO    - Adding tasks to the queue...
+INFO    - Added initial list of jobs to queue
+INFO    - 1/4 native_sim/native         motorctl.unit                                      PASSED (native 1.143s <host/gnu>)
+INFO    - 2/4 native_sim/native         motorctl.app.native_sim                            PASSED (native 2.748s <host/gnu>)
+INFO    - 3/4 native_sim/native         motorctl.sil                                       PASSED (native 6.278s <host/gnu>)
+INFO    - 4/4 nucleo_g474re/stm32g474xx motorctl.app.nucleo_g474re                         NOT RUN (build <zephyr/gnu>)
+
+INFO    - 4 test scenarios (8 configurations) selected, 4 configurations filtered (4 by static filter, 0 at runtime).
+INFO    - 3 of 4 executed test configurations passed (75.00%), 1 built (not run), 0 failed, 0 errored, with no warnings in 45.73 seconds.
+INFO    - 69 of 69 executed test cases passed (100.00%) on 1 out of total 1899 platforms (0.05%).
+INFO    - 1 selected test cases not executed: 1 not run (built only).
+INFO    - 3 test configurations executed on platforms, 1 test configurations were only built.
+INFO    - Saving reports...
+INFO    - Writing JSON report <repo>/build/twister-out/twister.json
+INFO    - Writing xunit report <repo>/build/twister-out/twister.xml...
+INFO    - Writing xunit report <repo>/build/twister-out/twister_report.xml...
+INFO    - Run completed

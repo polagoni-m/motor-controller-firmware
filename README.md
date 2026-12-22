@@ -109,10 +109,15 @@ motor fault clear
 motor can                 CAN statistics
 ```
 
-Last local run (Ubuntu 24.04 in WSL2, Zephyr v4.5.0-7787-g1b0463223f6, SDK 1.0.1):
-twister reported **69 of 69 test cases passed** (56 unit, 12 SIL, 1 app
-console test on native_sim) and the `nucleo_g474re` configuration built
-(102,932 B flash, 25,088 B RAM).
+Last local run (Ubuntu 24.04 in WSL2, Zephyr v4.5.0-7787-g1b0463223f6d, SDK 1.0.1,
+arm-zephyr-eabi-gcc 14.3.0): twister reported **69 of 69 test cases passed**
+(56 unit, 12 SIL, 1 app console test, all on native_sim on the build host;
+`motorctl.app.nucleo_g474re` is build-only) and the `nucleo_g474re` firmware
+built at 102,944 B flash, 25,088 B RAM. Logs:
+[`results/firmware/twister_summary.txt`](results/firmware/twister_summary.txt),
+[`results/firmware/twister.json`](results/firmware/twister.json),
+[`results/firmware/nucleo_g474re_build.txt`](results/firmware/nucleo_g474re_build.txt)
+(linker memory report).
 
 ## Results (SIL, native_sim)
 

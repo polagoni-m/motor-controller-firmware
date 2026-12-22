@@ -1,0 +1,439 @@
+{
+    "environment": {
+        "os": "Linux",
+        "zephyr_version": "v4.5.0-7787-g1b0463223f6d",
+        "toolchain": "zephyr/gnu",
+        "commit_date": "2026-12-12T07:50:17-05:00",
+        "run_date": "2026-12-22T07:32:10+00:00",
+        "options": {
+            "testsuite_root": [
+                "app",
+                "tests"
+            ],
+            "platform": [
+                "native_sim",
+                "nucleo_g474re"
+            ],
+            "inline_logs": true,
+            "outdir": "build/twister-out",
+            "verbose": 1,
+            "extra_args": [
+                "ZEPHYR_MODULES=<ws>/modules/hal/cmsis;<ws>/modules/hal/cmsis_6;<ws>/modules/hal/stm32;<ws>/modules/lib/picolibc"
+            ]
+        }
+    },
+    "testsuites": [
+        {
+            "name": "motorctl.app.native_sim",
+            "arch": "posix",
+            "platform": "native_sim/native",
+            "path": "../../harden/motor-controller-firmware/app",
+            "run_id": "ca64e64b0d9120adfaa016921cbd95a4",
+            "runnable": true,
+            "retries": 0,
+            "toolchain": "host/gnu",
+            "status": "passed",
+            "execution_time": "2.75",
+            "build_time": "33.22",
+            "testcases": [
+                {
+                    "identifier": "motorctl.app.native_sim",
+                    "execution_time": "2.75",
+                    "status": "passed"
+                }
+            ]
+        },
+        {
+            "name": "motorctl.app.nucleo_g474re",
+            "arch": "arm",
+            "platform": "nucleo_g474re/stm32g474xx",
+            "path": "../../harden/motor-controller-firmware/app",
+            "run_id": "3faa961a2b641fce52548a7825a1943d",
+            "runnable": false,
+            "retries": 0,
+            "toolchain": "zephyr/gnu",
+            "status": "not run",
+            "reason": null,
+            "execution_time": "0.00",
+            "build_time": "40.39",
+            "testcases": [
+                {
+                    "identifier": "motorctl.app.nucleo_g474re",
+                    "execution_time": "0.00",
+                    "status": "not run",
+                    "reason": "Test was built only"
+                }
+            ]
+        },
+        {
+            "name": "motorctl.sil",
+            "arch": "posix",
+            "platform": "native_sim/native",
+            "path": "../../harden/motor-controller-firmware/tests/sil",
+            "run_id": "d9a49d50b542772ad1b2d2f345626936",
+            "runnable": true,
+            "retries": 0,
+            "toolchain": "host/gnu",
+            "status": "passed",
+            "execution_time": "6.28",
+            "build_time": "32.32",
+            "testcases": [
+                {
+                    "identifier": "motorctl.sil.sil.no_control_overruns",
+                    "execution_time": "0.05",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.undervoltage_trips",
+                    "execution_time": "0.42",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.can_rejects_out_of_range",
+                    "execution_time": "0.07",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.can_stuck_sender_does_not_feed_watchdog",
+                    "execution_time": "0.45",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.can_command_and_timeout",
+                    "execution_time": "1.83",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.stall_detection",
+                    "execution_time": "0.86",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.overcurrent_trips_to_safe_state",
+                    "execution_time": "0.08",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.current_step_locked_rotor",
+                    "execution_time": "0.10",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.load_step_rejection",
+                    "execution_time": "1.25",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.speed_step_small",
+                    "execution_time": "1.25",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.speed_step_baselines",
+                    "execution_time": "2.66",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.sil.sil.speed_step_large",
+                    "execution_time": "0.85",
+                    "status": "passed"
+                }
+            ]
+        },
+        {
+            "name": "motorctl.unit",
+            "arch": "posix",
+            "platform": "native_sim/native",
+            "path": "../../harden/motor-controller-firmware/tests/unit",
+            "run_id": "53a69851565b2ac9d34cef851ceeb8bf",
+            "runnable": true,
+            "retries": 0,
+            "toolchain": "host/gnu",
+            "status": "passed",
+            "execution_time": "1.14",
+            "build_time": "32.90",
+            "testcases": [
+                {
+                    "identifier": "motorctl.unit.pi.steady_state_with_weighting_and_saturation_limits",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.pi.setpoint_weighting",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.pi.reset",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.pi.closed_loop_first_order_plant",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.pi.backcalc_integrator_bounded",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.pi.antiwindup_recovery",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.pi.output_saturation",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.pi.integral_accumulates",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.pi.proportional_step",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.drv8871.average_voltage_linear_in_slow_decay",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.drv8871.clamp_and_nan",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.drv8871.fast_decay_pwm",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.drv8871.slow_decay_pwm",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.drv8871.static_truth_table",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.isense.vm_divider",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.isense.calibration_rejects_large_offset",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.isense.offset_calibration",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.isense.adc_to_volts",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.encoder.position_and_units",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.encoder.partial_window",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.encoder.reverse_and_resolution",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.encoder.constant_speed",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.encoder.delta_wraps",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.canproto.heartbeat_roundtrip",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.canproto.telem_roundtrip",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.canproto.cmd_rejects_bad_frames",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.canproto.cmd_bounds",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.canproto.cmd_byte_layout",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.canproto.cmd_roundtrip",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.canproto.crc8_check_value",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.fault.sensor_fault_needs_recalibration",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.fault.timer_wraparound",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.fault.command_timeout",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.fault.supply_window_with_persistence_and_hysteresis",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.fault.stall",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.fault.overcurrent_needs_consecutive_samples",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.fault.healthy",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.iobserver.low_duty_ignores_measurement",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.iobserver.coast_forces_zero",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.iobserver.regeneration_uses_model",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.iobserver.resistance_mismatch_corrected_by_measurement",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.iobserver.matched_model_converges",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.ctrl.local_command_has_no_timeout",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.ctrl.remote_command_timeout",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.ctrl.undervoltage_enters_safe_state",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.ctrl.voltage_mode_maps_to_bridge",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.ctrl.command_validation",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.ctrl.bad_offset_is_sensor_fault",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.ctrl.calibration_then_ready",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.ctrl.design_gains",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.plant.actuation_delay_and_encoder",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.plant.coast_current_decays_to_zero",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.plant.regeneration_reads_zero",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.plant.itrip_limits_current",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.plant.locked_rotor_current_and_sensor",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                },
+                {
+                    "identifier": "motorctl.unit.plant.no_load_speed_matches_closed_form",
+                    "execution_time": "0.00",
+                    "status": "passed"
+                }
+            ]
+        }
+    ]
+}

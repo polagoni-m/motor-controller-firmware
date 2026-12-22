@@ -1,0 +1,51 @@
+# Firmware build for NUCLEO-G474RE: configure + memory-usage report
+# Commit built: 2da67fc04dd8
+# Host: Ubuntu 24.04 (WSL2), Zephyr v4.5.0-7787-g1b0463223f6d (west.yml pin), Zephyr SDK 1.0.1
+# Cross compiler: arm-zephyr-eabi-gcc (Zephyr SDK 1.0.1) 14.3.0
+# Commands (fresh build directory):
+#   cmake -GNinja -B build/nucleo_g474re -S app -DBOARD=nucleo_g474re -DZEPHYR_MODULES="<cmsis;cmsis_6;hal_stm32;picolibc>"
+#   ninja -C build/nucleo_g474re
+# (equivalent to: west build -p -b nucleo_g474re app -d build/nucleo_g474re)
+# Log trimmed to the CMake configuration lines, the final link step and the
+# linker memory report; per-object compile lines removed.
+
+-- Application: <repo>/app
+-- CMake version: 3.28.3
+-- Found Python3: <venv>/bin/python (found suitable version "3.12.3", minimum required is "3.12") found components: Interpreter 
+-- Cache files will be written to: <cache>/zephyr
+-- Zephyr version: 4.5.99 (<ws>/zephyr)
+-- Found west (found suitable version "1.5.0", minimum required is "0.14.0")
+-- Board: nucleo_g474re, qualifiers: stm32g474xx
+-- Found host-tools: zephyr 1.0.1 (<zephyr-sdk>)
+-- Found toolchain: zephyr 1.0.1 (<zephyr-sdk>)
+-- Found Dtc: <zephyr-sdk>/hosttools/sysroots/x86_64-pokysdk-linux/usr/bin/dtc (found suitable version "1.7.0", minimum required is "1.4.6") 
+-- Found BOARD.dts: <ws>/zephyr/boards/st/nucleo_g474re/nucleo_g474re.dts
+-- Found devicetree overlay: <repo>/app/boards/nucleo_g474re.overlay
+-- Generated zephyr.dts: <repo>/build/nucleo_g474re/zephyr/zephyr.dts
+-- Generated pickled edt: <repo>/build/nucleo_g474re/zephyr/edt.pickle
+-- Generated devicetree_generated.h: <repo>/build/nucleo_g474re/zephyr/include/generated/zephyr/devicetree_generated.h
+Loaded configuration '<ws>/zephyr/boards/st/nucleo_g474re/nucleo_g474re_defconfig'
+Merged configuration '<repo>/app/prj.conf'
+Merged configuration '<repo>/app/boards/nucleo_g474re.conf'
+-- Could NOT find Ccache: Found unsuitable version "4.9.1", but required is at least "4.12" (found /usr/bin/ccache)
+-- Found GnuLd: <zephyr-sdk>/gnu/arm-zephyr-eabi/arm-zephyr-eabi/bin/ld.bfd (found version "2.43.1") 
+-- The C compiler identification is GNU 14.3.0
+-- The CXX compiler identification is GNU 14.3.0
+-- The ASM compiler identification is GNU
+-- Found assembler: <zephyr-sdk>/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc
+-- Using ccache: /usr/bin/ccache
+-- Found gen_kobject_list: <ws>/zephyr/scripts/build/gen_kobject_list.py
+-- Configuring done (14.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: <repo>/build/nucleo_g474re
+-- Zephyr version: 4.5.99 (<ws>/zephyr), build: v4.5.0-7787-g1b0463223f6d
+
+...
+[223/228] Linking C executable zephyr/zephyr_pre0.elf
+[228/228] Linking C executable zephyr/zephyr.elf
+Memory region         Used Size  Region Size  %age Used
+           FLASH:      102944 B       512 KB     19.64%
+             RAM:       25088 B       128 KB     19.14%
+           SRAM0:           0 B       128 KB      0.00%
+        IDT_LIST:           0 B        32 KB      0.00%
+Generating files from <repo>/build/nucleo_g474re/zephyr/zephyr.elf for board: nucleo_g474re/stm32g474xx
