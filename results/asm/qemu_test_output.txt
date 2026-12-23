@@ -1,0 +1,14 @@
+# make test (QEMU mps2-an386, emulated Cortex-M4)
+# arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
+# xPack QEMU emulator version 8.2.6
+mcf asm-vs-C tests, Cortex-M4 (ARMv7E-M) image
+clarke: vectors=30256 mismatches=0 saturated_beta=6159
+park: vectors=44096 mismatches=0 outputs_at_rail=4128
+inv_park: vectors=44096 mismatches=0 outputs_at_rail=4067
+svpwm: vectors=44096 mismatches=0 duty_at_0_or_full=15468
+pi_step: vectors=80000 mismatches=0 saturated_steps=49680
+  pi_step: steps with the integrator at the Q31 rail=33274
+pi_vs_float: steps=40000 max_abs_diff_lsb=1 tolerance_lsb=2 over_tolerance=0 integrator_at_rail=0
+aapcs_probe: calls=282544 violations=0
+TOTAL asm-vs-C vectors=242544 mismatches=0
+RESULT: PASS
