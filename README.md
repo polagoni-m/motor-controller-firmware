@@ -22,6 +22,54 @@ ST NUCLEO-G474RE.
 > hardware yet**. All closed-loop results below come from simulation with
 > nominal (assumed, not measured) motor parameters.
 
+## Thumb-2 assembly kernels (`asm-thumb2` branch)
+
+Hand-written ARMv7E-M (Cortex-M4F) assembly for the fixed-point FOC inner
+loop, each routine compared bit for bit with a C reference on an emulated
+Cortex-M4 (QEMU `mps2-an386`, semihosting):
+
+| Result | Value |
+|---|---|
+| asm-vs-C test vectors | **242,544**, **0 mismatches** (bit-exact, every routine) |
+| AAPCS register check | 282,544 calls, r4-r11 and sp preserved on every one |
+| fixed-point PI vs float `mc_pi_step()` | 40,000 steps, max difference 1 LSB (tolerance 2 LSB) |
+| code size, 5 routines | **366 B** asm vs 1,078 B C `-O2` / 896 B C `-Os` |
+| instructions, 5 routines | 120 asm vs 312 C `-O2` (static count) |
+
+| Routine | What it does | asm instr / bytes | Static cycle estimate* |
+|---|---|---|---|
+| `mcf_clarke_q15` | Clarke, MLA + `SSAT` with shifted operand | 7 / 26 | 8-10 |
+| `mcf_park_q15` | Park, dual 16-bit MAC `SMLALD` / `SMLSLDX` into 64 bits | 14 / 48 | 15-17 |
+| `mcf_inv_park_q15` | inverse Park, `SMLSLD` / `SMLALDX` | 14 / 48 | 15-17 |
+| `mcf_pi_step_q15` | PI with setpoint weight, clamp, back-calculation anti-windup; `SMULL`, `QADD`, `SMLAL`, branch-free | 38 / 116 | 60-67 |
+| `mcf_svpwm_q15` | inverse Park + min-max SVPWM duties, `USAT` | 47 / 128 | 54-61 |
+
+\*Static estimates from the Cortex-M4 instruction timing table (zero wait
+states, best to worst over pipeline refill and IT folding), not
+measurements; QEMU is not cycle-accurate. Plus a hand-written start-up
+file: vector table, `Reset_Handler` (`.data` copy, `.bss` zero, FPU enable
+through CPACR) and a `Default_Handler` that fails the run.
+
+Test inputs: an edge grid (`INT16_MIN`/`INT16_MAX`, +-1 around zero,
+half scale, the `(-1, -1)` angle corners), uniformly random full-range
+values, unit-circle angles, and PI trajectories that pin the error at the
+rails for windup and then reverse it (49,680 saturated PI steps). The PI
+is a fixed-point port of `mc_pi_step()` in the back-calculation mode the
+`foc` branch uses for its current loops.
+
+```bash
+cd asm
+make test       # needs arm-none-eabi-gcc and qemu-system-arm; exit 0 = all checks pass
+make selftest   # a corrupted reference value must fail the run
+make report     # size / instruction count / static cycle table
+```
+
+Notes: [`docs/ASM_NOTES.md`](docs/ASM_NOTES.md) (AAPCS, register
+allocation, Q formats, saturation, rounding). Output:
+[`results/asm/qemu_test_output.txt`](results/asm/qemu_test_output.txt),
+[`results/asm/size_and_cycles.md`](results/asm/size_and_cycles.md). CI:
+[`.github/workflows/asm-thumb2.yml`](.github/workflows/asm-thumb2.yml).
+
 ## Architecture
 
 ```mermaid
@@ -297,10 +345,12 @@ result recorded in that branch's own README (all on `native_sim`, all simulated)
 | [`ble`](https://github.com/polagoni-m/motor-controller-firmware/tree/ble) | Bluetooth LE GATT service for telemetry and parameters (LE Secure Connections), simulated with BabbleSim | 193 / 193 (plus 30 / 30 BabbleSim runs) |
 | [`foc`](https://github.com/polagoni-m/motor-controller-firmware/tree/foc) | Field-oriented control of a PMSM against a simulated PMSM plant (Clarke/Park, SVPWM, observer) | 228 / 228 |
 | [`lifecycle-docs`](https://github.com/polagoni-m/motor-controller-firmware/tree/lifecycle-docs) | Lifecycle documentation exercise structured after IEC 62304 / ISO 14971 with a generated trace | 186 / 187 (1 build-only) |
+| [`asm-thumb2`](https://github.com/polagoni-m/motor-controller-firmware/tree/asm-thumb2) | Hand-written Thumb-2 (Cortex-M4) Q15 Clarke/Park, anti-windup PI, inverse Park + SVPWM and start-up code, checked against C references on QEMU `mps2-an386` | 242,544 / 242,544 vectors bit-exact (emulated Cortex-M4) |
 
 ## Docs
 
 - [Design notes](docs/DESIGN_NOTES.md): firmware structure, key equations, design choices and where each result comes from.
+- [Assembly notes](docs/ASM_NOTES.md): Thumb-2 kernels, AAPCS, register allocation, Q formats and static cycle estimates.
 
 ## License
 
