@@ -280,8 +280,9 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
    measured parameters; compare SIL and bench step responses.
 3. Move the current loop to a TIM1-triggered ADC interrupt.
 4. Board rev B: bidirectional armature-current sensing and the VM divider.
-5. Position loop on top of the speed loop. (Field-oriented control is out of
-   scope: this is a brushed DC motor.)
+5. Position loop on top of the speed loop. (Field-oriented control is
+   implemented on the [`foc`](https://github.com/polagoni-m/motor-controller-firmware/tree/foc)
+   branch; `main` stays brushed-DC.)
 
 ## Extensions (branches)
 
