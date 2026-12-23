@@ -8,13 +8,10 @@ executed or timed.
 Static cycle estimate (hand-written routines only, all are branch-free so
 one path covers every call). Per-instruction costs follow the Cortex-M4
 instruction timing table: Arm Cortex-M4 Processor Technical Reference
-Manual (Arm DDI 0439B r0p0, reissued as document 100166 r0p1), section
-3.3.1 "Cortex-M4 instructions", Table 3-1 "Cortex-M4 instruction set
-summary". MLA and MLS are costed at 2 cycles (the conservative value):
+Manual, 100166_0001_04_en, section 3.3, Table 3-1 (p. 3-31):
 
   data processing, shifts, MOV/MOVW, CMP, SSAT/USAT, PKHBT, QADD/QSUB    1
-  MUL, SMULL, UMULL, SMLAL, UMLAL, SMLALD(X), SMLSLD(X)                  1
-  MLA, MLS                                                               2
+  MUL, MLA, MLS, SMULL, UMULL, SMLAL, UMLAL, SMLALD(X), SMLSLD(X)        1
   LDR / STR / STRH / STRB                                                2
     (best case: neighbouring loads/stores pipeline, later ones cost 1)
   LDM / PUSH: 1 + N registers; POP: 1 + N (+ P when PC is popped)
@@ -37,11 +34,10 @@ ASM_OBJS = ["mcf_transforms.o", "mcf_pi.o", "mcf_svpwm.o"]
 ONE_CYCLE = {
     "add", "adds", "sub", "subs", "rsb", "rsbs", "mov", "movs", "movw", "movt",
     "mvn", "mvns", "orr", "orrs", "eor", "eors", "and", "ands", "lsl", "lsls",
-    "lsr", "lsrs", "asr", "asrs", "cmp", "cmn", "mul", "muls", "smull",
+    "lsr", "lsrs", "asr", "asrs", "cmp", "cmn", "mul", "muls", "mla", "mls", "smull",
     "smlal", "smlald", "smlaldx", "smlsld", "smlsldx", "ssat", "usat", "pkhbt",
     "qadd", "qsub", "nop",
 }
-TWO_CYCLE = {"mla", "mls"}
 LOAD_STORE = {"ldr", "str", "strh", "strb", "ldrh", "ldrb", "ldrsh"}
 CONDS = ("eq", "ne", "cs", "cc", "hs", "lo", "mi", "pl", "vs", "vc", "hi", "ls",
          "ge", "lt", "gt", "le", "al")
@@ -90,7 +86,7 @@ def base(mn, ops=""):
         if ops.startswith("sp!"):
             return "push" if mn == "stmdb" else "pop"
         return "ldm"
-    if mn in ONE_CYCLE or mn in TWO_CYCLE or mn in LOAD_STORE or mn in ("push", "pop", "ldm", "ldmia", "bx", "bl"):
+    if mn in ONE_CYCLE or mn in LOAD_STORE or mn in ("push", "pop", "ldm", "ldmia", "bx", "bl"):
         return mn
     if mn.startswith("it"):
         return "it"
@@ -128,9 +124,6 @@ def cycles(insns):
         elif b in ONE_CYCLE:
             best += 1
             worst += 1
-        elif b in TWO_CYCLE:
-            best += 2
-            worst += 2
         elif b in LOAD_STORE:
             best += 1 if prev_ls else 2
             worst += 2
@@ -199,7 +192,7 @@ def main():
     print("C bytes include literal pools and any local helper the function calls "
           "(e.g. an out-of-line saturate at -Os); C instruction counts are static "
           "counts of the function body, not executed counts. Static cycles are "
-          "estimates from the Cortex-M4 timing table (zero wait states, caller's "
+          "estimates from the Cortex-M4 TRM timing table (zero wait states, caller's "
           "BL not counted, P = 1 for best and 3 for worst), not measurements.")
     return 0
 

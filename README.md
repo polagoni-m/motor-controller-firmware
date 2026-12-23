@@ -38,13 +38,13 @@ Cortex-M4 (QEMU `mps2-an386`, semihosting):
 
 | Routine | What it does | asm instr / bytes | Static cycle estimate* |
 |---|---|---|---|
-| `mcf_clarke_q15` | Clarke, MLA + `SSAT` with shifted operand | 7 / 26 | 9-11 |
+| `mcf_clarke_q15` | Clarke, MLA + `SSAT` with shifted operand | 7 / 26 | 8-10 |
 | `mcf_park_q15` | Park, dual 16-bit MAC `SMLALD` / `SMLSLDX` into 64 bits | 14 / 48 | 15-17 |
 | `mcf_inv_park_q15` | inverse Park, `SMLSLD` / `SMLALDX` | 14 / 48 | 15-17 |
 | `mcf_pi_step_q15` | PI with setpoint weight, clamp, back-calculation anti-windup; `SMULL`, `QADD`, `SMLAL`, branch-free | 38 / 116 | 60-67 |
 | `mcf_svpwm_q15` | inverse Park + min-max SVPWM duties, `USAT` | 47 / 128 | 54-61 |
 
-\*Static estimates from the Cortex-M4 instruction timing table (zero wait
+\*Static estimates from the Cortex-M4 instruction timing table (Arm Cortex-M4 Processor Technical Reference Manual, 100166_0001_04_en, section 3.3, Table 3-1 (p. 3-31); zero wait
 states, best to worst over pipeline refill and IT folding), not
 measurements; QEMU is not cycle-accurate. Plus a hand-written start-up
 file: vector table, `Reset_Handler` (`.data` copy, `.bss` zero, FPU enable
