@@ -2,6 +2,7 @@
 # arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119
 # xPack QEMU emulator version 8.2.6
 mcf asm-vs-C tests, Cortex-M4 (ARMv7E-M) image
+startup: .data copied, .bss zeroed
 clarke: vectors=30256 mismatches=0 saturated_beta=6159
 park: vectors=44096 mismatches=0 outputs_at_rail=4128
 inv_park: vectors=44096 mismatches=0 outputs_at_rail=4067

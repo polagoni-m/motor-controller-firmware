@@ -215,7 +215,7 @@ From [`results/asm/size_and_cycles.md`](../results/asm/size_and_cycles.md):
 
 | Routine | asm instr | asm bytes | asm static cycles | C -O2 instr | C -O2 bytes | C -Os bytes |
 |---|---|---|---|---|---|---|
-| Clarke | 7 | 26 | 8-10 | 23 | 68 | 68 |
+| Clarke | 7 | 26 | 9-11 | 23 | 68 | 68 |
 | Park | 14 | 48 | 15-17 | 46 | 136 | 132 |
 | inverse Park | 14 | 48 | 15-17 | 46 | 136 | 132 |
 | PI step | 38 | 116 | 60-67 | 138 | 444 | 266 |
@@ -223,7 +223,8 @@ From [`results/asm/size_and_cycles.md`](../results/asm/size_and_cycles.md):
 
 How the cycle column is made: each instruction is costed from the
 Cortex-M4 instruction timing table (single-cycle data processing,
-saturation and multiply-accumulate including `SMULL`/`SMLAL`/`SMLALD`; 2
+saturation, `MUL` and the long and dual multiplies `SMULL`/`SMLAL`/`SMLALD`;
+2 for `MLA`/`MLS`; 2
 for a single load/store, 1 when pipelined behind another; `1 + N` for
 `LDM`/`PUSH`; `1 + N + P` for `POP {..., pc}`; `1 + P` for `BX LR`, P = 1
 to 3 cycles of pipeline refill; `IT` 0 or 1 depending on folding). The
@@ -234,6 +235,14 @@ them, so a real figure would differ), no interrupts, caller's `BL` not
 counted. **These are static estimates, not measurements.** QEMU is not
 cycle-accurate (its DWT cycle counter does not model the pipeline), so no
 cycle figure here comes from the emulator.
+
+Source of the per-instruction costs: Arm Cortex-M4 Processor Technical
+Reference Manual (Arm DDI 0439B for r0p0, reissued as document 100166 for
+r0p1), section 3.3.1 "Cortex-M4 instructions", Table 3-1 "Cortex-M4
+instruction set summary". `MLA`/`MLS` are costed at 2 cycles, the
+conservative value; only Clarke uses `MLA`, so it is the only routine
+whose estimate depends on that choice (9-11 cycles; 8-10 if `MLA` were
+single-cycle).
 
 The C instruction counts are static counts of the function body; the C
 code has branches, so its executed count depends on the data and is not

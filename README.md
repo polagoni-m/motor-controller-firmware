@@ -38,7 +38,7 @@ Cortex-M4 (QEMU `mps2-an386`, semihosting):
 
 | Routine | What it does | asm instr / bytes | Static cycle estimate* |
 |---|---|---|---|
-| `mcf_clarke_q15` | Clarke, MLA + `SSAT` with shifted operand | 7 / 26 | 8-10 |
+| `mcf_clarke_q15` | Clarke, MLA + `SSAT` with shifted operand | 7 / 26 | 9-11 |
 | `mcf_park_q15` | Park, dual 16-bit MAC `SMLALD` / `SMLSLDX` into 64 bits | 14 / 48 | 15-17 |
 | `mcf_inv_park_q15` | inverse Park, `SMLSLD` / `SMLALDX` | 14 / 48 | 15-17 |
 | `mcf_pi_step_q15` | PI with setpoint weight, clamp, back-calculation anti-windup; `SMULL`, `QADD`, `SMLAL`, branch-free | 38 / 116 | 60-67 |
