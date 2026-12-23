@@ -283,6 +283,20 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
 5. Position loop on top of the speed loop. (Field-oriented control is out of
    scope: this is a brushed DC motor.)
 
+## Extensions (branches)
+
+`main` is the base controller (69 of 69 test cases above). Later work lives on
+branches, each building on the one before; every total below is the twister
+result recorded in that branch's own README (all on `native_sim`, all simulated).
+
+| Branch | Adds | Test cases passed |
+|---|---|---|
+| [`uds-can-nvs`](https://github.com/polagoni-m/motor-controller-firmware/tree/uds-can-nvs) | UDS (ISO 14229) server over ISO-TP (ISO 15765-2) with download into a second image slot, persistent parameters, power-loss-tolerant flash event log | 161 / 161 |
+| [`j1939`](https://github.com/polagoni-m/motor-controller-firmware/tree/j1939) | SAE J1939 node: address claim, requests, DM1/DM2 from the fault manager, BAM and RTS/CTS | 186 / 186 |
+| [`ble`](https://github.com/polagoni-m/motor-controller-firmware/tree/ble) | Bluetooth LE GATT service for telemetry and parameters (LE Secure Connections), simulated with BabbleSim | 193 / 193 (plus 30 / 30 BabbleSim runs) |
+| [`foc`](https://github.com/polagoni-m/motor-controller-firmware/tree/foc) | Field-oriented control of a PMSM against a simulated PMSM plant (Clarke/Park, SVPWM, observer) | 228 / 228 |
+| [`lifecycle-docs`](https://github.com/polagoni-m/motor-controller-firmware/tree/lifecycle-docs) | Lifecycle documentation exercise structured after IEC 62304 / ISO 14971 with a generated trace | 186 / 187 (1 build-only) |
+
 ## Docs
 
 - [Design notes](docs/DESIGN_NOTES.md): firmware structure, key equations, design choices and where each result comes from.
