@@ -1,0 +1,61 @@
+name: asm-thumb2
+
+# Builds the hand-written Thumb-2 kernels and the asm-vs-C test image, runs
+# it on an emulated Cortex-M4 (QEMU mps2-an386, semihosting) and fails on
+# any mismatch, AAPCS violation or out-of-tolerance float comparison.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  asm-vs-c:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install the Arm GNU toolchain and QEMU (Ubuntu packages)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi qemu-system-arm make python3
+          arm-none-eabi-gcc --version | head -1
+          qemu-system-arm --version | head -1
+
+      - name: Build the test image
+        working-directory: asm
+        run: make
+
+      - name: Run asm-vs-C tests on QEMU mps2-an386 (Cortex-M4)
+        working-directory: asm
+        run: |
+          set -o pipefail
+          make -s test 2>&1 | tee build/qemu_test_output.txt
+          grep -q '^TOTAL asm-vs-C vectors=[0-9]* mismatches=0$' build/qemu_test_output.txt
+          grep -q '^aapcs_probe: calls=[0-9]* violations=0$' build/qemu_test_output.txt
+          grep -q '^RESULT: PASS$' build/qemu_test_output.txt
+
+      - name: Harness self-test (an injected mismatch must fail the run)
+        working-directory: asm
+        run: make -s selftest
+
+      - name: Code size / instruction count / static cycle estimate
+        working-directory: asm
+        run: make -s report | tee build/size_and_cycles.md
+
+      - name: Upload test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asm-thumb2-results
+          if-no-files-found: warn
+          path: |
+            asm/build/qemu_test_output.txt
+            asm/build/size_and_cycles.md
+            asm/build/mcf_asm_test.elf
+            asm/build/mcf_asm_test.map
