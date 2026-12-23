@@ -18,14 +18,22 @@
  * SPDX-License-Identifier: MIT
  */
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
-#include <string.h>
 
 #include "mcf_q.h"
 #include "motorctl/pi.h"
 
 void mcf_sh_write0(const char *s);
+void *memset(void *dst, int c, size_t n); /* test/libc_min.c, no libc headers needed */
 uint32_t mcf_aapcs_call(const void *fn, const uint32_t args[4], uint32_t *ret);
+
+/* Start-up checks: Reset_Handler must have copied .data and zeroed .bss.
+ * (The RNG seed alone would not catch a missing .data copy: a zero seed
+ * still gives identical asm and C inputs.)
+ */
+static volatile uint32_t data_sentinel = 0xC0FFEE11U;
+static volatile uint32_t bss_sentinel;
 
 /* ---------------------------------------------------------------- output */
 
@@ -98,7 +106,7 @@ static int32_t rand_range(int32_t lo, int32_t hi)
 }
 
 static uint32_t aapcs_calls, aapcs_violations;
-static uint32_t total_vectors, total_mismatch, float_over_tol;
+static uint32_t total_vectors, total_mismatch, float_over_tol, float_rail;
 
 static uint32_t call_asm(const void *fn, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
 {
@@ -518,6 +526,7 @@ static void test_pi_vs_float(void)
 	put_i((int32_t)rail);
 	flush();
 	float_over_tol += bad;
+	float_rail += rail; /* the comparison is only valid if this stays 0 */
 }
 
 /* ------------------------------------------------------------------ main */
@@ -525,6 +534,15 @@ static void test_pi_vs_float(void)
 int main(void)
 {
 	put_s("mcf asm-vs-C tests, Cortex-M4 (ARMv7E-M) image");
+	flush();
+	if (data_sentinel != 0xC0FFEE11U || bss_sentinel != 0U || rng != 0x2545F491U) {
+		put_s("startup: .data/.bss not initialised by Reset_Handler");
+		flush();
+		put_s("RESULT: FAIL");
+		flush();
+		return 1;
+	}
+	put_s("startup: .data copied, .bss zeroed");
 	flush();
 
 	test_clarke();
@@ -545,7 +563,7 @@ int main(void)
 	put_i((int32_t)total_mismatch);
 	flush();
 
-	const uint32_t fails = total_mismatch + aapcs_violations + float_over_tol;
+	const uint32_t fails = total_mismatch + aapcs_violations + float_over_tol + float_rail;
 
 	put_s((fails == 0U) ? "RESULT: PASS" : "RESULT: FAIL");
 	flush();
