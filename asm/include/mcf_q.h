@@ -71,7 +71,7 @@ struct mcf_pi_q {
 	int32_t kp_q16;    /*  0: proportional gain, Q16            */
 	int32_t kits_q16;  /*  4: ki * ts, Q16 (Q15 error -> Q31 I)  */
 	int32_t kawts_q16; /*  8: k_aw * ts, Q16                     */
-	int32_t b_q14;     /* 12: setpoint weight, Q14 (1.0 = 16384) */
+	int32_t b_q14;     /* 12: setpoint weight, Q14 (1.0 = 16384), 0 <= b < 4.0 */
 	int32_t out_min;   /* 16: lower output limit, Q31 (= Q15 << 16) */
 	int32_t out_max;   /* 20: upper output limit, Q31            */
 	int32_t integ;     /* 24: integrator, Q31                    */
@@ -80,7 +80,11 @@ struct mcf_pi_q {
 	uint8_t pad;       /* 31 */
 };
 
-/* Configure from Q15 limits and the gains; resets the integrator. */
+/* Configure from Q15 limits and the gains; resets the integrator.
+ * b_q14 <= 0 selects b = 1.0 (as mc_pi_init). b is limited to below 4.0
+ * (b_q14 <= 65535): then |b_q14 * ref| < 2^16 * 2^15 = 2^31, so the 32-bit
+ * MUL in the assembly and the int32 product in C cannot overflow.
+ */
 void mcf_pi_init(struct mcf_pi_q *pi, int32_t kp_q16, int32_t kits_q16, int32_t kawts_q16,
 		 int32_t b_q14, int16_t out_min_q15, int16_t out_max_q15);
 

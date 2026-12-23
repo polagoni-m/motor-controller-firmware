@@ -131,7 +131,8 @@ void mcf_pi_init(struct mcf_pi_q *pi, int32_t kp_q16, int32_t kits_q16, int32_t 
 		kawts_q16 = (int32_t)(((int64_t)kits_q16 << 16) / kp_q16);
 	}
 	pi->kawts_q16 = kawts_q16;
-	pi->b_q14 = (b_q14 <= 0) ? 16384 : b_q14;
+	/* b < 4.0 keeps b_q14 * ref inside int32 (see mcf_q.h) */
+	pi->b_q14 = (b_q14 <= 0) ? 16384 : ((b_q14 > 65535) ? 65535 : b_q14);
 	pi->out_min = (int32_t)out_min_q15 * 65536;
 	pi->out_max = (int32_t)out_max_q15 * 65536;
 	pi->integ = 0;
