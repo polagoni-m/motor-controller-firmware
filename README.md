@@ -287,8 +287,9 @@ Details and derivations are in [`docs/design.md`](docs/design.md).
 ## Extensions (branches)
 
 `main` is the base controller (69 of 69 test cases above). Later work lives on
-branches, each building on the one before; every total below is the twister
-result recorded in that branch's own README (all on `native_sim`, all simulated).
+branches: `j1939` builds on `uds-can-nvs`, and `ble`, `foc` and `lifecycle-docs`
+each start from `j1939`. Every total below is the twister result
+recorded in that branch's own README (all on `native_sim`, all simulated).
 
 | Branch | Adds | Test cases passed |
 |---|---|---|
